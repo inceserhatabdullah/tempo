@@ -1,0 +1,1 @@
+enum NotificationType { habit, plan }
