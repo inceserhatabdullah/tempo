@@ -106,6 +106,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today'**
   String get homeTitle;
+
+  /// No description provided for @homeEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No habits for today'**
+  String get homeEmptyMessage;
+
+  /// No description provided for @habitStreakDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No streak yet} =1{1 day streak} other{{count} day streak}}'**
+  String habitStreakDays(int count);
 }
 
 class _AppLocalizationsDelegate

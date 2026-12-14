@@ -14,4 +14,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeTitle => 'Today';
+
+  @override
+  String get homeEmptyMessage => 'No habits for today';
+
+  @override
+  String habitStreakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count day streak',
+      one: '1 day streak',
+      zero: 'No streak yet',
+    );
+    return '$_temp0';
+  }
 }

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tempo/screens/home_screen.dart';
 
 import 'theme/app_theme.dart';
 import 'l10n/app_localizations.dart';
@@ -31,30 +32,7 @@ class TempoApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
-      home: const _Placeholder(),
-    );
-  }
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.homeTitle)),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Card(
-          child: CheckboxListTile(
-            value: true,
-            onChanged: (_) {},
-            title: Text(l10n.appTitle),
-          ),
-        ),
-      ),
+      home: const HomeScreen(),
     );
   }
 }

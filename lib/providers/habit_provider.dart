@@ -15,7 +15,24 @@ class HabitNotifier extends Notifier<HabitState> {
   static const _uuid = Uuid();
 
   @override
-  HabitState build() => (habits: const [], logs: []);
+  HabitState build() {
+    // TODO: Remove this sample data once the add-habit sheet exists.
+    final now = DateTime.now();
+
+    return (
+      habits: [
+        Habit(
+          id: _uuid.v4(),
+          title: 'Sample habit',
+          targetDays: const [1, 2, 3, 4, 5, 6, 7],
+          reminderMinutes: 21 * 60,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      ],
+      logs: const [],
+    );
+  }
 
   bool addHabit({
     required String title,
@@ -58,5 +75,12 @@ class HabitNotifier extends Notifier<HabitState> {
             ),
           ];
     state = (habits: state.habits, logs: logs);
+  }
+
+  bool isCompletedOn(String habitId, DateTime date) {
+    final key = dateKeyof(date);
+    return state.logs.any(
+      (log) => log.habitId == habitId && log.dateKey == key,
+    );
   }
 }

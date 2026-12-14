@@ -1,5 +1,12 @@
 {
   "@@locale": "en",
   "appTitle": "Tempo",
-  "homeTitle": "Today"
+  "homeTitle": "Today",
+  "homeEmptyMessage": "No habits for today",
+  "habitStreakDays": "{count, plural, =0{No streak yet} =1{1 day streak} other{{count} day streak}}",
+  "@habitStreakDays": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
 }

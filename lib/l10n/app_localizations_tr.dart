@@ -14,4 +14,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get homeTitle => 'Bugün';
+
+  @override
+  String get homeEmptyMessage => 'Bugün için alışkanlık yok';
+
+  @override
+  String habitStreakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count günlük seri',
+      zero: 'Henüz seri yok',
+    );
+    return '$_temp0';
+  }
 }

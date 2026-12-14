@@ -1,5 +1,7 @@
 {
   "@@locale": "tr",
   "appTitle": "Tempo",
-  "homeTitle": "Bugün"
+  "homeTitle": "Bugün",
+  "homeEmptyMessage": "Bugün için alışkanlık yok",
+  "habitStreakDays": "{count, plural, =0{Henüz seri yok} other{{count} günlük seri}}"
 }
