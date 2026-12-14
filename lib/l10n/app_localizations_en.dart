@@ -19,6 +19,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeEmptyMessage => 'No habits for today';
 
   @override
+  String get addHabitTitle => 'New habit';
+
+  @override
+  String get habitNameLabel => 'Habit name';
+
+  @override
+  String get saveButton => 'Save';
+
+  @override
+  String get habitLimitMessage => 'You can track up to 3 habits';
+
+  @override
+  String get templateReadBook => 'Read a book';
+
+  @override
+  String get templateDrinkWater => 'Drink water';
+
+  @override
+  String get templateExercise => 'Exercise';
+
+  @override
+  String get templateWalk => 'Take a walk';
+
+  @override
+  String get templateMeditate => 'Meditate';
+
+  @override
+  String get templateSleepEarly => 'Sleep early';
+
+  @override
+  String get templateStudyLanguage => 'Study a language';
+
+  @override
+  String get templateJournal => 'Write a journal';
+
+  @override
+  String get templateWakeUpEarly => 'Wake up early';
+
+  @override
+  String get templateLimitScreenTime => 'Limit screen time';
+
+  @override
+  String get templateBalancedNutrition => 'Eat a balanced diet';
+
+  @override
   String habitStreakDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

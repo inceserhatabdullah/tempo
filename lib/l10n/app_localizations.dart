@@ -113,6 +113,96 @@ abstract class AppLocalizations {
   /// **'No habits for today'**
   String get homeEmptyMessage;
 
+  /// No description provided for @addHabitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New habit'**
+  String get addHabitTitle;
+
+  /// No description provided for @habitNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit name'**
+  String get habitNameLabel;
+
+  /// No description provided for @saveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveButton;
+
+  /// No description provided for @habitLimitMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can track up to 3 habits'**
+  String get habitLimitMessage;
+
+  /// No description provided for @templateReadBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Read a book'**
+  String get templateReadBook;
+
+  /// No description provided for @templateDrinkWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Drink water'**
+  String get templateDrinkWater;
+
+  /// No description provided for @templateExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get templateExercise;
+
+  /// No description provided for @templateWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a walk'**
+  String get templateWalk;
+
+  /// No description provided for @templateMeditate.
+  ///
+  /// In en, this message translates to:
+  /// **'Meditate'**
+  String get templateMeditate;
+
+  /// No description provided for @templateSleepEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep early'**
+  String get templateSleepEarly;
+
+  /// No description provided for @templateStudyLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Study a language'**
+  String get templateStudyLanguage;
+
+  /// No description provided for @templateJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a journal'**
+  String get templateJournal;
+
+  /// No description provided for @templateWakeUpEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake up early'**
+  String get templateWakeUpEarly;
+
+  /// No description provided for @templateLimitScreenTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit screen time'**
+  String get templateLimitScreenTime;
+
+  /// No description provided for @templateBalancedNutrition.
+  ///
+  /// In en, this message translates to:
+  /// **'Eat a balanced diet'**
+  String get templateBalancedNutrition;
+
   /// No description provided for @habitStreakDays.
   ///
   /// In en, this message translates to:

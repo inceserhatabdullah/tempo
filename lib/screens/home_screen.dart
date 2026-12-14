@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/providers/habit_provider.dart';
 import 'package:tempo/services/streak_calculator.dart';
+import 'package:tempo/widgets/add_habit_sheet.dart';
+import 'package:tempo/widgets/habit_template_title.dart';
 import 'package:tempo/widgets/habit_tile.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -38,7 +40,7 @@ class HomeScreen extends ConsumerWidget {
                     .isCompletedOn(habit.id, today);
 
                 return HabitTile(
-                  title: habit.title,
+                  title: localizations.habitTitle(habit),
                   currentStreak: streak.current,
                   isCompletedToday: isCompletedToday,
                   onCompletionToggled: () =>
@@ -46,6 +48,25 @@ class HomeScreen extends ConsumerWidget {
                 );
               },
             ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: localizations.addHabitTitle,
+        onPressed: () {
+          if (!ref.read(habitProvider.notifier).canAddHabit) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(localizations.habitLimitMessage)),
+            );
+            return;
+          }
+
+          showModalBottomSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            showDragHandle: true,
+            builder: (_) => const AddHabitSheet(),
+          );
+        },
+        child: const Icon(Icons.add),
+      ),
     );
   }
 }

@@ -15,33 +15,15 @@ class HabitNotifier extends Notifier<HabitState> {
   static const _uuid = Uuid();
 
   @override
-  HabitState build() {
-    // TODO: Remove this sample data once the add-habit sheet exists.
-    final now = DateTime.now();
-
-    return (
-      habits: [
-        Habit(
-          id: _uuid.v4(),
-          title: 'Sample habit',
-          targetDays: const [1, 2, 3, 4, 5, 6, 7],
-          reminderMinutes: 21 * 60,
-          createdAt: now,
-          updatedAt: now,
-        ),
-      ],
-      logs: const [],
-    );
-  }
+  HabitState build() => (habits: const [], logs: const []);
 
   bool addHabit({
     required String title,
     required List<int> targetDays,
+    String? templateKey,
     int reminderMinutes = 21 * 60,
   }) {
-    final activeCount = state.habits.where((habit) => !habit.isArchived).length;
-
-    if (activeCount >= appConstant.maxActiveHabits) return false;
+    if (!canAddHabit) return false;
 
     final now = DateTime.now();
     final habit = Habit(
@@ -57,6 +39,10 @@ class HabitNotifier extends Notifier<HabitState> {
 
     return true;
   }
+
+  bool get canAddHabit =>
+      state.habits.where((habit) => !habit.isArchived).length <
+      appConstant.maxActiveHabits;
 
   void toggle(String habitId, DateTime dateTime) {
     final key = dateKeyof(dateTime);
