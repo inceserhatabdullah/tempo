@@ -8,12 +8,14 @@ class HabitTile extends StatelessWidget {
     required this.currentStreak,
     required this.isCompletedToday,
     required this.onCompletionToggled,
+    required this.reminderTime,
   });
 
   final String title;
   final int currentStreak;
   final bool isCompletedToday;
   final VoidCallback onCompletionToggled;
+  final TimeOfDay reminderTime;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +33,19 @@ class HabitTile extends StatelessWidget {
             decoration: isCompletedToday ? TextDecoration.lineThrough : null,
           ),
         ),
-        subtitle: Text(localizations.habitStreakDays(currentStreak)),
+        subtitle: Row(
+          children: [
+            Text(localizations.habitStreakDays(currentStreak)),
+            const SizedBox(width: 12),
+            Icon(
+              Icons.schedule,
+              size: 14,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: 4),
+            Text(reminderTime.format(context)),
+          ],
+        ),
       ),
     );
   }

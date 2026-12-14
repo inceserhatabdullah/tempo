@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:tempo/screens/home_screen.dart';
+import 'package:tempo/screens/main_screen.dart';
 
 import 'theme/app_theme.dart';
 import 'l10n/app_localizations.dart';
@@ -32,7 +32,7 @@ class TempoApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
-      home: const HomeScreen(),
+      home: const MainScreen(),
     );
   }
 }

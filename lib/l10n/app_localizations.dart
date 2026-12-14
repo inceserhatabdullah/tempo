@@ -203,6 +203,150 @@ abstract class AppLocalizations {
   /// **'Eat a balanced diet'**
   String get templateBalancedNutrition;
 
+  /// No description provided for @reminderTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete by'**
+  String get reminderTimeLabel;
+
+  /// No description provided for @planTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Plan'**
+  String get planTitle;
+
+  /// No description provided for @planEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No plans for this day'**
+  String get planEmpty;
+
+  /// No description provided for @planAllDay.
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get planAllDay;
+
+  /// No description provided for @planPreviousDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get planPreviousDay;
+
+  /// No description provided for @planNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get planNextDay;
+
+  /// No description provided for @planAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add plan'**
+  String get planAdd;
+
+  /// No description provided for @planTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get planTitleLabel;
+
+  /// No description provided for @planNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get planNoteLabel;
+
+  /// No description provided for @planPickTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time'**
+  String get planPickTime;
+
+  /// No description provided for @planDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get planDurationLabel;
+
+  /// No description provided for @planReminderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get planReminderLabel;
+
+  /// No description provided for @planReminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get planReminderOff;
+
+  /// No description provided for @planReminderAtStart.
+  ///
+  /// In en, this message translates to:
+  /// **'At start'**
+  String get planReminderAtStart;
+
+  /// No description provided for @planMinutesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min before'**
+  String planMinutesBefore(int minutes);
+
+  /// No description provided for @planMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String planMinutes(int minutes);
+
+  /// No description provided for @planSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get planSave;
+
+  /// No description provided for @navHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits'**
+  String get navHabits;
+
+  /// No description provided for @navPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get navPlan;
+
+  /// No description provided for @planEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit plan'**
+  String get planEdit;
+
+  /// No description provided for @planDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get planDelete;
+
+  /// No description provided for @planDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan deleted'**
+  String get planDeleted;
+
+  /// No description provided for @planUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get planUndo;
+
+  /// No description provided for @planClearTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove time'**
+  String get planClearTime;
+
   /// No description provided for @habitStreakDays.
   ///
   /// In en, this message translates to:

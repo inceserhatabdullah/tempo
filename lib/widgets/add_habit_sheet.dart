@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tempo/enums/habit_template.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/providers/habit_provider.dart';
-import 'package:tempo/models/habit.dart';
 import 'package:tempo/widgets/habit_template_title.dart';
 
 class AddHabitSheet extends ConsumerStatefulWidget {
@@ -15,6 +14,25 @@ class AddHabitSheet extends ConsumerStatefulWidget {
 
 class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
   final _titleController = TextEditingController();
+
+  TimeOfDay _reminderTime = const TimeOfDay(hour: 21, minute: 0);
+
+  int get _reminderMinutes => _reminderTime.hour * 60 + _reminderTime.minute;
+
+  Future<void> _pickReminderTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _reminderTime,
+    );
+    // The sheet may have been closed while the picker was open.
+    if (picked == null || !mounted) return;
+
+    setState(() {
+      _reminderTime = picked;
+    });
+  }
+
+  List<int> targetDays = const [1, 2, 3, 4, 5, 6, 7];
 
   @override
   void dispose() {
@@ -28,7 +46,12 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
 
     ref
         .read(habitProvider.notifier)
-        .addHabit(title: title, targetDays: targetDays);
+        .addHabit(
+          title: title,
+          targetDays: targetDays,
+          reminderMinutes: _reminderMinutes,
+        );
+
     Navigator.of(context).pop();
   }
 
@@ -38,13 +61,12 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
         .addHabit(
           title: title,
           targetDays: targetDays,
+          reminderMinutes: _reminderMinutes,
           templateKey: template.name,
         );
 
     Navigator.of(context).pop();
   }
-
-  List<int> get targetDays => const [1, 2, 3, 4, 5, 6, 7];
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +95,16 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
+
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.schedule),
+              title: Text(localizations.reminderTimeLabel),
+              trailing: Text(_reminderTime.format(context)),
+              onTap: _pickReminderTime,
+            ),
+            const SizedBox(height: 16),
+
             Wrap(
               spacing: 8,
               children: [
@@ -100,7 +132,10 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _save, child: Text(localizations.saveButton)),
+            FilledButton(
+              onPressed: _save,
+              child: Text(localizations.saveButton),
+            ),
           ],
         ),
       ),

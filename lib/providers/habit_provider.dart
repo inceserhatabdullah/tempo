@@ -25,10 +25,14 @@ class HabitNotifier extends Notifier<HabitState> {
   }) {
     if (!canAddHabit) return false;
 
+    // A predefined habit can be tracked only once.
+    if (templateKey != null && isTemplateTracked(templateKey)) return false;
+
     final now = DateTime.now();
     final habit = Habit(
       id: _uuid.v4(),
       title: title,
+      templateKey: templateKey,
       targetDays: List.unmodifiable(targetDays),
       reminderMinutes: reminderMinutes,
       createdAt: now,
@@ -39,6 +43,10 @@ class HabitNotifier extends Notifier<HabitState> {
 
     return true;
   }
+
+  bool isTemplateTracked(String templateKey) => state.habits.any(
+    (habit) => !habit.isArchived && habit.templateKey == templateKey,
+  );
 
   bool get canAddHabit =>
       state.habits.where((habit) => !habit.isArchived).length <

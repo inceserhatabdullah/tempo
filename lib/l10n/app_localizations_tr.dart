@@ -64,6 +64,82 @@ class AppLocalizationsTr extends AppLocalizations {
   String get templateBalancedNutrition => 'Dengeli beslen';
 
   @override
+  String get reminderTimeLabel => 'Son tamamlama saati';
+
+  @override
+  String get planTitle => 'Günlük Plan';
+
+  @override
+  String get planEmpty => 'Bu gün için plan yok';
+
+  @override
+  String get planAllDay => 'Tüm gün';
+
+  @override
+  String get planPreviousDay => 'Önceki gün';
+
+  @override
+  String get planNextDay => 'Sonraki gün';
+
+  @override
+  String get planAdd => 'Plan ekle';
+
+  @override
+  String get planTitleLabel => 'Başlık';
+
+  @override
+  String get planNoteLabel => 'Not (isteğe bağlı)';
+
+  @override
+  String get planPickTime => 'Saat seç';
+
+  @override
+  String get planDurationLabel => 'Süre';
+
+  @override
+  String get planReminderLabel => 'Hatırlatma';
+
+  @override
+  String get planReminderOff => 'Kapalı';
+
+  @override
+  String get planReminderAtStart => 'Başlangıçta';
+
+  @override
+  String planMinutesBefore(int minutes) {
+    return '$minutes dk önce';
+  }
+
+  @override
+  String planMinutes(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String get planSave => 'Kaydet';
+
+  @override
+  String get navHabits => 'Alışkanlıklar';
+
+  @override
+  String get navPlan => 'Plan';
+
+  @override
+  String get planEdit => 'Planı düzenle';
+
+  @override
+  String get planDelete => 'Sil';
+
+  @override
+  String get planDeleted => 'Plan silindi';
+
+  @override
+  String get planUndo => 'Geri al';
+
+  @override
+  String get planClearTime => 'Saati kaldır';
+
+  @override
   String habitStreakDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -43,6 +43,10 @@ class HomeScreen extends ConsumerWidget {
                   title: localizations.habitTitle(habit),
                   currentStreak: streak.current,
                   isCompletedToday: isCompletedToday,
+                  reminderTime: TimeOfDay(
+                    hour: habit.reminderMinutes ~/ 60,
+                    minute: habit.reminderMinutes % 60,
+                  ),
                   onCompletionToggled: () =>
                       ref.read(habitProvider.notifier).toggle(habit.id, today),
                 );

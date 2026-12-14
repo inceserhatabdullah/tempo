@@ -64,6 +64,82 @@ class AppLocalizationsEn extends AppLocalizations {
   String get templateBalancedNutrition => 'Eat a balanced diet';
 
   @override
+  String get reminderTimeLabel => 'Complete by';
+
+  @override
+  String get planTitle => 'Daily Plan';
+
+  @override
+  String get planEmpty => 'No plans for this day';
+
+  @override
+  String get planAllDay => 'All day';
+
+  @override
+  String get planPreviousDay => 'Previous day';
+
+  @override
+  String get planNextDay => 'Next day';
+
+  @override
+  String get planAdd => 'Add plan';
+
+  @override
+  String get planTitleLabel => 'Title';
+
+  @override
+  String get planNoteLabel => 'Note (optional)';
+
+  @override
+  String get planPickTime => 'Pick a time';
+
+  @override
+  String get planDurationLabel => 'Duration';
+
+  @override
+  String get planReminderLabel => 'Reminder';
+
+  @override
+  String get planReminderOff => 'Off';
+
+  @override
+  String get planReminderAtStart => 'At start';
+
+  @override
+  String planMinutesBefore(int minutes) {
+    return '$minutes min before';
+  }
+
+  @override
+  String planMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get planSave => 'Save';
+
+  @override
+  String get navHabits => 'Habits';
+
+  @override
+  String get navPlan => 'Plan';
+
+  @override
+  String get planEdit => 'Edit plan';
+
+  @override
+  String get planDelete => 'Delete';
+
+  @override
+  String get planDeleted => 'Plan deleted';
+
+  @override
+  String get planUndo => 'Undo';
+
+  @override
+  String get planClearTime => 'Remove time';
+
+  @override
   String habitStreakDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
