@@ -1,0 +1,82 @@
+import 'package:drift/drift.dart';
+import 'package:tempo/database/app_database.dart';
+import 'package:tempo/database/mappers/habit_log_mapper.dart';
+import 'package:tempo/database/mappers/habit_mapper.dart';
+import 'package:tempo/models/habit.dart';
+import 'package:tempo/models/habit_log.dart';
+
+class HabitRepository {
+  HabitRepository(this._database);
+
+  final AppDatabase _database;
+
+  Stream<List<Habit>> watchActiveHabits() {
+    final query = _database.select(_database.habitsTable)
+      ..where((table) => table.archivedAt.isNull())
+      ..orderBy([(table) => OrderingTerm.asc(table.createdAt)]);
+
+    return query.watch().map(
+      (rows) => rows.map((row) => row.toModel()).toList(),
+    );
+  }
+
+  Future<void> insertHabit(Habit habit) async {
+    await _database.into(_database.habitsTable).insert(habit.toCompanion());
+  }
+
+  Future<void> updateHabit(Habit habit) async {
+    await (_database.update(
+      _database.habitsTable,
+    )..where((table) => table.id.equals(habit.id))).write(habit.toCompanion());
+  }
+
+  Future<void> acriveHabit(String habitId, DateTime archivedAt) async {
+    await (_database.update(
+      _database.habitsTable,
+    )..where((table) => table.id.equals(habitId))).write(
+      HabitsTableCompanion(
+        archivedAt: Value(archivedAt),
+        updatedAt: Value(archivedAt),
+      ),
+    );
+  }
+
+  Future<void> deleteHabit(String habitId) async {
+    await (_database.delete(
+      _database.habitsTable,
+    )..where((table) => table.id.equals(habitId))).go();
+  }
+
+  Stream<List<HabitLog>> watchLogsForDate(String dateKey) {
+    final query = _database.select(_database.habitLogsTable)
+      ..where((table) => table.dateKey.equals(dateKey));
+
+    return query.watch().map(
+      (rows) => rows.map((row) => row.toModel()).toList(),
+    );
+  }
+
+  Stream<List<HabitLog>> watchLogsForHabit(String habitId) {
+    final query = _database.select(_database.habitLogsTable)
+      ..where((table) => table.habitId.equals(habitId))
+      ..orderBy([(table) => OrderingTerm.asc(table.dateKey)]);
+
+    return query.watch().map(
+      (rows) => rows.map((row) => row.toModel()).toList(),
+    );
+  }
+
+  Future<void> markCompleted(HabitLog log) async {
+    await _database
+        .into(_database.habitLogsTable)
+        .insert(log.toCompanion(), mode: InsertMode.insertOrIgnore);
+  }
+
+  Future<void> unmarkCompleted(String habitId, String dateKey) async {
+    await (_database.delete(_database.habitLogsTable)..where(
+          (table) =>
+              table.habitId.equals(habitId) & table.dateKey.equals(dateKey),
+        ))
+        .go();
+  }
+}
