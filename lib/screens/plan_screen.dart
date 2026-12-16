@@ -2,7 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/l10n/app_localizations.dart';
-import 'package:tempo/providers/plan_provider.dart';
+import 'package:tempo/providers/plan_providers.dart';
+import 'package:tempo/notifiers/plan_notifiers.dart';
 import 'package:tempo/widgets/add_plan_sheet.dart';
 import 'package:tempo/widgets/plan_card.dart';
 
@@ -30,7 +31,9 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final materialL10n = MaterialLocalizations.of(context);
-    final plans = ref.watch(plansForDateProvider(dateKeyof(_selectedDate)));
+    final plansAsync = ref.watch(
+      plansForDateProvider(dateKeyof(_selectedDate)),
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.planTitle)),
@@ -61,28 +64,38 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
           ),
 
           Expanded(
-            child: plans.isEmpty
-                ? Center(child: Text(l10n.planEmpty))
-                : ListView.builder(
-                    itemCount: plans.length,
-                    itemBuilder: (context, index) {
-                      final plan = plans[index];
-                      return PlanCard(
-                        plan: plan,
-                        onToggleDone: () =>
-                            ref.read(planProvider.notifier).toggleDone(plan.id),
-                        onEdit: () => showModalBottomSheet<void>(
-                          context: context,
-                          isScrollControlled: true,
-                          useSafeArea: true,
-                          builder: (_) => AddPlanSheet(
-                            dateKey: plan.dateKey,
-                            initialPlan: plan,
+            child: plansAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, stackTrace) =>
+                  Center(child: Text(l10n.errorGeneric)),
+              data: (plans) => plans.isEmpty
+                  ? Center(child: Text(l10n.planEmpty))
+                  : ListView.builder(
+                      itemCount: plans.length,
+                      itemBuilder: (context, index) {
+                        final plan = plans[index];
+                        return PlanCard(
+                          plan: plan,
+                          onToggleDone: () => ref
+                              .read(planProviderNotifier.notifier)
+                              .setDone(
+                                plan.id,
+                                isDone: !plan.isDone,
+                                updatedAt: DateTime.now(),
+                              ),
+                          onEdit: () => showModalBottomSheet<void>(
+                            context: context,
+                            isScrollControlled: true,
+                            useSafeArea: true,
+                            builder: (_) => AddPlanSheet(
+                              dateKey: plan.dateKey,
+                              initialPlan: plan,
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
+                        );
+                      },
+                    ),
+            ),
           ),
         ],
       ),

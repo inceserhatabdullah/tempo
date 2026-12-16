@@ -347,6 +347,48 @@ abstract class AppLocalizations {
   /// **'Remove time'**
   String get planClearTime;
 
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get errorGeneric;
+
+  /// No description provided for @planMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as done'**
+  String get planMarkDone;
+
+  /// No description provided for @planMarkUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as not done'**
+  String get planMarkUndone;
+
+  /// No description provided for @habitDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get habitDelete;
+
+  /// No description provided for @habitDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this habit?'**
+  String get habitDeleteConfirmTitle;
+
+  /// No description provided for @habitDeleteConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed from your list. Your past progress is kept.'**
+  String get habitDeleteConfirmMessage;
+
+  /// No description provided for @cancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelButton;
+
   /// No description provided for @habitStreakDays.
   ///
   /// In en, this message translates to:

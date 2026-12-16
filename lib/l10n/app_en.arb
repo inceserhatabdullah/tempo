@@ -44,6 +44,13 @@
   "planDeleted": "Plan deleted",
   "planUndo": "Undo",
   "planClearTime": "Remove time",
+  "errorGeneric": "Something went wrong",
+  "planMarkDone": "Mark as done",
+  "planMarkUndone": "Mark as not done",
+  "habitDelete": "Delete",
+  "habitDeleteConfirmTitle": "Delete this habit?",
+  "habitDeleteConfirmMessage": "It will be removed from your list. Your past progress is kept.",
+  "cancelButton": "Cancel",
   "habitStreakDays": "{count, plural, =0{No streak yet} =1{1 day streak} other{{count} day streak}}",
   "@habitStreakDays": {
     "placeholders": {

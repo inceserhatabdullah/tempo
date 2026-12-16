@@ -140,6 +140,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planClearTime => 'Remove time';
 
   @override
+  String get errorGeneric => 'Something went wrong';
+
+  @override
+  String get planMarkDone => 'Mark as done';
+
+  @override
+  String get planMarkUndone => 'Mark as not done';
+
+  @override
+  String get habitDelete => 'Delete';
+
+  @override
+  String get habitDeleteConfirmTitle => 'Delete this habit?';
+
+  @override
+  String get habitDeleteConfirmMessage =>
+      'It will be removed from your list. Your past progress is kept.';
+
+  @override
+  String get cancelButton => 'Cancel';
+
+  @override
   String habitStreakDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

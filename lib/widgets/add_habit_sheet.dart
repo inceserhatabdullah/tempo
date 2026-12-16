@@ -2,7 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/enums/habit_template.dart';
 import 'package:tempo/l10n/app_localizations.dart';
-import 'package:tempo/providers/habit_provider.dart';
+import 'package:tempo/notifiers/habit_notifiers.dart';
+import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/widgets/habit_template_title.dart';
 
 class AddHabitSheet extends ConsumerStatefulWidget {
@@ -18,6 +19,40 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
   TimeOfDay _reminderTime = const TimeOfDay(hour: 21, minute: 0);
 
   int get _reminderMinutes => _reminderTime.hour * 60 + _reminderTime.minute;
+
+  Future<void> _save() {
+    final title = _titleController.text.trim();
+    if (title.isEmpty) return Future.value();
+
+    return _addHabit(title: title);
+  }
+
+  Future<void> _addTemplate(HabitTemplate template, String title) {
+    return _addHabit(title: title, templateKey: template.name);
+  }
+
+  Future<void> _addHabit({required String title, String? templateKey}) async {
+    final notifier = ref.read(habitProviderNotifier.notifier);
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final localizations = AppLocalizations.of(context);
+
+    final isAdded = await notifier.addHabit(
+      title: title,
+      targetDays: targetDays,
+      reminderMinutes: _reminderMinutes,
+      templateKey: templateKey,
+    );
+
+    navigator.pop();
+
+    // A business rule (limit or duplicate template) rejected the habit.
+    if (!isAdded) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(localizations.habitLimitMessage)),
+      );
+    }
+  }
 
   Future<void> _pickReminderTime() async {
     final picked = await showTimePicker(
@@ -40,41 +75,11 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
     super.dispose();
   }
 
-  void _save() {
-    final title = _titleController.text.trim();
-    if (title.isEmpty) return;
-
-    ref
-        .read(habitProvider.notifier)
-        .addHabit(
-          title: title,
-          targetDays: targetDays,
-          reminderMinutes: _reminderMinutes,
-        );
-
-    Navigator.of(context).pop();
-  }
-
-  void _addTemplate(HabitTemplate template, String title) {
-    ref
-        .read(habitProvider.notifier)
-        .addHabit(
-          title: title,
-          targetDays: targetDays,
-          reminderMinutes: _reminderMinutes,
-          templateKey: template.name,
-        );
-
-    Navigator.of(context).pop();
-  }
-
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-    final usedKeys = ref
-        .watch(habitProvider)
-        .habits
-        .where((habit) => !habit.isArchived)
+
+    final usedKeys = (ref.watch(activeHabitsProvider).value ?? const [])
         .map((habit) => habit.templateKey)
         .toSet();
 

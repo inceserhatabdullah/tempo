@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tempo/enums/habit_menu_action.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 
 class HabitTile extends StatelessWidget {
@@ -9,6 +10,7 @@ class HabitTile extends StatelessWidget {
     required this.isCompletedToday,
     required this.onCompletionToggled,
     required this.reminderTime,
+    required this.onDeleteRequested,
   });
 
   final String title;
@@ -16,6 +18,7 @@ class HabitTile extends StatelessWidget {
   final bool isCompletedToday;
   final VoidCallback onCompletionToggled;
   final TimeOfDay reminderTime;
+  final VoidCallback onDeleteRequested;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +29,21 @@ class HabitTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: CheckboxListTile(
         value: isCompletedToday,
+        controlAffinity: ListTileControlAffinity.leading,
+        secondary: PopupMenuButton<HabitMenuAction>(
+          onSelected: (action) {
+            switch (action) {
+              case HabitMenuAction.delete:
+                onDeleteRequested();
+            }
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              value: HabitMenuAction.delete,
+              child: Text(localizations.habitDelete),
+            ),
+          ],
+        ),
         onChanged: (_) => onCompletionToggled(),
         title: Text(
           title,

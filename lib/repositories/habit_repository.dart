@@ -30,7 +30,7 @@ class HabitRepository {
     )..where((table) => table.id.equals(habit.id))).write(habit.toCompanion());
   }
 
-  Future<void> acriveHabit(String habitId, DateTime archivedAt) async {
+  Future<void> archiveHabit(String habitId, DateTime archivedAt) async {
     await (_database.update(
       _database.habitsTable,
     )..where((table) => table.id.equals(habitId))).write(

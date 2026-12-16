@@ -3,7 +3,12 @@ import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/plan_item.dart';
 
 class PlanCard extends StatelessWidget {
-  const PlanCard({super.key, required this.plan, required this.onToggleDone, required this.onEdit});
+  const PlanCard({
+    super.key,
+    required this.plan,
+    required this.onToggleDone,
+    required this.onEdit,
+  });
 
   final PlanItem plan;
   final VoidCallback onToggleDone;
@@ -26,17 +31,39 @@ class PlanCard extends StatelessWidget {
         ? l10n.planAllDay
         : '${formatMinutes(startMinutes)} - ${formatMinutes(startMinutes + plan.durationMinutes)} . ${l10n.planMinutes(plan.durationMinutes)}';
 
+    final isDone = plan.isDone;
+    final mutedColor = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: ListTile(
         onTap: onEdit,
+        leading: SizedBox(
+          width: 56,
+          child: Center(
+            child: startMinutes == null
+                // All-day plans have no clock time, so an icon is shown instead.
+                ? Icon(Icons.wb_sunny_outlined, color: mutedColor)
+                : Text(
+                    MaterialLocalizations.of(context).formatTimeOfDay(
+                      TimeOfDay(
+                        hour: startMinutes ~/ 60,
+                        minute: startMinutes % 60,
+                      ),
+                    ),
+                    style: textTheme.titleSmall,
+                  ),
+          ),
+        ),
         title: Text(
           plan.title,
-          style: plan.isDone
-              ? const TextStyle(decoration: TextDecoration.lineThrough)
+          style: isDone
+              ? TextStyle(
+                  decoration: TextDecoration.lineThrough,
+                  color: mutedColor,
+                )
               : null,
         ),
-
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -59,7 +86,12 @@ class PlanCard extends StatelessWidget {
               ),
           ],
         ),
-        trailing: Checkbox(value: plan.isDone, onChanged: (_) => onToggleDone),
+        trailing: IconButton(
+          tooltip: isDone ? l10n.planMarkUndone : l10n.planMarkDone,
+          icon: Icon(isDone ? Icons.check_circle : Icons.check_circle_outline),
+          color: isDone ? Theme.of(context).colorScheme.primary : null,
+          onPressed: onToggleDone,
+        ),
       ),
     );
   }

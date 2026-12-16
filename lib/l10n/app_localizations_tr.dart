@@ -140,6 +140,28 @@ class AppLocalizationsTr extends AppLocalizations {
   String get planClearTime => 'Saati kaldır';
 
   @override
+  String get errorGeneric => 'Bir şeyler ters gitti';
+
+  @override
+  String get planMarkDone => 'Tamamlandı olarak işaretle';
+
+  @override
+  String get planMarkUndone => 'Tamamlanmadı olarak işaretle';
+
+  @override
+  String get habitDelete => 'Sil';
+
+  @override
+  String get habitDeleteConfirmTitle => 'Bu alışkanlık silinsin mi?';
+
+  @override
+  String get habitDeleteConfirmMessage =>
+      'Listenden kaldırılır. Geçmiş ilerlemen korunur.';
+
+  @override
+  String get cancelButton => 'Vazgeç';
+
+  @override
   String habitStreakDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

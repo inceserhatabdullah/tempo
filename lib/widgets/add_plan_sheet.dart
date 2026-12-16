@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/plan_item.dart';
-import 'package:tempo/providers/plan_provider.dart';
+import 'package:tempo/notifiers/plan_notifiers.dart';
 import 'package:uuid/uuid.dart';
 
 class AddPlanSheet extends ConsumerStatefulWidget {
@@ -49,21 +49,22 @@ class _AddPlanSheet extends ConsumerState<AddPlanSheet> {
     _reminderOffsetMinutes = plan.reminderOffsetMinutes;
   }
 
-  void _delete() {
+  Future<void> _delete() async {
     final plan = widget.initialPlan!;
-    final notifier = ref.read(planProvider.notifier);
+    final notifier = ref.read(planProviderNotifier.notifier);
+    final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
 
-    notifier.removePlan(plan.id);
-    Navigator.of(context).pop();
+    await notifier.removePlan(plan.id);
+    navigator.pop();
     messenger.showSnackBar(
       SnackBar(
         content: Text(l10n.planDeleted),
         persist: false,
         action: SnackBarAction(
           label: l10n.planUndo,
-          onPressed: () => notifier.addPlan(plan),
+          onPressed: () => notifier.restorePlan(plan),
         ),
       ),
     );
@@ -82,7 +83,7 @@ class _AddPlanSheet extends ConsumerState<AddPlanSheet> {
     }
   }
 
-  void _save() {
+  Future<void> _save() async {
     final title = _titleController.text.trim();
     if (title.isEmpty) return;
 
@@ -107,10 +108,16 @@ class _AddPlanSheet extends ConsumerState<AddPlanSheet> {
       updatedAt: now,
     );
 
-    final notifier = ref.read(planProvider.notifier);
-    existingPlan == null ? notifier.addPlan(plan) : notifier.updatePlan(plan);
+    final notifier = ref.read(planProviderNotifier.notifier);
+    final navigator = Navigator.of(context);
 
-    Navigator.of(context).pop();
+    if (existingPlan == null) {
+      await notifier.addPlan(plan);
+    } else {
+      await notifier.updatePlan(plan);
+    }
+
+    navigator.pop();
   }
 
   @override
