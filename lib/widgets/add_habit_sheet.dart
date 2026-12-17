@@ -6,6 +6,7 @@ import 'package:tempo/models/habit.dart';
 import 'package:tempo/notifiers/habit_notifiers.dart';
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/widgets/habit_template_title.dart';
+import 'package:tempo/widgets/show_app_time_picker.dart';
 
 class AddHabitSheet extends ConsumerStatefulWidget {
   const AddHabitSheet({super.key, this.habit});
@@ -89,7 +90,7 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
   }
 
   Future<void> _pickReminderTime() async {
-    final picked = await showTimePicker(
+    final picked = await showAppTimePicker(
       context: context,
       initialTime: _reminderTime,
     );

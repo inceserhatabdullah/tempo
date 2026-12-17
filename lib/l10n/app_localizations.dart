@@ -473,6 +473,42 @@ abstract class AppLocalizations {
   /// **'English'**
   String get englishLanguageName;
 
+  /// No description provided for @notificationsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsLabel;
+
+  /// No description provided for @notificationsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders for habits and plans'**
+  String get notificationsDescription;
+
+  /// No description provided for @notificationsPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification permission was denied. You can allow it in your device settings.'**
+  String get notificationsPermissionDenied;
+
+  /// No description provided for @habitReminderChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit reminders'**
+  String get habitReminderChannelName;
+
+  /// No description provided for @habitReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit reminder'**
+  String get habitReminderTitle;
+
+  /// No description provided for @habitReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 habit is waiting for you} other{{count} habits are waiting for you}}'**
+  String habitReminderBody(int count);
+
   /// No description provided for @habitStreakDays.
   ///
   /// In en, this message translates to:

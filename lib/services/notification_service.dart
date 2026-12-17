@@ -1,0 +1,106 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:tempo/models/habit_reminder.dart';
+import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
+
+/// Wraps the local notification plugin.
+class NotificationService {
+  static const _habitReminderIdLimit = 100;
+
+  final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
+
+  Future<void> _queue = Future.value();
+
+  Future<void> initialize() async {
+    // Scheduling needs the device time zone.
+    tz_data.initializeTimeZones();
+    final timeZone = await FlutterTimezone.getLocalTimezone();
+    tz.setLocalLocation(tz.getLocation(timeZone.identifier));
+
+    const settings = InitializationSettings(
+      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      // Permissions are requested later, not at app launch.
+      iOS: DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestBadgePermission: false,
+        requestSoundPermission: false,
+      ),
+    );
+
+    await _plugin.initialize(settings: settings);
+  }
+
+  /// Returns true if the user allows notifications.
+  Future<bool> requestPermission() async {
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    if (android != null) {
+      return await android.requestNotificationsPermission() ?? false;
+    }
+
+    final ios = _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
+    return await ios?.requestPermissions(
+          alert: true,
+          badge: true,
+          sound: true,
+        ) ??
+        false;
+  }
+
+  Future<void> _replaceHabitReminders({
+    required List<HabitReminder> reminders,
+    required String channelName,
+    required ({String title, String body}) Function(HabitReminder) textFor,
+  }) async {
+    await _cancelHabitReminders();
+
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails('habit_reminders', channelName),
+      iOS: const DarwinNotificationDetails(),
+    );
+
+    for (final (index, reminder) in reminders.indexed) {
+      final (:title, :body) = textFor(reminder);
+      await _plugin.zonedSchedule(
+        id: index,
+        title: title,
+        body: body,
+        scheduledDate: tz.TZDateTime.from(reminder.scheduledAt, tz.local),
+        notificationDetails: details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    }
+  }
+
+  Future<void> _cancelHabitReminders() async {
+    final pending = await _plugin.pendingNotificationRequests();
+    for (final request in pending) {
+      if (request.id < _habitReminderIdLimit) {
+        await _plugin.cancel(id: request.id);
+      }
+    }
+  }
+
+  Future<void> scheduleHabitReminders({
+    required List<HabitReminder> reminders,
+    required String channelName,
+    required ({String title, String body}) Function(HabitReminder) textFor,
+  }) {
+    return _queue = _queue
+        .catchError((_) {})
+        .then(
+          (_) => _replaceHabitReminders(
+            reminders: reminders,
+            channelName: channelName,
+            textFor: textFor,
+          ),
+        );
+  }
+}

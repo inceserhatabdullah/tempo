@@ -33,4 +33,8 @@ class SettingsPreferences {
   Future<void> saveThemeMode(AppThemeMode themeMode) async {
     await _preferences.setString(_themeModeKey, themeMode.name);
   }
+
+  Future<void> saveNotificationsEnabled(bool isEnabled) async {
+    await _preferences.setBool(_notificationsEnabledKey, isEnabled);
+  }
 }

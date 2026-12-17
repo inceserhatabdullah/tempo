@@ -204,6 +204,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String get englishLanguageName => 'İngilizce';
 
   @override
+  String get notificationsLabel => 'Bildirimler';
+
+  @override
+  String get notificationsDescription => 'Alışkanlık ve plan hatırlatmaları';
+
+  @override
+  String get notificationsPermissionDenied =>
+      'Bildirim izni verilmedi. Cihaz ayarlarından izin verebilirsin.';
+
+  @override
+  String get habitReminderChannelName => 'Alışkanlık hatırlatmaları';
+
+  @override
+  String get habitReminderTitle => 'Alışkanlık hatırlatması';
+
+  @override
+  String habitReminderBody(int count) {
+    return '$count alışkanlık seni bekliyor';
+  }
+
+  @override
   String habitStreakDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -66,6 +66,27 @@ class SettingsScreen extends ConsumerWidget {
             onSelectionChanged: (selection) =>
                 notifier.setThemeMode(selection.first),
           ),
+          const SizedBox(height: 8),
+          SwitchListTile(
+            value: settings.notificationsEnabled,
+            onChanged: (isEnabled) async {
+              final messenger = ScaffoldMessenger.of(context);
+
+              final isSaved = await notifier.setNotificationsEnabled(isEnabled);
+              if (isSaved) return;
+
+              messenger
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text(localizations.notificationsPermissionDenied),
+                  ),
+                );
+            },
+            subtitle: Text(localizations.notificationsDescription),
+            title: Text(localizations.notificationsLabel),
+            contentPadding: EdgeInsets.zero,
+          ),
         ],
       ),
     );

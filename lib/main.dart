@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tempo/enums/app_theme_mode.dart';
+import 'package:tempo/providers/reminder_providers.dart';
 import 'package:tempo/providers/settings_providers.dart';
 import 'package:tempo/screens/main_screen.dart';
 import 'package:tempo/services/settings_preferences.dart';
@@ -9,11 +10,14 @@ import 'theme/app_theme.dart';
 import 'l10n/app_localizations.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tempo/services/notification_service.dart';
 
 Future<void> main() async {
   // Required before using plugins ahead of runApp.
   WidgetsFlutterBinding.ensureInitialized();
   final preferences = await SharedPreferences.getInstance();
+  final notificationService = NotificationService();
+  await notificationService.initialize();
 
   runApp(
     ProviderScope(
@@ -21,6 +25,7 @@ Future<void> main() async {
         settingsPreferencesProvider.overrideWithValue(
           SettingsPreferences(preferences),
         ),
+        notificationServiceProvider.overrideWithValue(notificationService),
       ],
       child: const TempoApp(),
     ),
@@ -36,6 +41,15 @@ class TempoApp extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final localeCode = settings.localeCode;
 
+    // Keeps scheduled reminders in sync while the app is running.
+    ref.watch(habitReminderSyncProvider);
+
+    ref.listen(habitReminderSyncProvider, (_, next) {
+      if (next.hasError) {
+        debugPrint('Reminder sync failed: ${next.error}\n${next.stackTrace}');
+      }
+    });
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
@@ -44,7 +58,7 @@ class TempoApp extends ConsumerWidget {
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      // if the system language is Turkish appy `tr` otherwise default language ise `en`
+      // Use `tr` if the system language is Turkish, otherwise fall back to `en`.
       localeListResolutionCallback: (locales, supportedLocales) =>
           locales?.firstOrNull?.languageCode == 'tr'
           ? const Locale('tr')

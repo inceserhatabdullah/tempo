@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/plan_item.dart';
 import 'package:tempo/notifiers/plan_notifiers.dart';
+import 'package:tempo/widgets/show_app_time_picker.dart';
 import 'package:uuid/uuid.dart';
 
 class AddPlanSheet extends ConsumerStatefulWidget {
@@ -71,7 +72,7 @@ class _AddPlanSheet extends ConsumerState<AddPlanSheet> {
   }
 
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(
+    final picked = await showAppTimePicker(
       context: context,
       initialTime: _startTime ?? TimeOfDay.now(),
     );

@@ -65,6 +65,13 @@
   "darkThemeOption": "Dark",
   "turkishLanguageName": "Turkish",
   "englishLanguageName": "English",
+  "notificationsLabel": "Notifications",
+  "notificationsDescription": "Reminders for habits and plans",
+  "notificationsPermissionDenied": "Notification permission was denied. You can allow it in your device settings.",
+  "habitReminderChannelName": "Habit reminders",
+  "habitReminderTitle": "Habit reminder",
+  "habitReminderBody": "{count, plural, =1{1 habit is waiting for you} other{{count} habits are waiting for you}}",
+  "@habitReminderBody": { "placeholders": { "count": { "type": "int" } } },
   "habitStreakDays": "{count, plural, =0{No streak yet} =1{1 day streak} other{{count} day streak}}",
   "@habitStreakDays": {
     "placeholders": {

@@ -23,5 +23,30 @@ class SettingsNotifier extends Notifier<AppSettings> {
       themeMode: themeMode,
       notificationsEnabled: state.notificationsEnabled,
     );
+
+    await ref.read(settingsPreferencesProvider).saveThemeMode(themeMode);
+  }
+
+  /// Returns false if notifications could not be enabled
+  /// because the user denied the permission.
+  Future<bool> setNotificationsEnabled(bool isEnabled) async {
+    if (isEnabled) {
+      final isGranted = await ref
+          .read(notificationServiceProvider)
+          .requestPermission();
+      if (!isGranted) return false;
+    }
+
+    state = AppSettings(
+      localeCode: state.localeCode,
+      themeMode: state.themeMode,
+      notificationsEnabled: isEnabled,
+    );
+
+    await ref
+        .read(settingsPreferencesProvider)
+        .saveNotificationsEnabled(isEnabled);
+
+    return true;
   }
 }

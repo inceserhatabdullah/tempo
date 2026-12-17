@@ -131,5 +131,3 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 }
-
-// önceki günlere ekleme button yok, sonraki gün seçilemiyor habit için

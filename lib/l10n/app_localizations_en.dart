@@ -204,6 +204,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get englishLanguageName => 'English';
 
   @override
+  String get notificationsLabel => 'Notifications';
+
+  @override
+  String get notificationsDescription => 'Reminders for habits and plans';
+
+  @override
+  String get notificationsPermissionDenied =>
+      'Notification permission was denied. You can allow it in your device settings.';
+
+  @override
+  String get habitReminderChannelName => 'Habit reminders';
+
+  @override
+  String get habitReminderTitle => 'Habit reminder';
+
+  @override
+  String habitReminderBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count habits are waiting for you',
+      one: '1 habit is waiting for you',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String habitStreakDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

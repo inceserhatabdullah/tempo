@@ -65,5 +65,11 @@
   "darkThemeOption": "Koyu",
   "turkishLanguageName": "Türkçe",
   "englishLanguageName": "İngilizce",
+  "notificationsLabel": "Bildirimler",
+  "notificationsDescription": "Alışkanlık ve plan hatırlatmaları",
+  "notificationsPermissionDenied": "Bildirim izni verilmedi. Cihaz ayarlarından izin verebilirsin.",
+  "habitReminderChannelName": "Alışkanlık hatırlatmaları",
+  "habitReminderTitle": "Alışkanlık hatırlatması",
+  "habitReminderBody": "{count} alışkanlık seni bekliyor",
   "habitStreakDays": "{count, plural, =0{Henüz seri yok} other{{count} günlük seri}}"
 }
