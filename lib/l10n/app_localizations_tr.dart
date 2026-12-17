@@ -162,6 +162,48 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cancelButton => 'Vazgeç';
 
   @override
+  String get editHabitTitle => 'Alışkanlığı düzenle';
+
+  @override
+  String get habitEdit => 'Düzenle';
+
+  @override
+  String get previousDayTooltip => 'Önceki gün';
+
+  @override
+  String get nextDayTooltip => 'Sonraki gün';
+
+  @override
+  String get pastDayEmptyMessage => 'Bu günde alışkanlık yok';
+
+  @override
+  String get navSettings => 'Ayarlar';
+
+  @override
+  String get settingsTitle => 'Ayarlar';
+
+  @override
+  String get languageLabel => 'Dil';
+
+  @override
+  String get themeLabel => 'Tema';
+
+  @override
+  String get systemOption => 'Sistem';
+
+  @override
+  String get lightThemeOption => 'Açık';
+
+  @override
+  String get darkThemeOption => 'Koyu';
+
+  @override
+  String get turkishLanguageName => 'Türkçe';
+
+  @override
+  String get englishLanguageName => 'İngilizce';
+
+  @override
   String habitStreakDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

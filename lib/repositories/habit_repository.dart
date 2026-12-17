@@ -10,6 +10,15 @@ class HabitRepository {
 
   final AppDatabase _database;
 
+  Stream<List<Habit>> watchAllHabits() {
+    final query = _database.select(_database.habitsTable)
+    ..orderBy([(table) => OrderingTerm.asc(table.createdAt)]);
+
+    return query.watch().map(
+      (rows) => rows.map((row) => row.toModel()).toList()
+    );
+  }
+
   Stream<List<Habit>> watchActiveHabits() {
     final query = _database.select(_database.habitsTable)
       ..where((table) => table.archivedAt.isNull())

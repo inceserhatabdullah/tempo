@@ -25,4 +25,14 @@ class Habit {
 
   bool get isArchived => archivedAt != null;
   bool isActiveOn(DateTime dateTime) => targetDays.contains(dateTime.weekday);
+  Habit copyWith({String? title, int? reminderMinutes, DateTime? updatedAt}) {
+    return Habit(
+      id: id,
+      title: title ?? this.title,
+      targetDays: targetDays,
+      reminderMinutes: reminderMinutes ?? this.reminderMinutes,
+      createdAt: createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
 }

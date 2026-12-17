@@ -2,12 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/enums/habit_template.dart';
 import 'package:tempo/l10n/app_localizations.dart';
+import 'package:tempo/models/habit.dart';
 import 'package:tempo/notifiers/habit_notifiers.dart';
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/widgets/habit_template_title.dart';
 
 class AddHabitSheet extends ConsumerStatefulWidget {
-  const AddHabitSheet({super.key});
+  const AddHabitSheet({super.key, this.habit});
+
+  final Habit? habit;
 
   @override
   ConsumerState<AddHabitSheet> createState() => _AddHabitSheetState();
@@ -17,14 +20,45 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
   final _titleController = TextEditingController();
 
   TimeOfDay _reminderTime = const TimeOfDay(hour: 21, minute: 0);
-
   int get _reminderMinutes => _reminderTime.hour * 60 + _reminderTime.minute;
+  bool get _isEditing => widget.habit != null;
+  bool get _isTemplateHabit => widget.habit?.templateKey != null;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final habit = widget.habit;
+    if (habit == null) return;
+
+    _titleController.text = habit.title;
+    _reminderTime = TimeOfDay(
+      hour: habit.reminderMinutes ~/ 60,
+      minute: habit.reminderMinutes % 60,
+    );
+  }
 
   Future<void> _save() {
     final title = _titleController.text.trim();
     if (title.isEmpty) return Future.value();
 
-    return _addHabit(title: title);
+    final habit = widget.habit;
+    return habit == null
+        ? _addHabit(title: title)
+        : _updateHabit(habit, title: title);
+  }
+
+  Future<void> _updateHabit(Habit habit, {required String title}) async {
+    final notifier = ref.read(habitProviderNotifier.notifier);
+    final navigator = Navigator.of(context);
+
+    await notifier.updateHabit(
+      habit,
+      title: title,
+      reminderMinutes: _reminderMinutes,
+    );
+
+    navigator.pop();
   }
 
   Future<void> _addTemplate(HabitTemplate template, String title) {
@@ -78,6 +112,7 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
+    final theme = Theme.of(context);
 
     final usedKeys = (ref.watch(activeHabitsProvider).value ?? const [])
         .map((habit) => habit.templateKey)
@@ -96,10 +131,23 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              localizations.addHabitTitle,
-              style: Theme.of(context).textTheme.titleLarge,
+              _isEditing
+                  ? localizations.editHabitTitle
+                  : localizations.addHabitTitle,
+              style: theme.textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
+
+            // Template titles are localized and read-only.
+            if (_isTemplateHabit) ...[
+              Text(
+                localizations.templateTitle(
+                  HabitTemplate.values.byName(widget.habit!.templateKey!),
+                ),
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+            ],
 
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -110,33 +158,39 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
             ),
             const SizedBox(height: 16),
 
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final template in HabitTemplate.values)
-                  ActionChip(
-                    label: Text(localizations.templateTitle(template)),
-                    onPressed: usedKeys.contains(template.name)
-                        ? null
-                        : () => _addTemplate(
-                            template,
-                            localizations.templateTitle(template),
-                          ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _titleController,
-              autofocus: true,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _save(),
-              decoration: InputDecoration(
-                labelText: localizations.habitNameLabel,
-                border: const OutlineInputBorder(),
+            if (!_isEditing) ...[
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final template in HabitTemplate.values)
+                    ActionChip(
+                      label: Text(localizations.templateTitle(template)),
+                      onPressed: usedKeys.contains(template.name)
+                          ? null
+                          : () => _addTemplate(
+                              template,
+                              localizations.templateTitle(template),
+                            ),
+                    ),
+                ],
               ),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
+            ],
+
+            if (!_isTemplateHabit) ...[
+              TextField(
+                controller: _titleController,
+                autofocus: !_isEditing,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _save(),
+                decoration: InputDecoration(
+                  labelText: localizations.habitNameLabel,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+
             FilledButton(
               onPressed: _save,
               child: Text(localizations.saveButton),

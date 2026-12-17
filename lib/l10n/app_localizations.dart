@@ -389,6 +389,90 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancelButton;
 
+  /// No description provided for @editHabitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit habit'**
+  String get editHabitTitle;
+
+  /// No description provided for @habitEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get habitEdit;
+
+  /// No description provided for @previousDayTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get previousDayTooltip;
+
+  /// No description provided for @nextDayTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get nextDayTooltip;
+
+  /// No description provided for @pastDayEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No habits on this day'**
+  String get pastDayEmptyMessage;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @languageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageLabel;
+
+  /// No description provided for @themeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeLabel;
+
+  /// No description provided for @systemOption.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get systemOption;
+
+  /// No description provided for @lightThemeOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get lightThemeOption;
+
+  /// No description provided for @darkThemeOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get darkThemeOption;
+
+  /// No description provided for @turkishLanguageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Turkish'**
+  String get turkishLanguageName;
+
+  /// No description provided for @englishLanguageName.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get englishLanguageName;
+
   /// No description provided for @habitStreakDays.
   ///
   /// In en, this message translates to:

@@ -162,6 +162,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelButton => 'Cancel';
 
   @override
+  String get editHabitTitle => 'Edit habit';
+
+  @override
+  String get habitEdit => 'Edit';
+
+  @override
+  String get previousDayTooltip => 'Previous day';
+
+  @override
+  String get nextDayTooltip => 'Next day';
+
+  @override
+  String get pastDayEmptyMessage => 'No habits on this day';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get languageLabel => 'Language';
+
+  @override
+  String get themeLabel => 'Theme';
+
+  @override
+  String get systemOption => 'System';
+
+  @override
+  String get lightThemeOption => 'Light';
+
+  @override
+  String get darkThemeOption => 'Dark';
+
+  @override
+  String get turkishLanguageName => 'Turkish';
+
+  @override
+  String get englishLanguageName => 'English';
+
+  @override
   String habitStreakDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

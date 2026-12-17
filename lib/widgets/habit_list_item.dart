@@ -6,15 +6,31 @@ import 'package:tempo/models/habit.dart';
 import 'package:tempo/notifiers/habit_notifiers.dart';
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/services/streak_calculator.dart';
+import 'package:tempo/widgets/add_habit_sheet.dart';
 import 'package:tempo/widgets/habit_template_title.dart';
 import 'package:tempo/widgets/habit_tile.dart';
 
 /// Connects a single [Habit] to its completion logs and renders a [HabitTile].
 class HabitListItem extends ConsumerWidget {
-  const HabitListItem({super.key, required this.habit, required this.today});
+  const HabitListItem({
+    super.key,
+    required this.habit,
+    required this.date,
+    required this.isReadOnly,
+  });
 
   final Habit habit;
-  final DateTime today;
+  final DateTime date;
+  final bool isReadOnly;
+
+  Future<void> _openEditSheet(BuildContext context) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => AddHabitSheet(habit: habit),
+    );
+  }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     final localizations = AppLocalizations.of(context);
@@ -50,6 +66,9 @@ class HabitListItem extends ConsumerWidget {
     final logs =
         ref.watch(habitLogsForHabitProvider(habit.id)).value ?? const [];
 
+    // The streak always reflects the current state, not the selected day.
+    final today = DateTime.now();
+
     final todayKey = dateKeyof(today);
     final isCompletedToday = logs.any((log) => log.dateKey == todayKey);
     final streak = StreakCalculator.calculate(
@@ -62,6 +81,7 @@ class HabitListItem extends ConsumerWidget {
       title: localizations.habitTitle(habit),
       currentStreak: streak.current,
       isCompletedToday: isCompletedToday,
+      isReadOnly: isReadOnly,
       reminderTime: TimeOfDay(
         hour: habit.reminderMinutes ~/ 60,
         minute: habit.reminderMinutes % 60,
@@ -70,6 +90,7 @@ class HabitListItem extends ConsumerWidget {
           .read(habitProviderNotifier.notifier)
           .setCompleted(habit.id, today, isCompleted: !isCompletedToday),
       onDeleteRequested: () => _confirmDelete(context, ref),
+      onEditRequested: () => _openEditSheet(context),
     );
   }
 }

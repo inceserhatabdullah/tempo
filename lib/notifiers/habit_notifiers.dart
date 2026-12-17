@@ -105,4 +105,27 @@ class HabitNotifier extends Notifier<void> {
         .read(habitRepositoryProvider)
         .archiveHabit(habitId, DateTime.now());
   }
+
+  /// Updates the editable fields of a habit.
+  /// Returns false if a custom habit would end up with an empty title.
+  Future<bool> updateHabit(
+    Habit habit, {
+    required String title,
+    required int reminderMinutes,
+  }) async {
+    final isCustomHabit = habit.templateKey == null;
+    final trimmedTitle = title.trim();
+
+    if (isCustomHabit && trimmedTitle.isEmpty) return false;
+
+    final updatedHabit = habit.copyWith(
+      // Template titles are localized via templateKey, so keep them untouched.
+      title: isCustomHabit ? trimmedTitle : habit.title,
+      reminderMinutes: reminderMinutes,
+      updatedAt: DateTime.now(),
+    );
+
+    await ref.read(habitRepositoryProvider).updateHabit(updatedHabit);
+    return true;
+  }
 }

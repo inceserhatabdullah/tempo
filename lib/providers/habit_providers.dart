@@ -27,3 +27,7 @@ final canAddHabitProvider = Provider<bool>((ref) {
   final activeCount = ref.watch(activeHabitsProvider).value?.length ?? 0;
   return activeCount < appConstant.maxActiveHabits;
 });
+
+final allHabitsProvider = StreamProvider<List<Habit>>(
+  (ref) => ref.watch(habitRepositoryProvider).watchAllHabits(),
+);
