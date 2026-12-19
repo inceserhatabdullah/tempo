@@ -3,10 +3,13 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:tempo/models/habit_reminder.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:tempo/models/plan_reminder.dart';
 
 /// Wraps the local notification plugin.
 class NotificationService {
   static const _habitReminderIdLimit = 100;
+  static const _planReminderIdStart = 1000;
+  static const _maxPlanReminders = 40;
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -102,5 +105,51 @@ class NotificationService {
             textFor: textFor,
           ),
         );
+  }
+
+  Future<void> schedulePlanReminders({
+    required List<PlanReminder> reminders,
+    required String channelName,
+    required String body,
+  }) {
+    return _queue = _queue
+        .catchError((_) {})
+        .then(
+          (_) => _replacePlanReminders(
+            reminders: reminders,
+            channelName: channelName,
+            body: body,
+          ),
+        );
+  }
+
+  Future<void> _replacePlanReminders({
+    required List<PlanReminder> reminders,
+    required String channelName,
+    required String body,
+  }) async {
+    final pending = await _plugin.pendingNotificationRequests();
+
+    for (final request in pending) {
+      if (request.id >= _planReminderIdStart) {
+        await _plugin.cancel(id: request.id);
+      }
+    }
+
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails('plan_reminders', channelName),
+      iOS: const DarwinNotificationDetails(),
+    );
+
+    for (final (index, reminder) in reminders.take(_maxPlanReminders).indexed) {
+      await _plugin.zonedSchedule(
+        id: _planReminderIdStart + index,
+        title: reminder.title,
+        body: body,
+        scheduledDate: tz.TZDateTime.from(reminder.scheduledAt, tz.local),
+        notificationDetails: details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    }
   }
 }

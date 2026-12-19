@@ -43,12 +43,7 @@ class TempoApp extends ConsumerWidget {
 
     // Keeps scheduled reminders in sync while the app is running.
     ref.watch(habitReminderSyncProvider);
-
-    ref.listen(habitReminderSyncProvider, (_, next) {
-      if (next.hasError) {
-        debugPrint('Reminder sync failed: ${next.error}\n${next.stackTrace}');
-      }
-    });
+    ref.watch(planReminderSyncProvider);
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,

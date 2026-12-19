@@ -220,6 +220,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitReminderTitle => 'Habit reminder';
 
   @override
+  String get planReminderChannelName => 'Plan reminders';
+
+  @override
+  String get planReminderBody => 'Your plan is coming up';
+
+  @override
   String habitReminderBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

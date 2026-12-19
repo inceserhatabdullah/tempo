@@ -503,6 +503,18 @@ abstract class AppLocalizations {
   /// **'Habit reminder'**
   String get habitReminderTitle;
 
+  /// No description provided for @planReminderChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan reminders'**
+  String get planReminderChannelName;
+
+  /// No description provided for @planReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan is coming up'**
+  String get planReminderBody;
+
   /// No description provided for @habitReminderBody.
   ///
   /// In en, this message translates to:

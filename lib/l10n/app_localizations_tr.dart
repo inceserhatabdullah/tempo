@@ -220,6 +220,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get habitReminderTitle => 'Alışkanlık hatırlatması';
 
   @override
+  String get planReminderChannelName => 'Plan hatırlatmaları';
+
+  @override
+  String get planReminderBody => 'Planın yaklaşıyor';
+
+  @override
   String habitReminderBody(int count) {
     return '$count alışkanlık seni bekliyor';
   }

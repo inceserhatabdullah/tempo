@@ -51,4 +51,20 @@ class PlanRepository {
       _database.planItemsTable,
     )..where((table) => table.id.equals(planId))).go();
   }
+
+  Stream<List<PlanItem>> watchPlansInrange({
+    required String fromDateKey,
+    required String toDateKey,
+  }) {
+    final query = _database.select(_database.planItemsTable)
+      ..where(
+        (table) =>
+            table.dateKey.isBiggerOrEqualValue(fromDateKey) &
+            table.dateKey.isSmallerOrEqualValue(toDateKey),
+      );
+
+    return query.watch().map(
+      (rows) => rows.map((row) => row.toModel()).toList(),
+    );
+  }
 }

@@ -71,5 +71,7 @@
   "habitReminderChannelName": "Alışkanlık hatırlatmaları",
   "habitReminderTitle": "Alışkanlık hatırlatması",
   "habitReminderBody": "{count} alışkanlık seni bekliyor",
+  "planReminderChannelName": "Plan hatırlatmaları",
+  "planReminderBody": "Planın yaklaşıyor",
   "habitStreakDays": "{count, plural, =0{Henüz seri yok} other{{count} günlük seri}}"
 }
