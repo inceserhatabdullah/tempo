@@ -226,6 +226,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planReminderBody => 'Your plan is coming up';
 
   @override
+  String get notificationsScreenTitle => 'Notifications';
+
+  @override
+  String get notificationsEmpty => 'No notifications yet';
+
+  @override
+  String get markAllAsRead => 'Mark all as read';
+
+  @override
+  String get notificationsTooltip => 'Notifications';
+
+  @override
+  String notificationHabitText(String title) {
+    return 'Don\'t forget: $title';
+  }
+
+  @override
+  String notificationPlanText(String title) {
+    return 'Coming up: $title';
+  }
+
+  @override
+  String get notificationSourceMissing => 'This item no longer exists';
+
+  @override
   String habitReminderBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

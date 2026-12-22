@@ -5,6 +5,7 @@ import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/widgets/add_habit_sheet.dart';
 import 'package:tempo/widgets/habit_list_item.dart';
+import 'package:tempo/widgets/notification_bell_button.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -55,7 +56,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final selectedKey = dateKeyof(selectedDate);
 
     return Scaffold(
-      appBar: AppBar(title: Text(localizations.homeTitle)),
+      appBar: AppBar(
+        title: Text(localizations.homeTitle),
+        actions: [NotificationBellButton()],
+      ),
       body: Column(
         children: [
           Row(

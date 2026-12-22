@@ -5,6 +5,7 @@ import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/providers/plan_providers.dart';
 import 'package:tempo/notifiers/plan_notifiers.dart';
 import 'package:tempo/widgets/add_plan_sheet.dart';
+import 'package:tempo/widgets/notification_bell_button.dart';
 import 'package:tempo/widgets/plan_card.dart';
 
 class PlanScreen extends ConsumerStatefulWidget {
@@ -36,7 +37,10 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.planTitle)),
+      appBar: AppBar(
+        title: Text(l10n.planTitle),
+        actions: [NotificationBellButton()],
+      ),
       body: Column(
         children: [
           Row(

@@ -515,6 +515,48 @@ abstract class AppLocalizations {
   /// **'Your plan is coming up'**
   String get planReminderBody;
 
+  /// No description provided for @notificationsScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsScreenTitle;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get notificationsEmpty;
+
+  /// No description provided for @markAllAsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get markAllAsRead;
+
+  /// No description provided for @notificationsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTooltip;
+
+  /// No description provided for @notificationHabitText.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t forget: {title}'**
+  String notificationHabitText(String title);
+
+  /// No description provided for @notificationPlanText.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up: {title}'**
+  String notificationPlanText(String title);
+
+  /// No description provided for @notificationSourceMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This item no longer exists'**
+  String get notificationSourceMissing;
+
   /// No description provided for @habitReminderBody.
   ///
   /// In en, this message translates to:

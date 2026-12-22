@@ -226,6 +226,31 @@ class AppLocalizationsTr extends AppLocalizations {
   String get planReminderBody => 'Planın yaklaşıyor';
 
   @override
+  String get notificationsScreenTitle => 'Bildirimler';
+
+  @override
+  String get notificationsEmpty => 'Henüz bildirim yok';
+
+  @override
+  String get markAllAsRead => 'Tümünü okundu işaretle';
+
+  @override
+  String get notificationsTooltip => 'Bildirimler';
+
+  @override
+  String notificationHabitText(String title) {
+    return 'Unutma: $title';
+  }
+
+  @override
+  String notificationPlanText(String title) {
+    return 'Yaklaşıyor: $title';
+  }
+
+  @override
+  String get notificationSourceMissing => 'Bu öğe artık yok';
+
+  @override
   String habitReminderBody(int count) {
     return '$count alışkanlık seni bekliyor';
   }

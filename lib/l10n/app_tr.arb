@@ -73,5 +73,12 @@
   "habitReminderBody": "{count} alışkanlık seni bekliyor",
   "planReminderChannelName": "Plan hatırlatmaları",
   "planReminderBody": "Planın yaklaşıyor",
+  "notificationsScreenTitle": "Bildirimler",
+  "notificationsEmpty": "Henüz bildirim yok",
+  "markAllAsRead": "Tümünü okundu işaretle",
+  "notificationsTooltip": "Bildirimler",
+  "notificationHabitText": "Unutma: {title}",
+  "notificationPlanText": "Yaklaşıyor: {title}",
+  "notificationSourceMissing": "Bu öğe artık yok",
   "habitStreakDays": "{count, plural, =0{Henüz seri yok} other{{count} günlük seri}}"
 }

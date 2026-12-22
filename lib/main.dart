@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tempo/enums/app_theme_mode.dart';
+import 'package:tempo/providers/notification_providers.dart';
 import 'package:tempo/providers/reminder_providers.dart';
 import 'package:tempo/providers/settings_providers.dart';
 import 'package:tempo/screens/main_screen.dart';
@@ -44,6 +45,13 @@ class TempoApp extends ConsumerWidget {
     // Keeps scheduled reminders in sync while the app is running.
     ref.watch(habitReminderSyncProvider);
     ref.watch(planReminderSyncProvider);
+        ref.listen(dueNotificationSyncProvider, (_, next) {
+      if (next.hasError) {
+        debugPrint(
+          'Due notification sync failed: ${next.error}\n${next.stackTrace}',
+        );
+      }
+    });
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
