@@ -41,17 +41,17 @@ class NotificationRepository {
 
   /// Marks one notification as read. Already-read notifications keep their
   /// original read time.
-  Future<void> markAsRead(String notificationId, DateTime readAt) async {
+  Future<void> markAsRead(String notificationId) async {
     await (_database.update(_database.appNotificationsTable)..where(
           (table) => table.id.equals(notificationId) & table.readAt.isNull(),
         ))
-        .write(AppNotificationsTableCompanion(readAt: Value(readAt)));
+        .write(AppNotificationsTableCompanion(readAt: Value(DateTime.now())));
   }
 
   /// Marks every unread notification as read.
-  Future<void> markAllAsRead(DateTime readAt) async {
+  Future<void> markAllAsRead() async {
     await (_database.update(_database.appNotificationsTable)
           ..where((table) => table.readAt.isNull()))
-        .write(AppNotificationsTableCompanion(readAt: Value(readAt)));
+        .write(AppNotificationsTableCompanion(readAt: Value(DateTime.now())));
   }
 }

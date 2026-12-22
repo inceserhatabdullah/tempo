@@ -32,14 +32,10 @@ class AppNotificationNotifier extends Notifier<void> {
   }
 
   Future<void> markAsRead(String notificationId) {
-    return ref
-        .read(notificationRepositoryProvider)
-        .markAsRead(notificationId, DateTime.now());
+    return ref.read(notificationRepositoryProvider).markAsRead(notificationId);
   }
 
   Future<void> markAllAsRead() {
-    return ref
-        .read(notificationRepositoryProvider)
-        .markAllAsRead(DateTime.now());
+    return ref.read(notificationRepositoryProvider).markAllAsRead();
   }
 }
