@@ -3,41 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/providers/habit_providers.dart';
+import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/widgets/add_habit_sheet.dart';
 import 'package:tempo/widgets/habit_list_item.dart';
 import 'package:tempo/widgets/notification_bell_button.dart';
 
-class HomeScreen extends ConsumerStatefulWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  @override
-  ConsumerState<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends ConsumerState<HomeScreen> {
-  /// Null means "today", so the screen stays correct after midnight.
-  DateTime? _pastDate;
-
-  void _shiftDay(int offset) {
-    final now = DateTime.now();
-    final current = _pastDate ?? now;
-    // Calendar arithmetic avoids daylight saving time issues.
-    final target = DateTime(current.year, current.month, current.day + offset);
-
-    setState(() {
-      _pastDate = dateKeyof(target) == dateKeyof(now) ? null : target;
-    });
-  }
-
-  void _openAddSheet() {
-    if (!ref.read(canAddHabitProvider)) {
-      final localizations = AppLocalizations.of(context);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(localizations.habitLimitMessage)));
-      return;
-    }
-
+  void _openAddSheet(BuildContext context, WidgetRef ref) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -47,18 +21,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final localizations = AppLocalizations.of(context);
     final habitsAsync = ref.watch(allHabitsProvider);
-    ref.watch(canAddHabitProvider);
-    final isToday = _pastDate == null;
-    final selectedDate = _pastDate ?? DateTime.now();
+
+    final pastDate = ref.watch(selectedPastHabitDateProvider);
+    final dateNotifier = ref.read(selectedPastHabitDateProvider.notifier);
+    final isToday = pastDate == null;
+    final selectedDate = pastDate ?? DateTime.now();
     final selectedKey = dateKeyof(selectedDate);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(localizations.homeTitle),
-        actions: [NotificationBellButton()],
+        actions: const [NotificationBellButton()],
       ),
       body: Column(
         children: [
@@ -67,17 +43,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             children: [
               IconButton(
                 tooltip: localizations.previousDayTooltip,
-                onPressed: () => _shiftDay(-1),
+                onPressed: () => dateNotifier.shiftDays(-1),
                 icon: const Icon(Icons.chevron_left),
               ),
               Text(
-                MaterialLocalizations.of(context)
-                    .formatMediumDate(selectedDate),
+                MaterialLocalizations.of(context).formatFullDate(selectedDate),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               IconButton(
                 tooltip: localizations.nextDayTooltip,
-                onPressed: isToday ? null : () => _shiftDay(1),
+                onPressed: isToday ? null : () => dateNotifier.shiftDays(1),
                 icon: const Icon(Icons.chevron_right),
               ),
             ],
@@ -100,6 +75,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       wasCreated &&
                       wasNotArchived;
                 }).toList();
+
                 if (visibleHabits.isEmpty) {
                   return Center(
                     child: Text(
@@ -127,8 +103,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       floatingActionButton: isToday
           ? FloatingActionButton(
+              heroTag: 'addHabitButton',
               tooltip: localizations.addHabitTitle,
-              onPressed: _openAddSheet,
+              onPressed: () => _openAddSheet(context, ref),
               child: const Icon(Icons.add),
             )
           : null,

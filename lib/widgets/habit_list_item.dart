@@ -69,8 +69,10 @@ class HabitListItem extends ConsumerWidget {
     // The streak always reflects the current state, not the selected day.
     final today = DateTime.now();
 
-    final todayKey = dateKeyof(today);
-    final isCompletedToday = logs.any((log) => log.dateKey == todayKey);
+    final selectedDateKey = dateKeyof(date);
+    final isCompletedOnSelectedDate = logs.any(
+      (log) => log.dateKey == selectedDateKey,
+    );
     final streak = StreakCalculator.calculate(
       habit: habit,
       logs: logs,
@@ -80,7 +82,7 @@ class HabitListItem extends ConsumerWidget {
     return HabitTile(
       title: localizations.habitTitle(habit),
       currentStreak: streak.current,
-      isCompletedToday: isCompletedToday,
+      isCompletedToday: isCompletedOnSelectedDate,
       isReadOnly: isReadOnly,
       reminderTime: TimeOfDay(
         hour: habit.reminderMinutes ~/ 60,
@@ -88,7 +90,8 @@ class HabitListItem extends ConsumerWidget {
       ),
       onCompletionToggled: () => ref
           .read(habitProviderNotifier.notifier)
-          .setCompleted(habit.id, today, isCompleted: !isCompletedToday),
+          .setCompleted(habit.id, date, isCompleted: !isCompletedOnSelectedDate,
+          ),
       onDeleteRequested: () => _confirmDelete(context, ref),
       onEditRequested: () => _openEditSheet(context),
     );

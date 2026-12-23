@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tempo/constants/app_constants.dart';
 import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/models/habit.dart';
 import 'package:tempo/models/habit_log.dart';
@@ -28,9 +27,6 @@ class HabitNotifier extends Notifier<void> {
     int reminderMinutes = 21 * 60,
   }) async {
     final activeHabits = await ref.read(activeHabitsProvider.future);
-
-    // Rule: at most N active habits, predefined or custom.
-    if (activeHabits.length >= appConstant.maxActiveHabits) return false;
 
     // Rule: a predefined habit can be tracked only once.
     if (templateKey != null &&

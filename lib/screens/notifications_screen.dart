@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tempo/enums/main_tab.dart';
 import 'package:tempo/enums/notification_type.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/app_notification.dart';
 import 'package:tempo/providers/habit_providers.dart';
+import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/providers/notification_providers.dart';
 import 'package:tempo/providers/plan_providers.dart';
+import 'package:tempo/widgets/habit_template_title.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -58,9 +61,11 @@ class _NotificationListItem extends ConsumerWidget {
     final materialLocalizations = MaterialLocalizations.of(context);
     final isUnread = notification.readAt == null;
 
-    final text = switch (notification.type) {
-      NotificationType.habit => _habitText(ref, localizations),
-      NotificationType.plan => _planText(ref, localizations),
+    // Each branch resolves the row text and where a tap should lead.
+    // A null destination means the source can no longer be opened.
+    final (String text, VoidCallback? openSource) = switch (notification.type) {
+      NotificationType.habit => _resolveHabit(ref, localizations),
+      NotificationType.plan => _resolvePlan(ref, localizations),
     };
 
     final createdAt = notification.createdAt;
@@ -86,28 +91,61 @@ class _NotificationListItem extends ConsumerWidget {
               color: Theme.of(context).colorScheme.primary,
             )
           : null,
-      onTap: () => ref
-          .read(appNotificationNotifierProvider.notifier)
-          .markAsRead(notification.id),
+      onTap: () {
+        ref
+            .read(appNotificationNotifierProvider.notifier)
+            .markAsRead(notification.id);
+
+        if (openSource == null) return;
+
+        openSource();
+        Navigator.of(context).pop();
+      },
     );
   }
 
-  String _habitText(WidgetRef ref, AppLocalizations localizations) {
+  (String, VoidCallback?) _resolveHabit(
+    WidgetRef ref,
+    AppLocalizations localizations,
+  ) {
     final habits = ref.watch(allHabitsProvider).value ?? const [];
     final habit = habits
         .where((h) => h.id == notification.sourceId)
         .firstOrNull;
-    if (habit == null) return localizations.notificationSourceMissing;
+    if (habit == null) return (localizations.notificationSourceMissing, null);
 
-    return localizations.notificationHabitText(habit.title);
+    final text = localizations.notificationHabitText(
+      localizations.habitTitle(habit),
+    );
+    // Archived habits keep their title but have no screen to open.
+    if (habit.archivedAt != null) return (text, null);
+
+    return (
+      text,
+      () {
+        ref.read(selectedPastHabitDateProvider.notifier).showToday();
+        ref.read(selectedMainTabProvider.notifier).select(MainTab.habit);
+      },
+    );
   }
 
-  String _planText(WidgetRef ref, AppLocalizations localizations) {
+  (String, VoidCallback?) _resolvePlan(
+    WidgetRef ref,
+    AppLocalizations localizations,
+  ) {
     final plans =
         ref.watch(plansForDateProvider(notification.dateKey)).value ?? const [];
     final plan = plans.where((p) => p.id == notification.sourceId).firstOrNull;
-    if (plan == null) return localizations.notificationSourceMissing;
+    if (plan == null) return (localizations.notificationSourceMissing, null);
 
-    return localizations.notificationPlanText(plan.title);
+    return (
+      localizations.notificationPlanText(plan.title),
+      () {
+        ref
+            .read(selectedPlanDateProvider.notifier)
+            .select(DateTime.parse(plan.dateKey));
+        ref.read(selectedMainTabProvider.notifier).select(MainTab.plan);
+      },
+    );
   }
 }
