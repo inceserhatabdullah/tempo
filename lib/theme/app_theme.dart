@@ -1,57 +1,101 @@
 import 'package:material_ui/material_ui.dart';
 
-abstract final class AppTheme {
-  static const _seed = Color(0xFF5563C1);
+import 'app_colors.dart';
 
+abstract final class AppTheme {
   static final light = _build(
-    ColorScheme.fromSeed(seedColor: _seed).copyWith(
-      primary: _seed,
+    ColorScheme.light(
+      primary: AppColors.lightPrimary,
       onPrimary: Colors.white,
-      surface: const Color(0xFFF6F7FB),
-      surfaceContainerLow: Colors.white,
-      onSurface: const Color(0xFF23262F),
-      outlineVariant: const Color(0xFFE4E6EF),
+      primaryContainer: const Color(0xFFE1E9DF),
+      onPrimaryContainer: const Color(0xFF263D2B),
+      secondary: AppColors.lightSecondary,
+      onSecondary: AppColors.lightText,
+      surface: AppColors.lightSurface,
+      onSurface: AppColors.lightText,
+      surfaceContainerLow: AppColors.lightCard,
+      outline: AppColors.lightBorder,
+      outlineVariant: AppColors.lightBorder,
+      error: const Color(0xFFBA1A1A),
     ),
   );
 
   static final dark = _build(
-    ColorScheme.fromSeed(
-      seedColor: _seed,
-      brightness: Brightness.dark,
-    ).copyWith(
-      primary: const Color(0xFFA9B4F2),
-      onPrimary: const Color(0xFF1C2452),
-      surface: const Color(0xFF1C1F26),
-      surfaceContainerLow: const Color(0xFF252932),
-      onSurface: const Color(0xFFE2E4EA),
-      outlineVariant: const Color(0xFF353A46),
+    ColorScheme.dark(
+      primary: AppColors.darkPrimary,
+      onPrimary: const Color(0xFF263D2B),
+      primaryContainer: const Color(0xFF354A38),
+      onPrimaryContainer: AppColors.darkText,
+      secondary: AppColors.darkSecondary,
+      onSecondary: AppColors.darkText,
+      surface: AppColors.darkSurface,
+      onSurface: AppColors.darkText,
+      surfaceContainerLow: AppColors.darkCard,
+      outline: AppColors.darkBorder,
+      outlineVariant: AppColors.darkBorder,
+      error: const Color(0xFFFFB4AB),
     ),
   );
 
   static ThemeData _build(ColorScheme colors) {
+    final isDark = colors.brightness == Brightness.dark;
+
     return ThemeData(
+      useMaterial3: true,
+      brightness: colors.brightness,
       colorScheme: colors,
-      scaffoldBackgroundColor: colors.surface,
+
+      scaffoldBackgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.lightBackground,
+
       appBarTheme: AppBarTheme(
         backgroundColor: colors.surface,
+        foregroundColor: colors.onSurface,
+        elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          color: colors.surface,
-          fontSize: 28,
-          fontWeight: FontWeight.w700,
+          color: colors.onSurface,
+          fontSize: 21,
+          fontWeight: FontWeight.w600,
         ),
       ),
+
       cardTheme: CardThemeData(
         color: colors.surfaceContainerLow,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: colors.outlineVariant),
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: colors.outlineVariant, width: 0.8),
         ),
       ),
+
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: colors.surface,
+        indicatorColor: colors.primaryContainer,
+        elevation: 0,
+        height: 68,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontSize: 12,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w600
+                : FontWeight.w400,
+            color: states.contains(WidgetState.selected)
+                ? colors.primary
+                : colors.onSurfaceVariant,
+          ),
+        ),
+      ),
+
       checkboxTheme: const CheckboxThemeData(shape: CircleBorder()),
+
+      dividerTheme: DividerThemeData(
+        color: colors.outlineVariant,
+        thickness: 0.8,
+      ),
     );
   }
 }
