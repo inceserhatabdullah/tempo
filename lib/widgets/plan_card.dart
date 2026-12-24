@@ -51,20 +51,22 @@ class PlanCard extends StatelessWidget {
       child: InkWell(
         onTap: onEdit,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Completion indicator
-              Container(
-                width: 4,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: isDone ? colors.primary : colors.outlineVariant,
-                  borderRadius: BorderRadius.circular(4),
-                ),
+              // Completion action
+              IconButton(
+                tooltip: isDone ? l10n.planMarkUndone : l10n.planMarkDone,
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                onPressed: onToggleDone,
+                icon: Icon(isDone ? Icons.check_circle : Icons.circle_outlined),
+                color: isDone ? colors.primary : colors.onSurfaceVariant,
               ),
 
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
 
               // Plan information
               Expanded(
@@ -128,17 +130,6 @@ class PlanCard extends StatelessWidget {
                   ],
                 ),
               ),
-
-              const SizedBox(width: 8),
-
-              // Completion action
-              IconButton(
-                tooltip: isDone ? l10n.planMarkUndone : l10n.planMarkDone,
-                visualDensity: VisualDensity.compact,
-                onPressed: onToggleDone,
-                icon: Icon(isDone ? Icons.check_circle : Icons.circle_outlined),
-                color: isDone ? colors.primary : colors.onSurfaceVariant,
-              ),
             ],
           ),
         ),
@@ -155,7 +146,8 @@ class _PlanInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -164,8 +156,9 @@ class _PlanInfo extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: Theme.of(context).textTheme.labelSmall
-              ?.copyWith(color: colors.onSurfaceVariant),
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
         ),
       ],
     );

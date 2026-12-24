@@ -9,8 +9,7 @@ class AppNotificationNotifier extends Notifier<void> {
   @override
   void build() {}
 
-  /// Saves the candidates that are not in the list yet.
-  /// Duplicates are ignored by the repository (unique type + source + day).
+  /// Saves candidates that are not already in the list.
   Future<void> addDueNotifications(
     List<NotificationCandidate> candidates,
   ) async {
@@ -20,7 +19,6 @@ class AppNotificationNotifier extends Notifier<void> {
     for (final candidate in candidates) {
       await repository.insertIfAbsent(
         AppNotification(
-          // The repository never creates ids, so the notifier does.
           id: const Uuid().v4(),
           type: candidate.type,
           sourceId: candidate.sourceId,
@@ -35,7 +33,48 @@ class AppNotificationNotifier extends Notifier<void> {
     return ref.read(notificationRepositoryProvider).markAsRead(notificationId);
   }
 
-  Future<void> markAllAsRead() {
+  /// Marks all notifications as read and returns their previous states.
+  Future<List<AppNotification>> markAllAsRead() {
     return ref.read(notificationRepositoryProvider).markAllAsRead();
+  }
+
+  /// Restores previous read states.
+  Future<void> undoMarkAllAsRead(List<AppNotification> notifications) {
+    return ref
+        .read(notificationRepositoryProvider)
+        .restoreReadStates(notifications);
+  }
+
+  /// Deletes one notification and returns it for undo.
+  Future<AppNotification?> deleteNotification(String notificationId) {
+    return ref
+        .read(notificationRepositoryProvider)
+        .deleteNotification(notificationId);
+  }
+
+  /// Restores one deleted notification.
+  Future<void> undoDelete(AppNotification notification) {
+    return ref
+        .read(notificationRepositoryProvider)
+        .restoreNotification(notification);
+  }
+
+  /// Deletes all notifications and returns them for undo.
+  Future<List<AppNotification>> deleteAllNotifications() {
+    return ref.read(notificationRepositoryProvider).deleteAllNotifications();
+  }
+
+  /// Restores all deleted notifications.
+  Future<void> undoDeleteAll(List<AppNotification> notifications) {
+    return ref
+        .read(notificationRepositoryProvider)
+        .restoreNotifications(notifications);
+  }
+
+  /// Removes notifications older than three days.
+  Future<void> cleanExpiredNotifications() {
+    return ref
+        .read(notificationRepositoryProvider)
+        .deleteExpiredNotifications();
   }
 }

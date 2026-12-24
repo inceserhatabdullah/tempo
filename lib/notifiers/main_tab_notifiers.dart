@@ -46,6 +46,14 @@ class SelectedPastHabitDateNotifier extends Notifier<DateTime?> {
 
   void showToday() => state = null;
 
+  void select(DateTime date) {
+    final selectedDate = DateTime(date.year, date.month, date.day);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    state = dateKeyof(selectedDate) == dateKeyof(today) ? null : selectedDate;
+  }
+
   void shiftDays(int dayCount) {
     final now = DateTime.now();
     final current = state ?? now;

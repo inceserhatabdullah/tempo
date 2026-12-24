@@ -51,3 +51,10 @@ final appNotificationsProvider = StreamProvider<List<AppNotification>>(
 final unreadNotificationCountProvider = StreamProvider<int>(
   (ref) => ref.watch(notificationRepositoryProvider).watchUnreadCount(),
 );
+
+/// Removes notifications older than three days once per app session.
+final expiredNotificationCleanupProvider = FutureProvider<void>((ref) async {
+  await ref
+      .read(appNotificationNotifierProvider.notifier)
+      .cleanExpiredNotifications();
+});

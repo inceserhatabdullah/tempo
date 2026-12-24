@@ -16,6 +16,30 @@ class MainScreen extends ConsumerStatefulWidget {
 
 class _MainScreenState extends ConsumerState<MainScreen> {
   final _homeNavigatorKey = GlobalKey<NavigatorState>();
+  final _planNavigatorKey = GlobalKey<NavigatorState>();
+  final _settingsNavigatorKey = GlobalKey<NavigatorState>();
+
+  Widget _buildTabNavigator({
+    required GlobalKey<NavigatorState> navigatorKey,
+    required Widget screen,
+    required bool enabled,
+  }) {
+    return NavigatorPopHandler<void>(
+      enabled: enabled,
+      onPopWithResult: (_) {
+        navigatorKey.currentState?.pop();
+      },
+      child: Navigator(
+        key: navigatorKey,
+        onGenerateRoute: (settings) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => screen,
+          );
+        },
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,33 +50,45 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       body: IndexedStack(
         index: selectedTab.index,
         children: [
-          NavigatorPopHandler<void>(
-            enabled: selectedTab.index == 0,
-            onPopWithResult: (result) {
-              _homeNavigatorKey.currentState?.pop();
-            },
-            child: Navigator(
-              key: _homeNavigatorKey,
-              onGenerateRoute: (settings) {
-                return MaterialPageRoute<void>(
-                  settings: settings,
-                  builder: (_) => const HomeScreen(),
-                );
-              },
-            ),
+          _buildTabNavigator(
+            navigatorKey: _homeNavigatorKey,
+            screen: const HomeScreen(),
+            enabled: selectedTab == MainTab.habit,
           ),
-          const PlanScreen(),
-          const SettingsScreen(),
+          _buildTabNavigator(
+            navigatorKey: _planNavigatorKey,
+            screen: const PlanScreen(),
+            enabled: selectedTab == MainTab.plan,
+          ),
+          _buildTabNavigator(
+            navigatorKey: _settingsNavigatorKey,
+            screen: const SettingsScreen(),
+            enabled: selectedTab == MainTab.settings,
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedTab.index,
         onDestinationSelected: (index) {
-          final nextTab = MainTab.values[index];
+          // Ayrıldığımız sekmenin Navigator geçmişini temizle.
+          switch (selectedTab) {
+            case MainTab.habit:
+              _homeNavigatorKey.currentState?.popUntil(
+                (route) => route.isFirst,
+              );
 
-          if (index == 0) {
-            _homeNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+            case MainTab.plan:
+              _planNavigatorKey.currentState?.popUntil(
+                (route) => route.isFirst,
+              );
+
+            case MainTab.settings:
+              _settingsNavigatorKey.currentState?.popUntil(
+                (route) => route.isFirst,
+              );
           }
+
+          final nextTab = MainTab.values[index];
 
           ref.read(selectedMainTabProvider.notifier).select(nextTab);
         },

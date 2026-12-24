@@ -102,6 +102,10 @@ class HabitNotifier extends Notifier<void> {
         .archiveHabit(habitId, DateTime.now());
   }
 
+  Future<void> deleteHabit(String habitId) {
+    return ref.read(habitRepositoryProvider).deleteHabit(habitId);
+  }
+
   /// Updates the editable fields of a habit.
   /// Returns false if a custom habit would end up with an empty title.
   Future<bool> updateHabit(

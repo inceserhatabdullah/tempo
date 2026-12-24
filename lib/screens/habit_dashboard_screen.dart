@@ -64,7 +64,7 @@ class HabitDashboardScreen extends ConsumerWidget {
 
     if (confirmed != true || !context.mounted) return;
 
-    await ref.read(habitProviderNotifier.notifier).archiveHabit(habit.id);
+    await ref.read(habitProviderNotifier.notifier).deleteHabit(habit.id);
 
     if (!context.mounted) return;
     Navigator.of(context).pop();
@@ -75,11 +75,18 @@ class HabitDashboardScreen extends ConsumerWidget {
     final localizations = AppLocalizations.of(context);
 
     final logsAsync = ref.watch(habitLogsForHabitProvider(habit.id));
-    final habitsAsync = ref.watch(activeHabitsProvider);
+    final habitsAsync = ref.watch(allHabitsProvider);
 
     if (habitsAsync.value == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(localizations.habitTitle(habit))),
+        appBar: AppBar(
+          title: Text(
+            localizations.habitTitle(habit),
+            maxLines: 2,
+            softWrap: true,
+            overflow: TextOverflow.visible,
+          ),
+        ),
         body: Center(
           child: habitsAsync.hasError
               ? Text(localizations.errorGeneric)
@@ -94,13 +101,27 @@ class HabitDashboardScreen extends ConsumerWidget {
 
     if (currentHabit == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(localizations.habitTitle(habit))),
+        appBar: AppBar(
+          title: Text(
+            localizations.habitTitle(habit),
+            maxLines: 2,
+            softWrap: true,
+            overflow: TextOverflow.visible,
+          ),
+        ),
         body: Center(child: Text(localizations.errorGeneric)),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(localizations.habitTitle(currentHabit))),
+      appBar: AppBar(
+        title: Text(
+          localizations.habitTitle(currentHabit),
+          maxLines: 2,
+          softWrap: true,
+          overflow: TextOverflow.visible,
+        ),
+      ),
       body: logsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => Center(child: Text(localizations.errorGeneric)),

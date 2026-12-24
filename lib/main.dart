@@ -45,7 +45,16 @@ class TempoApp extends ConsumerWidget {
     // Keeps scheduled reminders in sync while the app is running.
     ref.watch(habitReminderSyncProvider);
     ref.watch(planReminderSyncProvider);
-        ref.listen(dueNotificationSyncProvider, (_, next) {
+    // Cleans expired notifications once per app session.
+    ref.listen(expiredNotificationCleanupProvider, (_, next) {
+      if (next.hasError) {
+        debugPrint(
+          'Notification cleanup failed: ${next.error}\n${next.stackTrace}',
+        );
+      }
+    });
+
+    ref.listen(dueNotificationSyncProvider, (_, next) {
       if (next.hasError) {
         debugPrint(
           'Due notification sync failed: ${next.error}\n${next.stackTrace}',

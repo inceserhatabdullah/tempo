@@ -270,6 +270,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationSourceMissing => 'This item no longer exists';
 
   @override
+  String get notificationFilterAll => 'All';
+
+  @override
+  String get notificationFilterUnread => 'Unread';
+
+  @override
+  String get notificationToday => 'Today';
+
+  @override
+  String get notificationYesterday => 'Yesterday';
+
+  @override
+  String get notificationEarlier => 'Earlier';
+
+  @override
+  String get notificationDelete => 'Delete';
+
+  @override
+  String get notificationUndo => 'Undo';
+
+  @override
+  String get notificationDeleted => 'Notification deleted';
+
+  @override
+  String get notificationAllDeleted => 'All notifications deleted';
+
+  @override
+  String get notificationMarkedAllAsRead => 'All notifications marked as read';
+
+  @override
+  String get notificationAllDeleteTitle => 'Delete all notifications';
+
+  @override
+  String get notificationAllDeleteMessage =>
+      'Are you sure you want to delete all notifications?';
+
+  @override
+  String get notificationDeleteAll => 'Delete all';
+
+  @override
+  String notificationUnreadCount(int count) {
+    return '$count unread';
+  }
+
+  @override
+  String notificationAllCount(int count) {
+    return '$count notifications';
+  }
+
+  @override
+  String get notificationRetentionInfo => 'Notifications are kept for 3 days';
+
+  @override
   String habitReminderBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

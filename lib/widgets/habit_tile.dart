@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 
-class HabitTile extends StatelessWidget {
+class HabitTile extends StatefulWidget {
   const HabitTile({
     super.key,
     required this.title,
@@ -23,7 +23,45 @@ class HabitTile extends StatelessWidget {
   final TimeOfDay reminderTime;
   final VoidCallback onTitleTapped;
 
-  bool get _nodeOnLeft => index.isEven;
+  @override
+  State<HabitTile> createState() => _HabitTileState();
+}
+
+class _HabitTileState extends State<HabitTile>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _growthController;
+
+  bool get _nodeOnLeft => widget.index.isEven;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _growthController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+      value: widget.isCompletedToday ? 1 : 0,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant HabitTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.isCompletedToday != widget.isCompletedToday) {
+      if (widget.isCompletedToday) {
+        _growthController.forward(from: 0);
+      } else {
+        _growthController.reverse(from: 1);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _growthController.dispose();
+    super.dispose();
+  }
 
   Widget _buildText(BuildContext context) {
     final theme = Theme.of(context);
@@ -33,8 +71,10 @@ class HabitTile extends StatelessWidget {
       fontSize: 16,
       height: 1.3,
       fontWeight: FontWeight.w600,
-      color: isCompletedToday ? colors.onSurfaceVariant : colors.onSurface,
-      decoration: isCompletedToday
+      color: widget.isCompletedToday
+          ? colors.onSurfaceVariant
+          : colors.onSurface,
+      decoration: widget.isCompletedToday
           ? TextDecoration.lineThrough
           : TextDecoration.none,
     );
@@ -50,9 +90,11 @@ class HabitTile extends StatelessWidget {
             Expanded(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: onTitleTapped,
+                onTap: widget.onTitleTapped,
                 child: Text(
-                  title,
+                  widget.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   textAlign: _nodeOnLeft ? TextAlign.start : TextAlign.end,
                   softWrap: true,
                   style: titleStyle,
@@ -68,7 +110,7 @@ class HabitTile extends StatelessWidget {
             Icon(Icons.schedule, size: 13, color: colors.onSurfaceVariant),
             const SizedBox(width: 5),
             Text(
-              reminderTime.format(context),
+              widget.reminderTime.format(context),
               style: theme.textTheme.bodySmall?.copyWith(
                 fontSize: 12,
                 color: colors.onSurfaceVariant,
@@ -84,25 +126,27 @@ class HabitTile extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final localizations = AppLocalizations.of(context);
 
-    final backgroundColor = isCompletedToday
+    final backgroundColor = widget.isCompletedToday
         ? colors.primaryContainer
         : colors.surface;
 
-    final borderColor = isCompletedToday
+    final borderColor = widget.isCompletedToday
         ? colors.primary
         : colors.outlineVariant;
 
-    final leafColor = isCompletedToday ? colors.primary : colors.secondary;
+    final leafColor = widget.isCompletedToday
+        ? colors.primary
+        : colors.secondary;
 
     return Semantics(
-      button: !isReadOnly,
-      label: title,
-      value: isCompletedToday
+      button: !widget.isReadOnly,
+      label: widget.title,
+      value: widget.isCompletedToday
           ? localizations.habitCompleted
           : localizations.habitNotCompleted,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: isReadOnly ? null : onCompletionToggled,
+        onTap: widget.isReadOnly ? null : widget.onCompletionToggled,
         child: SizedBox(
           width: 48,
           height: 48,
@@ -117,42 +161,36 @@ class HabitTile extends StatelessWidget {
                 color: backgroundColor,
                 border: Border.all(
                   color: borderColor,
-                  width: isCompletedToday ? 1.8 : 1.4,
+                  width: widget.isCompletedToday ? 1.8 : 1.4,
                 ),
               ),
               child: Stack(
                 alignment: Alignment.center,
                 clipBehavior: Clip.none,
                 children: [
-                  TweenAnimationBuilder<double>(
-                    tween: Tween<double>(
-                      begin: isCompletedToday ? 0 : 1,
-                      end: isCompletedToday ? 1 : 0,
-                    ),
-                    duration: const Duration(milliseconds: 700),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, progress, child) {
+                  AnimatedBuilder(
+                    animation: _growthController,
+                    builder: (context, child) {
                       return CustomPaint(
                         size: const Size(32, 32),
                         painter: _PlantPainter(
-                          growthProgress: progress,
+                          growthProgress: _growthController.value,
                           leafColor: leafColor,
                           stemColor: colors.onSurfaceVariant,
                         ),
                       );
                     },
                   ),
-
                   Positioned(
                     right: 0,
                     bottom: 0,
                     child: IgnorePointer(
                       child: AnimatedScale(
-                        scale: isCompletedToday ? 1 : 0,
+                        scale: widget.isCompletedToday ? 1 : 0,
                         duration: const Duration(milliseconds: 300),
                         curve: Curves.easeOutBack,
                         child: AnimatedOpacity(
-                          opacity: isCompletedToday ? 1 : 0,
+                          opacity: widget.isCompletedToday ? 1 : 0,
                           duration: const Duration(milliseconds: 200),
                           child: Container(
                             width: 15,
@@ -303,7 +341,6 @@ class _PlantPainter extends CustomPainter {
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round;
 
-    // Ana gövde.
     final stem = Path()
       ..moveTo(centerX, size.height - 3)
       ..cubicTo(
@@ -317,7 +354,6 @@ class _PlantPainter extends CustomPainter {
 
     canvas.drawPath(stem, stemPaint);
 
-    // Başlangıç yaprakları.
     _drawLeaf(
       canvas,
       center: Offset(centerX - 5, size.height * 0.65),
@@ -334,7 +370,6 @@ class _PlantPainter extends CustomPainter {
       height: 8,
     );
 
-    // İlk yeni yaprak: önce açılır.
     final upperLeafProgress = Curves.easeOutBack.transform(
       (progress / 0.65).clamp(0.0, 1.0),
     );
@@ -348,7 +383,6 @@ class _PlantPainter extends CustomPainter {
       growth: upperLeafProgress,
     );
 
-    // İkinci yeni yaprak: biraz gecikmeli açılır.
     final lowerLeafProgress = Curves.easeOutBack.transform(
       ((progress - 0.3) / 0.7).clamp(0.0, 1.0),
     );
@@ -362,7 +396,6 @@ class _PlantPainter extends CustomPainter {
       growth: lowerLeafProgress,
     );
 
-    // Toprak çizgisi.
     canvas.drawLine(
       Offset(centerX - 8, size.height - 3),
       Offset(centerX + 8, size.height - 3),

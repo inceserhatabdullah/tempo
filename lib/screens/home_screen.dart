@@ -160,7 +160,8 @@ class HomeScreen extends ConsumerWidget {
     final dateNotifier = ref.read(selectedPastHabitDateProvider.notifier);
 
     final isToday = pastDate == null;
-    final selectedDate = pastDate ?? DateTime.now();
+    final now = DateTime.now();
+    final selectedDate = pastDate ?? DateTime(now.year, now.month, now.day);
     final selectedKey = dateKeyof(selectedDate);
 
     return Scaffold(
@@ -211,14 +212,17 @@ class HomeScreen extends ConsumerWidget {
                   Center(child: Text(localizations.errorGeneric)),
               data: (habits) {
                 final visibleHabits = habits.where((habit) {
-                  final archivedAt = habit.archivedAt;
+                  final selectedDay = DateUtils.dateOnly(selectedDate);
+                  final createdDay = DateUtils.dateOnly(habit.createdAt);
 
-                  final wasCreated =
-                      dateKeyof(habit.createdAt).compareTo(selectedKey) <= 0;
+                  final archivedDay = habit.archivedAt == null
+                      ? null
+                      : DateUtils.dateOnly(habit.archivedAt!);
+
+                  final wasCreated = !createdDay.isAfter(selectedDay);
 
                   final wasNotArchived =
-                      archivedAt == null ||
-                      dateKeyof(archivedAt).compareTo(selectedKey) > 0;
+                      archivedDay == null || archivedDay.isAfter(selectedDay);
 
                   return habit.isActiveOn(selectedDate) &&
                       wasCreated &&

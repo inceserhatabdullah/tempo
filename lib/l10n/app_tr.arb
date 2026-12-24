@@ -82,6 +82,36 @@
   "notificationHabitText": "Unutma: {title}",
   "notificationPlanText": "Yaklaşıyor: {title}",
   "notificationSourceMissing": "Bu öğe artık yok",
+   "notificationFilterAll": "Tümü",
+  "notificationFilterUnread": "Okunmamış",
+  "notificationToday": "Bugün",
+  "notificationYesterday": "Dün",
+  "notificationEarlier": "Daha önce",
+  "notificationDelete": "Sil",
+  "notificationUndo": "Geri al",
+  "notificationDeleted": "Bildirim silindi",
+  "notificationAllDeleted": "Tüm bildirimler silindi",
+  "notificationMarkedAllAsRead": "Tüm bildirimler okundu olarak işaretlendi",
+  "notificationAllDeleteTitle": "Tüm bildirimleri sil",
+  "notificationAllDeleteMessage": "Tüm bildirimleri silmek istediğinizden emin misiniz?",
+  "notificationDeleteAll": "Tümünü sil",
+  "notificationUnreadCount": "{count} okunmamış",
+  "@notificationUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationAllCount": "{count} bildirim",
+  "@notificationAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationRetentionInfo": "Bildirimler 3 gün saklanır",
   "dailyProgressNotStarted": "Bugün henüz başlamadın",
   "dailyProgressInProgress": "Güzel gidiyorsun, devam et!",
   "dailyProgressComplete": "Bugünkü hedefin tamamlandı!",

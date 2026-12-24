@@ -593,6 +593,102 @@ abstract class AppLocalizations {
   /// **'This item no longer exists'**
   String get notificationSourceMissing;
 
+  /// No description provided for @notificationFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get notificationFilterAll;
+
+  /// No description provided for @notificationFilterUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get notificationFilterUnread;
+
+  /// No description provided for @notificationToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get notificationToday;
+
+  /// No description provided for @notificationYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get notificationYesterday;
+
+  /// No description provided for @notificationEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get notificationEarlier;
+
+  /// No description provided for @notificationDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get notificationDelete;
+
+  /// No description provided for @notificationUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get notificationUndo;
+
+  /// No description provided for @notificationDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification deleted'**
+  String get notificationDeleted;
+
+  /// No description provided for @notificationAllDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'All notifications deleted'**
+  String get notificationAllDeleted;
+
+  /// No description provided for @notificationMarkedAllAsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'All notifications marked as read'**
+  String get notificationMarkedAllAsRead;
+
+  /// No description provided for @notificationAllDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all notifications'**
+  String get notificationAllDeleteTitle;
+
+  /// No description provided for @notificationAllDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete all notifications?'**
+  String get notificationAllDeleteMessage;
+
+  /// No description provided for @notificationDeleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all'**
+  String get notificationDeleteAll;
+
+  /// No description provided for @notificationUnreadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unread'**
+  String notificationUnreadCount(int count);
+
+  /// No description provided for @notificationAllCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} notifications'**
+  String notificationAllCount(int count);
+
+  /// No description provided for @notificationRetentionInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are kept for 3 days'**
+  String get notificationRetentionInfo;
+
   /// No description provided for @habitReminderBody.
   ///
   /// In en, this message translates to:

@@ -7,10 +7,10 @@ import 'package:tempo/notifiers/main_tab_notifiers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/providers/plan_providers.dart';
 import 'package:tempo/notifiers/plan_notifiers.dart';
-import 'package:tempo/screens/plan_detail_screen.dart';
 import 'package:tempo/widgets/add_plan_sheet.dart';
 import 'package:tempo/widgets/notification_bell_button.dart';
 import 'package:tempo/widgets/plan_card.dart';
+import 'package:tempo/widgets/plan_quick_view.sheet.dart';
 
 class PlanScreen extends ConsumerWidget {
   const PlanScreen({super.key});
@@ -40,7 +40,13 @@ class PlanScreen extends ConsumerWidget {
 
     final monthPlans = monthPlansAsync.value ?? const [];
 
-    final planDates = monthPlans.map((plan) => plan.dateKey).toSet();
+    final planStatusByDate = <String, bool>{};
+
+    for (final plan in monthPlans) {
+      final hasIncompletePlan = planStatusByDate[plan.dateKey] ?? false;
+
+      planStatusByDate[plan.dateKey] = hasIncompletePlan || !plan.isDone;
+    }
 
     return Scaffold(
       appBar: AppBar(actions: [NotificationBellButton()]),
@@ -58,7 +64,7 @@ class PlanScreen extends ConsumerWidget {
           _buildCalendar(
             context: context,
             selectedDate: selectedDate,
-            planDates: planDates,
+            planStatusByDate: planStatusByDate,
             onDateSelected: dateNotifier.select,
           ),
 
@@ -74,11 +80,6 @@ class PlanScreen extends ConsumerWidget {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
-                TextButton.icon(
-                  onPressed: dateNotifier.selectToday,
-                  icon: const Icon(Icons.today, size: 18),
-                  label: Text(materialL10n.currentDateLabel),
-                ),
               ],
             ),
           ),
@@ -88,44 +89,74 @@ class PlanScreen extends ConsumerWidget {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, stackTrace) =>
                   Center(child: Text(l10n.errorGeneric)),
+
               data: (plans) {
-                if (plans.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        l10n.planEmpty,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  );
-                }
+                final sortedPlans = plans.asMap().entries.toList()
+                  ..sort((a, b) {
+                    final aStart = a.value.startMinutes;
+                    final bStart = b.value.startMinutes;
+
+                    // Tüm gün süren planlar en üstte.
+                    if (aStart == null && bStart != null) return -1;
+                    if (aStart != null && bStart == null) return 1;
+
+                    // Saatli planları başlangıç saatine göre sırala.
+                    if (aStart != null && bStart != null) {
+                      final comparison = aStart.compareTo(bStart);
+
+                      if (comparison != 0) return comparison;
+                    }
+
+                    // Eşit saatlerde mevcut kayıt sırasını koru.
+                    return a.key.compareTo(b.key);
+                  });
+
+                final orderedPlans = sortedPlans
+                    .map((entry) => entry.value)
+                    .toList();
 
                 return ListView.builder(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
-                  itemCount: plans.length,
+                  itemCount: orderedPlans.length,
                   itemBuilder: (context, index) {
-                    final plan = plans[index];
+                    final plan = orderedPlans[index];
 
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: PlanCard(
                         plan: plan,
-                        onToggleDone: () => ref
-                            .read(planProviderNotifier.notifier)
-                            .setDone(
-                              plan.id,
-                              isDone: !plan.isDone,
-                              updatedAt: DateTime.now(),
-                            ),
+                        onToggleDone: () async {
+                          try {
+                            await ref
+                                .read(planProviderNotifier.notifier)
+                                .setDone(
+                                  plan.id,
+                                  isDone: !plan.isDone,
+                                  updatedAt: DateTime.now(),
+                                );
+                          } catch (error) {
+                            if (!context.mounted) return;
+
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(l10n.errorGeneric)),
+                            );
+                          }
+                        },
                         onEdit: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => PlanDetailScreen(plan: plan),
+                          showModalBottomSheet<void>(
+                            context: context,
+                            isScrollControlled: true,
+                            useSafeArea: true,
+                            showDragHandle: false,
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .surface,
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(24),
+                              ),
                             ),
+                            builder: (_) => PlanQuickViewSheet(plan: plan),
                           );
                         },
                       ),
@@ -218,7 +249,7 @@ class PlanScreen extends ConsumerWidget {
   Widget _buildCalendar({
     required BuildContext context,
     required DateTime selectedDate,
-    required Set<String> planDates,
+    required Map<String, bool> planStatusByDate,
     required ValueChanged<DateTime> onDateSelected,
   }) {
     final theme = Theme.of(context);
@@ -263,7 +294,8 @@ class PlanScreen extends ConsumerWidget {
 
           final isSelected = dateKeyof(selectedDate) == dateKey;
           final isToday = dateKeyof(today) == dateKey;
-          final hasPlans = planDates.contains(dateKey);
+          final hasPlans = planStatusByDate.containsKey(dateKey);
+          final hasIncompletePlans = planStatusByDate[dateKey] ?? false;
 
           final backgroundColor = isSelected
               ? theme.colorScheme.primary
@@ -304,7 +336,18 @@ class PlanScreen extends ConsumerWidget {
                       height: 5,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: hasPlans ? foregroundColor : Colors.transparent,
+                        color: !hasPlans
+                            ? Colors.transparent
+                            : hasIncompletePlans
+                            ? (isSelected
+                                  ? theme.colorScheme.tertiary
+                                  : theme.colorScheme.primary)
+                            : (isSelected
+                                  ? theme.colorScheme.onPrimary.withValues(
+                                      alpha: 0.5,
+                                    )
+                                  : theme.colorScheme.onSurfaceVariant
+                                        .withValues(alpha: 0.4)),
                       ),
                     ),
                   ],

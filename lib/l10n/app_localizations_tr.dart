@@ -270,6 +270,60 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notificationSourceMissing => 'Bu öğe artık yok';
 
   @override
+  String get notificationFilterAll => 'Tümü';
+
+  @override
+  String get notificationFilterUnread => 'Okunmamış';
+
+  @override
+  String get notificationToday => 'Bugün';
+
+  @override
+  String get notificationYesterday => 'Dün';
+
+  @override
+  String get notificationEarlier => 'Daha önce';
+
+  @override
+  String get notificationDelete => 'Sil';
+
+  @override
+  String get notificationUndo => 'Geri al';
+
+  @override
+  String get notificationDeleted => 'Bildirim silindi';
+
+  @override
+  String get notificationAllDeleted => 'Tüm bildirimler silindi';
+
+  @override
+  String get notificationMarkedAllAsRead =>
+      'Tüm bildirimler okundu olarak işaretlendi';
+
+  @override
+  String get notificationAllDeleteTitle => 'Tüm bildirimleri sil';
+
+  @override
+  String get notificationAllDeleteMessage =>
+      'Tüm bildirimleri silmek istediğinizden emin misiniz?';
+
+  @override
+  String get notificationDeleteAll => 'Tümünü sil';
+
+  @override
+  String notificationUnreadCount(int count) {
+    return '$count okunmamış';
+  }
+
+  @override
+  String notificationAllCount(int count) {
+    return '$count bildirim';
+  }
+
+  @override
+  String get notificationRetentionInfo => 'Bildirimler 3 gün saklanır';
+
+  @override
   String habitReminderBody(int count) {
     return '$count alışkanlık seni bekliyor';
   }

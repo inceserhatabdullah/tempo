@@ -87,6 +87,36 @@
   "notificationPlanText": "Coming up: {title}",
   "@notificationPlanText": { "placeholders": { "title": { "type": "String" } } },
   "notificationSourceMissing": "This item no longer exists",
+  "notificationFilterAll": "All",
+  "notificationFilterUnread": "Unread",
+  "notificationToday": "Today",
+  "notificationYesterday": "Yesterday",
+  "notificationEarlier": "Earlier",
+  "notificationDelete": "Delete",
+  "notificationUndo": "Undo",
+  "notificationDeleted": "Notification deleted",
+  "notificationAllDeleted": "All notifications deleted",
+  "notificationMarkedAllAsRead": "All notifications marked as read",
+  "notificationAllDeleteTitle": "Delete all notifications",
+  "notificationAllDeleteMessage": "Are you sure you want to delete all notifications?",
+  "notificationDeleteAll": "Delete all",
+  "notificationUnreadCount": "{count} unread",
+  "@notificationUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationAllCount": "{count} notifications",
+  "@notificationAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationRetentionInfo": "Notifications are kept for 3 days",
   "habitReminderBody": "{count, plural, =1{1 habit is waiting for you} other{{count} habits are waiting for you}}",
   "@habitReminderBody": { "placeholders": { "count": { "type": "int" } } },
   "habitStreakDays": "{count, plural, =0{No streak yet} =1{1 day streak} other{{count} day streak}}",
