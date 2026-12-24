@@ -10,35 +10,60 @@ abstract final class StreakCalculator {
     required Iterable<HabitLog> logs,
     required DateTime today,
   }) {
-    final done = {
+    final normalizedToday = DateTime(today.year, today.month, today.day);
+
+    final createdDate = DateTime(
+      habit.createdAt.year,
+      habit.createdAt.month,
+      habit.createdAt.day,
+    );
+
+    final archivedDate = habit.archivedAt == null
+        ? null
+        : DateTime(
+            habit.archivedAt!.year,
+            habit.archivedAt!.month,
+            habit.archivedAt!.day,
+          );
+
+    // Arşivleme günü dahil edilmez.
+    final endDate =
+        archivedDate != null && !archivedDate.isAfter(normalizedToday)
+        ? archivedDate.subtract(const Duration(days: 1))
+        : normalizedToday;
+
+    final completed = {
       for (final log in logs)
         if (log.habitId == habit.id) log.dateKey,
     };
 
-    if (done.isEmpty) return (current: 0, longest: 0);
-
-    var day = DateTime.parse(done.reduce((a, b) => a.compareTo(b) < 0 ? a : b));
-    final end = DateTime(today.year, today.month, today.day);
-    final todayKey = dateKeyof(today);
-
     var current = 0;
     var longest = 0;
 
-    while (!day.isAfter(end)) {
-      if (habit.isActiveOn(day)) {
-        final key = dateKeyof(day);
-
-        if (done.contains(key)) {
-          current++;
-
-          if (current > longest) longest = current;
-        } else if (key != todayKey) {
-          current = 0; // missed day
-        }
-      }
-
-      day = DateTime(day.year, day.month, day.day + 1);
+    if (createdDate.isAfter(endDate)) {
+      return (current: 0, longest: 0);
     }
+
+    for (
+      var date = createdDate;
+      !date.isAfter(endDate);
+      date = date.add(const Duration(days: 1))
+    ) {
+      if (!habit.isActiveOn(date)) continue;
+
+      final key = dateKeyof(date);
+
+      if (completed.contains(key)) {
+        current++;
+
+        if (current > longest) {
+          longest = current;
+        }
+      } else if (date != normalizedToday) {
+        current = 0;
+      }
+    }
+
     return (current: current, longest: longest);
   }
 }

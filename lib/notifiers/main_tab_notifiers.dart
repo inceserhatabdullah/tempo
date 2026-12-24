@@ -11,12 +11,32 @@ class SelectedMainTabNotifier extends Notifier<MainTab> {
 
 class SelectedPlanDateNotifier extends Notifier<DateTime> {
   @override
-  DateTime build() => DateTime.now();
+  DateTime build() {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day);
+  }
 
-  void select(DateTime date) => state = date;
+  void select(DateTime date) {
+    state = DateTime(date.year, date.month, date.day);
+  }
 
   void shiftDays(int dayCount) {
     state = DateTime(state.year, state.month, state.day + dayCount);
+  }
+
+  void shiftMonths(int monthCount) {
+    final targetMonth = DateTime(state.year, state.month + monthCount, 1);
+
+    final lastDay = DateTime(targetMonth.year, targetMonth.month + 1, 0).day;
+
+    final day = state.day > lastDay ? lastDay : state.day;
+
+    state = DateTime(targetMonth.year, targetMonth.month, day);
+  }
+
+  void selectToday() {
+    final now = DateTime.now();
+    state = DateTime(now.year, now.month, now.day);
   }
 }
 

@@ -371,6 +371,18 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get habitDelete;
 
+  /// No description provided for @habitCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit is completed'**
+  String get habitCompleted;
+
+  /// No description provided for @habitNotCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit is not completed'**
+  String get habitNotCompleted;
+
   /// No description provided for @habitDeleteConfirmTitle.
   ///
   /// In en, this message translates to:
@@ -382,6 +394,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It will be removed from your list. Your past progress is kept.'**
   String get habitDeleteConfirmMessage;
+
+  /// No description provided for @planDeleteConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this plan? You can undo this action.'**
+  String get planDeleteConfirmMessage;
 
   /// No description provided for @cancelButton.
   ///
@@ -430,6 +448,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get settingsTitle;
+
+  /// No description provided for @dailyProgressNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t started today'**
+  String get dailyProgressNotStarted;
+
+  /// No description provided for @dailyProgressInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re doing well, keep going!'**
+  String get dailyProgressInProgress;
+
+  /// No description provided for @dailyProgressComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s goal is complete!'**
+  String get dailyProgressComplete;
 
   /// No description provided for @languageLabel.
   ///
@@ -568,6 +604,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No streak yet} =1{1 day streak} other{{count} day streak}}'**
   String habitStreakDays(int count);
+
+  /// No description provided for @dashboardCurrentStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak'**
+  String get dashboardCurrentStreak;
+
+  /// No description provided for @dashboardLongestStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest streak'**
+  String get dashboardLongestStreak;
+
+  /// No description provided for @dashboardDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String dashboardDays(int count);
+
+  /// No description provided for @dashboardCompletedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed days'**
+  String get dashboardCompletedDays;
+
+  /// No description provided for @dashboardCompletionRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion rate'**
+  String get dashboardCompletionRate;
+
+  /// No description provided for @dashboardProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress'**
+  String get dashboardProgress;
+
+  /// No description provided for @dashboardNextMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}-day milestone'**
+  String dashboardNextMilestone(int count);
+
+  /// No description provided for @dashboardWeeklyFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly frequency'**
+  String get dashboardWeeklyFrequency;
+
+  /// No description provided for @dashboardThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get dashboardThisWeek;
+
+  /// No description provided for @dashboardLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week'**
+  String get dashboardLastWeek;
+
+  /// No description provided for @dashboardMonthlyProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly progress'**
+  String get dashboardMonthlyProgress;
+
+  /// No description provided for @dashboardStreakHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak history'**
+  String get dashboardStreakHistory;
+
+  /// No description provided for @dashboardNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No progress data yet'**
+  String get dashboardNoData;
+
+  /// No description provided for @dashboardToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dashboardToday;
+
+  /// No description provided for @dashboardMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get dashboardMon;
+
+  /// No description provided for @dashboardTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get dashboardTue;
+
+  /// No description provided for @dashboardWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get dashboardWed;
+
+  /// No description provided for @dashboardThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get dashboardThu;
+
+  /// No description provided for @dashboardFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get dashboardFri;
+
+  /// No description provided for @dashboardSat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get dashboardSat;
+
+  /// No description provided for @dashboardSun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get dashboardSun;
 }
 
 class _AppLocalizationsDelegate

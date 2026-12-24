@@ -50,27 +50,6 @@ class _AddPlanSheet extends ConsumerState<AddPlanSheet> {
     _reminderOffsetMinutes = plan.reminderOffsetMinutes;
   }
 
-  Future<void> _delete() async {
-    final plan = widget.initialPlan!;
-    final notifier = ref.read(planProviderNotifier.notifier);
-    final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = AppLocalizations.of(context);
-
-    await notifier.removePlan(plan.id);
-    navigator.pop();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(l10n.planDeleted),
-        persist: false,
-        action: SnackBarAction(
-          label: l10n.planUndo,
-          onPressed: () => notifier.restorePlan(plan),
-        ),
-      ),
-    );
-  }
-
   Future<void> _pickTime() async {
     final picked = await showAppTimePicker(
       context: context,
@@ -90,9 +69,9 @@ class _AddPlanSheet extends ConsumerState<AddPlanSheet> {
 
     final note = _noteController.text.trim();
     final startTime = _startTime;
-
     final existingPlan = widget.initialPlan;
     final now = DateTime.now();
+
     final plan = PlanItem(
       id: existingPlan?.id ?? const Uuid().v4(),
       title: title,
@@ -102,23 +81,30 @@ class _AddPlanSheet extends ConsumerState<AddPlanSheet> {
           ? null
           : startTime.hour * 60 + startTime.minute,
       durationMinutes: _durationMinutes,
-      // An all-day plan cannot have a reminder.
       reminderOffsetMinutes: startTime == null ? null : _reminderOffsetMinutes,
       isDone: existingPlan?.isDone ?? false,
       createdAt: existingPlan?.createdAt ?? now,
       updatedAt: now,
     );
 
-    final notifier = ref.read(planProviderNotifier.notifier);
-    final navigator = Navigator.of(context);
+    try {
+      final notifier = ref.read(planProviderNotifier.notifier);
 
-    if (existingPlan == null) {
-      await notifier.addPlan(plan);
-    } else {
-      await notifier.updatePlan(plan);
+      if (existingPlan == null) {
+        await notifier.addPlan(plan);
+      } else {
+        await notifier.updatePlan(plan);
+      }
+
+      if (!mounted) return;
+      Navigator.of(context).pop();
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)),
+      );
     }
-
-    navigator.pop();
   }
 
   @override
@@ -195,12 +181,6 @@ class _AddPlanSheet extends ConsumerState<AddPlanSheet> {
               onChanged: (value) => _reminderOffsetMinutes = value,
             ),
           FilledButton(onPressed: _save, child: Text(l10n.planSave)),
-          if (widget.initialPlan != null)
-            TextButton.icon(
-              onPressed: _delete,
-              icon: const Icon(Icons.delete_outline),
-              label: Text(l10n.planDelete),
-            ),
         ],
       ),
     );

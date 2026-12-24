@@ -152,11 +152,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get habitDelete => 'Sil';
 
   @override
+  String get habitCompleted => 'Alışkanlık tamamlandı';
+
+  @override
+  String get habitNotCompleted => 'Alışkanlık tamamlanmadı';
+
+  @override
   String get habitDeleteConfirmTitle => 'Bu alışkanlık silinsin mi?';
 
   @override
   String get habitDeleteConfirmMessage =>
       'Listenden kaldırılır. Geçmiş ilerlemen korunur.';
+
+  @override
+  String get planDeleteConfirmMessage =>
+      'Bu planı silmek istediğinizden emin misiniz? Bu işlem geri alınabilir.';
 
   @override
   String get cancelButton => 'Vazgeç';
@@ -181,6 +191,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsTitle => 'Ayarlar';
+
+  @override
+  String get dailyProgressNotStarted => 'Bugün henüz başlamadın';
+
+  @override
+  String get dailyProgressInProgress => 'Güzel gidiyorsun, devam et!';
+
+  @override
+  String get dailyProgressComplete => 'Bugünkü hedefin tamamlandı!';
 
   @override
   String get languageLabel => 'Dil';
@@ -265,4 +284,71 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get dashboardCurrentStreak => 'Mevcut seri';
+
+  @override
+  String get dashboardLongestStreak => 'En uzun seri';
+
+  @override
+  String dashboardDays(int count) {
+    return '$count gün';
+  }
+
+  @override
+  String get dashboardCompletedDays => 'Tamamlanan gün';
+
+  @override
+  String get dashboardCompletionRate => 'Tamamlama oranı';
+
+  @override
+  String get dashboardProgress => 'İlerlemen';
+
+  @override
+  String dashboardNextMilestone(int count) {
+    return '$count günlük hedef';
+  }
+
+  @override
+  String get dashboardWeeklyFrequency => 'Haftalık sıklık';
+
+  @override
+  String get dashboardThisWeek => 'Bu hafta';
+
+  @override
+  String get dashboardLastWeek => 'Geçen hafta';
+
+  @override
+  String get dashboardMonthlyProgress => 'Aylık ilerleme';
+
+  @override
+  String get dashboardStreakHistory => 'Seri geçmişi';
+
+  @override
+  String get dashboardNoData => 'Henüz ilerleme verisi yok';
+
+  @override
+  String get dashboardToday => 'Bugün';
+
+  @override
+  String get dashboardMon => 'Pzt';
+
+  @override
+  String get dashboardTue => 'Sal';
+
+  @override
+  String get dashboardWed => 'Çar';
+
+  @override
+  String get dashboardThu => 'Per';
+
+  @override
+  String get dashboardFri => 'Cum';
+
+  @override
+  String get dashboardSat => 'Cmt';
+
+  @override
+  String get dashboardSun => 'Paz';
 }

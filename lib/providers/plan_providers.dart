@@ -3,12 +3,25 @@ import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/models/plan_item.dart';
 import 'package:tempo/providers/database_providers.dart';
 
-/// Plans of a single day (`YYYY-MM-DD`). All-day items come first, then items
-/// ordered by start time; the ordering is done by the repository query.
+/// Plans of a single day (`YYYY-MM-DD`).
 final plansForDateProvider = StreamProvider.family<List<PlanItem>, String>(
   (ref, dateKey) =>
       ref.watch(planRepositoryProvider).watchPlansForDate(dateKey),
 );
+
+/// Plans within a calendar month.
+final plansForMonthProvider =
+    StreamProvider.family<
+      List<PlanItem>,
+      ({String fromDateKey, String toDateKey})
+    >((ref, range) {
+      return ref
+          .watch(planRepositoryProvider)
+          .watchPlansInrange(
+            fromDateKey: range.fromDateKey,
+            toDateKey: range.toDateKey,
+          );
+    });
 
 final upcomingPlansProvider = StreamProvider<List<PlanItem>>((ref) {
   final today = DateTime.now();

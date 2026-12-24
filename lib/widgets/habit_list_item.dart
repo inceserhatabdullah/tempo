@@ -5,82 +5,56 @@ import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/habit.dart';
 import 'package:tempo/notifiers/habit_notifiers.dart';
 import 'package:tempo/providers/habit_providers.dart';
+import 'package:tempo/screens/habit_dashboard_screen.dart';
 import 'package:tempo/services/streak_calculator.dart';
-import 'package:tempo/widgets/add_habit_sheet.dart';
 import 'package:tempo/widgets/habit_template_title.dart';
 import 'package:tempo/widgets/habit_tile.dart';
 
-/// Connects a single [Habit] to its completion logs and renders a [HabitTile].
 class HabitListItem extends ConsumerWidget {
   const HabitListItem({
     super.key,
     required this.habit,
     required this.date,
     required this.isReadOnly,
+    required this.index,
   });
 
   final Habit habit;
   final DateTime date;
   final bool isReadOnly;
+  final int index;
 
-  Future<void> _openEditSheet(BuildContext context) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => AddHabitSheet(habit: habit),
-    );
-  }
-
-  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
-    final localizations = AppLocalizations.of(context);
-
-    final isConfirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(localizations.habitDeleteConfirmTitle),
-        content: Text(localizations.habitDeleteConfirmMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(localizations.cancelButton),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(localizations.habitDelete),
-          ),
-        ],
+  void _openDashboard(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HabitDashboardScreen(habit: habit),
       ),
     );
-
-    if (isConfirmed != true) return;
-
-    await ref.read(habitProviderNotifier.notifier).archiveHabit(habit.id);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final localizations = AppLocalizations.of(context);
+    final localizedTitle = localizations.habitTitle(habit);
 
-    // While loading, an empty list is used to avoid a loading spinner per row.
     final logs =
         ref.watch(habitLogsForHabitProvider(habit.id)).value ?? const [];
 
-    // The streak always reflects the current state, not the selected day.
-    final today = DateTime.now();
-
     final selectedDateKey = dateKeyof(date);
+
     final isCompletedOnSelectedDate = logs.any(
       (log) => log.dateKey == selectedDateKey,
     );
+
     final streak = StreakCalculator.calculate(
       habit: habit,
       logs: logs,
-      today: today,
+      today: DateTime.now(),
     );
 
     return HabitTile(
-      title: localizations.habitTitle(habit),
+      title: localizedTitle,
+      index: index,
       currentStreak: streak.current,
       isCompletedToday: isCompletedOnSelectedDate,
       isReadOnly: isReadOnly,
@@ -90,10 +64,12 @@ class HabitListItem extends ConsumerWidget {
       ),
       onCompletionToggled: () => ref
           .read(habitProviderNotifier.notifier)
-          .setCompleted(habit.id, date, isCompleted: !isCompletedOnSelectedDate,
+          .setCompleted(
+            habit.id,
+            date,
+            isCompleted: !isCompletedOnSelectedDate,
           ),
-      onDeleteRequested: () => _confirmDelete(context, ref),
-      onEditRequested: () => _openEditSheet(context),
+      onTitleTapped: () => _openDashboard(context),
     );
   }
 }

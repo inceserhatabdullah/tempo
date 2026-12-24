@@ -7,24 +7,55 @@ import 'package:tempo/screens/home_screen.dart';
 import 'package:tempo/screens/plan_screen.dart';
 import 'package:tempo/screens/settings_screen.dart';
 
-class MainScreen extends ConsumerWidget {
+class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends ConsumerState<MainScreen> {
+  final _homeNavigatorKey = GlobalKey<NavigatorState>();
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final selectedTab = ref.watch(selectedMainTabProvider);
 
     return Scaffold(
       body: IndexedStack(
         index: selectedTab.index,
-        children: const [HomeScreen(), PlanScreen(), SettingsScreen()],
+        children: [
+          NavigatorPopHandler<void>(
+            enabled: selectedTab.index == 0,
+            onPopWithResult: (result) {
+              _homeNavigatorKey.currentState?.pop();
+            },
+            child: Navigator(
+              key: _homeNavigatorKey,
+              onGenerateRoute: (settings) {
+                return MaterialPageRoute<void>(
+                  settings: settings,
+                  builder: (_) => const HomeScreen(),
+                );
+              },
+            ),
+          ),
+          const PlanScreen(),
+          const SettingsScreen(),
+        ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedTab.index,
-        onDestinationSelected: (index) => ref
-            .read(selectedMainTabProvider.notifier)
-            .select(MainTab.values[index]),
+        onDestinationSelected: (index) {
+          final nextTab = MainTab.values[index];
+
+          if (index == 0) {
+            _homeNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+          }
+
+          ref.read(selectedMainTabProvider.notifier).select(nextTab);
+        },
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.check_circle_outline),

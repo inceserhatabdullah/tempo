@@ -152,11 +152,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitDelete => 'Delete';
 
   @override
+  String get habitCompleted => 'Habit is completed';
+
+  @override
+  String get habitNotCompleted => 'Habit is not completed';
+
+  @override
   String get habitDeleteConfirmTitle => 'Delete this habit?';
 
   @override
   String get habitDeleteConfirmMessage =>
       'It will be removed from your list. Your past progress is kept.';
+
+  @override
+  String get planDeleteConfirmMessage =>
+      'Are you sure you want to delete this plan? You can undo this action.';
 
   @override
   String get cancelButton => 'Cancel';
@@ -181,6 +191,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTitle => 'Settings';
+
+  @override
+  String get dailyProgressNotStarted => 'You haven\'t started today';
+
+  @override
+  String get dailyProgressInProgress => 'You\'re doing well, keep going!';
+
+  @override
+  String get dailyProgressComplete => 'Today\'s goal is complete!';
 
   @override
   String get languageLabel => 'Language';
@@ -272,4 +291,77 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get dashboardCurrentStreak => 'Current streak';
+
+  @override
+  String get dashboardLongestStreak => 'Longest streak';
+
+  @override
+  String dashboardDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardCompletedDays => 'Completed days';
+
+  @override
+  String get dashboardCompletionRate => 'Completion rate';
+
+  @override
+  String get dashboardProgress => 'Your progress';
+
+  @override
+  String dashboardNextMilestone(int count) {
+    return '$count-day milestone';
+  }
+
+  @override
+  String get dashboardWeeklyFrequency => 'Weekly frequency';
+
+  @override
+  String get dashboardThisWeek => 'This week';
+
+  @override
+  String get dashboardLastWeek => 'Last week';
+
+  @override
+  String get dashboardMonthlyProgress => 'Monthly progress';
+
+  @override
+  String get dashboardStreakHistory => 'Streak history';
+
+  @override
+  String get dashboardNoData => 'No progress data yet';
+
+  @override
+  String get dashboardToday => 'Today';
+
+  @override
+  String get dashboardMon => 'Mon';
+
+  @override
+  String get dashboardTue => 'Tue';
+
+  @override
+  String get dashboardWed => 'Wed';
+
+  @override
+  String get dashboardThu => 'Thu';
+
+  @override
+  String get dashboardFri => 'Fri';
+
+  @override
+  String get dashboardSat => 'Sat';
+
+  @override
+  String get dashboardSun => 'Sun';
 }
