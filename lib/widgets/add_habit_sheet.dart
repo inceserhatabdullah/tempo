@@ -69,10 +69,8 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
   Future<void> _addHabit({required String title, String? templateKey}) async {
     final notifier = ref.read(habitProviderNotifier.notifier);
     final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final localizations = AppLocalizations.of(context);
 
-    final isAdded = await notifier.addHabit(
+    await notifier.addHabit(
       title: title,
       targetDays: targetDays,
       reminderMinutes: _reminderMinutes,
@@ -80,13 +78,6 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
     );
 
     navigator.pop();
-
-    // A business rule (limit or duplicate template) rejected the habit.
-    if (!isAdded) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(localizations.habitLimitMessage)),
-      );
-    }
   }
 
   Future<void> _pickReminderTime() async {

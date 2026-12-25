@@ -1,12 +1,10 @@
 {
   "@@locale": "tr",
   "appTitle": "Tempo",
-  "homeTitle": "Bugün",
   "homeEmptyMessage": "Bugün için alışkanlık yok",
   "addHabitTitle": "Yeni alışkanlık",
   "habitNameLabel": "Alışkanlık adı",
   "saveButton": "Kaydet",
-  "habitLimitMessage": "En fazla 3 alışkanlık takip edebilirsin",
   "templateReadBook": "Kitap oku",
   "templateDrinkWater": "Su iç",
   "templateExercise": "Egzersiz yap",
@@ -19,11 +17,7 @@
   "templateLimitScreenTime": "Ekran süresini sınırla",
   "templateBalancedNutrition": "Dengeli beslen",
   "reminderTimeLabel": "Son tamamlama saati",
-  "planTitle": "Günlük Plan",
-  "planEmpty": "Bu gün için plan yok",
   "planAllDay": "Tüm gün",
-  "planPreviousDay": "Önceki gün",
-  "planNextDay": "Sonraki gün",
   "planAdd": "Plan ekle",
   "planTitleLabel": "Başlık",
   "planNoteLabel": "Not (isteğe bağlı)",
@@ -54,7 +48,6 @@
   "habitDeleteConfirmMessage": "Listenden kaldırılır. Geçmiş ilerlemen korunur.",
   "cancelButton": "Vazgeç",
   "editHabitTitle": "Alışkanlığı düzenle",
-  "habitEdit": "Düzenle",
   "previousDayTooltip": "Önceki gün",
   "nextDayTooltip": "Sonraki gün",
   "pastDayEmptyMessage": "Bu günde alışkanlık yok",
@@ -95,14 +88,6 @@
   "notificationAllDeleteTitle": "Tüm bildirimleri sil",
   "notificationAllDeleteMessage": "Tüm bildirimleri silmek istediğinizden emin misiniz?",
   "notificationDeleteAll": "Tümünü sil",
-  "notificationUnreadCount": "{count} okunmamış",
-  "@notificationUnreadCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "notificationAllCount": "{count} bildirim",
   "@notificationAllCount": {
     "placeholders": {
@@ -128,14 +113,5 @@
   "dashboardLastWeek": "Geçen hafta",
   "dashboardMonthlyProgress": "Aylık ilerleme",
   "dashboardStreakHistory": "Seri geçmişi",
-  "dashboardNoData": "Henüz ilerleme verisi yok",
-  "dashboardToday": "Bugün",
-  "dashboardMon": "Pzt",
-  "dashboardTue": "Sal",
-  "dashboardWed": "Çar",
-  "dashboardThu": "Per",
-  "dashboardFri": "Cum",
-  "dashboardSat": "Cmt",
-  "dashboardSun": "Paz",
-  "habitStreakDays": "{count, plural, =0{Henüz seri yok} other{{count} günlük seri}}"
+  "dashboardNoData": "Henüz ilerleme verisi yok"
 }

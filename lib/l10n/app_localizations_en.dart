@@ -13,9 +13,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Tempo';
 
   @override
-  String get homeTitle => 'Today';
-
-  @override
   String get homeEmptyMessage => 'No habits for today';
 
   @override
@@ -26,9 +23,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveButton => 'Save';
-
-  @override
-  String get habitLimitMessage => 'You can track up to 3 habits';
 
   @override
   String get templateReadBook => 'Read a book';
@@ -67,19 +61,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderTimeLabel => 'Complete by';
 
   @override
-  String get planTitle => 'Daily Plan';
-
-  @override
-  String get planEmpty => 'No plans for this day';
-
-  @override
   String get planAllDay => 'All day';
-
-  @override
-  String get planPreviousDay => 'Previous day';
-
-  @override
-  String get planNextDay => 'Next day';
 
   @override
   String get planAdd => 'Add plan';
@@ -173,9 +155,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editHabitTitle => 'Edit habit';
-
-  @override
-  String get habitEdit => 'Edit';
 
   @override
   String get previousDayTooltip => 'Previous day';
@@ -310,11 +289,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationDeleteAll => 'Delete all';
 
   @override
-  String notificationUnreadCount(int count) {
-    return '$count unread';
-  }
-
-  @override
   String notificationAllCount(int count) {
     return '$count notifications';
   }
@@ -329,18 +303,6 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count habits are waiting for you',
       one: '1 habit is waiting for you',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String habitStreakDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count day streak',
-      one: '1 day streak',
-      zero: 'No streak yet',
     );
     return '$_temp0';
   }
@@ -393,28 +355,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardNoData => 'No progress data yet';
-
-  @override
-  String get dashboardToday => 'Today';
-
-  @override
-  String get dashboardMon => 'Mon';
-
-  @override
-  String get dashboardTue => 'Tue';
-
-  @override
-  String get dashboardWed => 'Wed';
-
-  @override
-  String get dashboardThu => 'Thu';
-
-  @override
-  String get dashboardFri => 'Fri';
-
-  @override
-  String get dashboardSat => 'Sat';
-
-  @override
-  String get dashboardSun => 'Sun';
 }

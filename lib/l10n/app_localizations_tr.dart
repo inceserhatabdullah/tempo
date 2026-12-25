@@ -13,9 +13,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appTitle => 'Tempo';
 
   @override
-  String get homeTitle => 'Bugün';
-
-  @override
   String get homeEmptyMessage => 'Bugün için alışkanlık yok';
 
   @override
@@ -26,9 +23,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get saveButton => 'Kaydet';
-
-  @override
-  String get habitLimitMessage => 'En fazla 3 alışkanlık takip edebilirsin';
 
   @override
   String get templateReadBook => 'Kitap oku';
@@ -67,19 +61,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get reminderTimeLabel => 'Son tamamlama saati';
 
   @override
-  String get planTitle => 'Günlük Plan';
-
-  @override
-  String get planEmpty => 'Bu gün için plan yok';
-
-  @override
   String get planAllDay => 'Tüm gün';
-
-  @override
-  String get planPreviousDay => 'Önceki gün';
-
-  @override
-  String get planNextDay => 'Sonraki gün';
 
   @override
   String get planAdd => 'Plan ekle';
@@ -173,9 +155,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get editHabitTitle => 'Alışkanlığı düzenle';
-
-  @override
-  String get habitEdit => 'Düzenle';
 
   @override
   String get previousDayTooltip => 'Önceki gün';
@@ -311,11 +290,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notificationDeleteAll => 'Tümünü sil';
 
   @override
-  String notificationUnreadCount(int count) {
-    return '$count okunmamış';
-  }
-
-  @override
   String notificationAllCount(int count) {
     return '$count bildirim';
   }
@@ -326,17 +300,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String habitReminderBody(int count) {
     return '$count alışkanlık seni bekliyor';
-  }
-
-  @override
-  String habitStreakDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count günlük seri',
-      zero: 'Henüz seri yok',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -381,28 +344,4 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dashboardNoData => 'Henüz ilerleme verisi yok';
-
-  @override
-  String get dashboardToday => 'Bugün';
-
-  @override
-  String get dashboardMon => 'Pzt';
-
-  @override
-  String get dashboardTue => 'Sal';
-
-  @override
-  String get dashboardWed => 'Çar';
-
-  @override
-  String get dashboardThu => 'Per';
-
-  @override
-  String get dashboardFri => 'Cum';
-
-  @override
-  String get dashboardSat => 'Cmt';
-
-  @override
-  String get dashboardSun => 'Paz';
 }

@@ -101,12 +101,6 @@ abstract class AppLocalizations {
   /// **'Tempo'**
   String get appTitle;
 
-  /// No description provided for @homeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Today'**
-  String get homeTitle;
-
   /// No description provided for @homeEmptyMessage.
   ///
   /// In en, this message translates to:
@@ -130,12 +124,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get saveButton;
-
-  /// No description provided for @habitLimitMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'You can track up to 3 habits'**
-  String get habitLimitMessage;
 
   /// No description provided for @templateReadBook.
   ///
@@ -209,35 +197,11 @@ abstract class AppLocalizations {
   /// **'Complete by'**
   String get reminderTimeLabel;
 
-  /// No description provided for @planTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily Plan'**
-  String get planTitle;
-
-  /// No description provided for @planEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No plans for this day'**
-  String get planEmpty;
-
   /// No description provided for @planAllDay.
   ///
   /// In en, this message translates to:
   /// **'All day'**
   String get planAllDay;
-
-  /// No description provided for @planPreviousDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Previous day'**
-  String get planPreviousDay;
-
-  /// No description provided for @planNextDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Next day'**
-  String get planNextDay;
 
   /// No description provided for @planAdd.
   ///
@@ -412,12 +376,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit habit'**
   String get editHabitTitle;
-
-  /// No description provided for @habitEdit.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit'**
-  String get habitEdit;
 
   /// No description provided for @previousDayTooltip.
   ///
@@ -671,12 +629,6 @@ abstract class AppLocalizations {
   /// **'Delete all'**
   String get notificationDeleteAll;
 
-  /// No description provided for @notificationUnreadCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} unread'**
-  String notificationUnreadCount(int count);
-
   /// No description provided for @notificationAllCount.
   ///
   /// In en, this message translates to:
@@ -694,12 +646,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 habit is waiting for you} other{{count} habits are waiting for you}}'**
   String habitReminderBody(int count);
-
-  /// No description provided for @habitStreakDays.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No streak yet} =1{1 day streak} other{{count} day streak}}'**
-  String habitStreakDays(int count);
 
   /// No description provided for @dashboardCurrentStreak.
   ///
@@ -778,54 +724,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No progress data yet'**
   String get dashboardNoData;
-
-  /// No description provided for @dashboardToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Today'**
-  String get dashboardToday;
-
-  /// No description provided for @dashboardMon.
-  ///
-  /// In en, this message translates to:
-  /// **'Mon'**
-  String get dashboardMon;
-
-  /// No description provided for @dashboardTue.
-  ///
-  /// In en, this message translates to:
-  /// **'Tue'**
-  String get dashboardTue;
-
-  /// No description provided for @dashboardWed.
-  ///
-  /// In en, this message translates to:
-  /// **'Wed'**
-  String get dashboardWed;
-
-  /// No description provided for @dashboardThu.
-  ///
-  /// In en, this message translates to:
-  /// **'Thu'**
-  String get dashboardThu;
-
-  /// No description provided for @dashboardFri.
-  ///
-  /// In en, this message translates to:
-  /// **'Fri'**
-  String get dashboardFri;
-
-  /// No description provided for @dashboardSat.
-  ///
-  /// In en, this message translates to:
-  /// **'Sat'**
-  String get dashboardSat;
-
-  /// No description provided for @dashboardSun.
-  ///
-  /// In en, this message translates to:
-  /// **'Sun'**
-  String get dashboardSun;
 }
 
 class _AppLocalizationsDelegate
