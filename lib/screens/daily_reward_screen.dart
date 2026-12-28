@@ -7,8 +7,9 @@ import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/daily_reward.dart';
 import 'package:tempo/notifiers/daily_reward_notifiers.dart';
 import 'package:tempo/providers/daily_reward_providers.dart';
-import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/widgets/monthly_calendar.dart';
+
+import 'package:tempo/providers/habit_providers.dart' hide dailyRewardsProvider;
 
 class DailyRewardsScreen extends ConsumerStatefulWidget {
   const DailyRewardsScreen({super.key});
@@ -433,7 +434,6 @@ class _MonthlyProgressCalendar extends StatelessWidget {
             Divider(color: theme.colorScheme.outlineVariant),
             const SizedBox(height: 12),
 
-            // Aylık istatistikler.
             Row(
               children: [
                 Expanded(

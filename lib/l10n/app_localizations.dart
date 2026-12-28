@@ -680,20 +680,20 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardThisWeek.
   ///
   /// In en, this message translates to:
-  /// **'This week'**
+  /// **'Weekly'**
   String get dashboardThisWeek;
 
-  /// No description provided for @dashboardLastWeek.
+  /// No description provided for @dashboardThisYear.
   ///
   /// In en, this message translates to:
-  /// **'Last week'**
-  String get dashboardLastWeek;
+  /// **'Yearly'**
+  String get dashboardThisYear;
 
-  /// No description provided for @dashboardMonthlyProgress.
+  /// No description provided for @dashboardThisMonthly.
   ///
   /// In en, this message translates to:
-  /// **'Monthly progress'**
-  String get dashboardMonthlyProgress;
+  /// **'Monthly'**
+  String get dashboardThisMonthly;
 
   /// No description provided for @dashboardStreakHistory.
   ///
@@ -814,6 +814,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You completed all your habits today. Great job!'**
   String get dailyRewardCelebrationMessage;
+
+  /// No description provided for @homeGreetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning,'**
+  String get homeGreetingMorning;
+
+  /// No description provided for @homeGreetingAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon,'**
+  String get homeGreetingAfternoon;
+
+  /// No description provided for @homeGreetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening,'**
+  String get homeGreetingEvening;
+
+  /// No description provided for @homeHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the tempo!'**
+  String get homeHeadline;
+
+  /// No description provided for @homeDailyGoalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'DAILY GOAL'**
+  String get homeDailyGoalLabel;
+
+  /// No description provided for @homeDayStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Day streak'**
+  String get homeDayStreak;
+
+  /// No description provided for @homeThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get homeThisWeek;
+
+  /// No description provided for @homeTotalBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'Total badges'**
+  String get homeTotalBadges;
+
+  /// No description provided for @homeEditOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit order'**
+  String get homeEditOrder;
+
+  /// No description provided for @homeMotivationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Small steps every day'**
+  String get homeMotivationTitle;
+
+  /// No description provided for @homeMotivationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Lead to big changes.'**
+  String get homeMotivationDescription;
+
+  /// No description provided for @dailyProgressNotStartedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Every small step counts. Pick a habit and get started!'**
+  String get dailyProgressNotStartedMessage;
+
+  /// No description provided for @dailyProgressInProgressMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re making progress. Keep going and complete your goals!'**
+  String get dailyProgressInProgressMessage;
 }
 
 class _AppLocalizationsDelegate

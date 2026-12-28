@@ -28,7 +28,6 @@ abstract final class DailyRewardCalculator {
 
       final wasCreated = !createdDate.isAfter(normalizedDate);
 
-      // Arşivleme günü dahil edilmez.
       final wasNotArchived =
           archivedDate == null || normalizedDate.isBefore(archivedDate);
 

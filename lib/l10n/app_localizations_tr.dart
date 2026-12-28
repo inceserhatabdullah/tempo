@@ -322,13 +322,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dashboardWeeklyFrequency => 'Haftalık sıklık';
 
   @override
-  String get dashboardThisWeek => 'Bu hafta';
+  String get dashboardThisWeek => 'Haftalık';
 
   @override
-  String get dashboardLastWeek => 'Geçen hafta';
+  String get dashboardThisYear => 'Yıllık';
 
   @override
-  String get dashboardMonthlyProgress => 'Aylık ilerleme';
+  String get dashboardThisMonthly => 'Aylık';
 
   @override
   String get dashboardStreakHistory => 'Seri geçmişi';
@@ -397,4 +397,45 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get dailyRewardCelebrationMessage =>
       'Bugünkü bütün alışkanlıklarını tamamladın. Harika iş!';
+
+  @override
+  String get homeGreetingMorning => 'Günaydın,';
+
+  @override
+  String get homeGreetingAfternoon => 'İyi günler,';
+
+  @override
+  String get homeGreetingEvening => 'İyi akşamlar,';
+
+  @override
+  String get homeHeadline => 'Tempo\'yu yakala!';
+
+  @override
+  String get homeDailyGoalLabel => 'GÜNLÜK HEDEF';
+
+  @override
+  String get homeDayStreak => 'Günlük seri';
+
+  @override
+  String get homeThisWeek => 'Haftalık';
+
+  @override
+  String get homeTotalBadges => 'Toplam rozet';
+
+  @override
+  String get homeEditOrder => 'Sırayı düzenle';
+
+  @override
+  String get homeMotivationTitle => 'Her gün küçük adımlar';
+
+  @override
+  String get homeMotivationDescription => 'Büyük değişimlere dönüşür.';
+
+  @override
+  String get dailyProgressNotStartedMessage =>
+      'Küçük adımlar önemlidir. Bir alışkanlık seç ve başlamaya koyul!';
+
+  @override
+  String get dailyProgressInProgressMessage =>
+      'Güzel ilerliyorsun. Devam et ve hedeflerini tamamla!';
 }

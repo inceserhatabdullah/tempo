@@ -82,44 +82,34 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         ],
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: selectedTab.index,
+        selectedIndex: selectedTab == MainTab.plan ? 1 : 0,
         onDestinationSelected: (index) {
-          switch (selectedTab) {
-            case MainTab.habit:
-              _homeNavigatorKey.currentState?.popUntil(
-                (route) => route.isFirst,
-              );
-
-            case MainTab.plan:
-              _planNavigatorKey.currentState?.popUntil(
-                (route) => route.isFirst,
-              );
-
-            case MainTab.settings:
-              _settingsNavigatorKey.currentState?.popUntil(
-                (route) => route.isFirst,
-              );
+          if (selectedTab == MainTab.habit) {
+            _homeNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+          } else if (selectedTab == MainTab.plan) {
+            _planNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+          } else if (selectedTab == MainTab.settings) {
+            _settingsNavigatorKey.currentState?.popUntil(
+              (route) => route.isFirst,
+            );
           }
 
-          final nextTab = MainTab.values[index];
+          final nextTab = index == 0 ? MainTab.habit : MainTab.plan;
 
           ref.read(selectedMainTabProvider.notifier).select(nextTab);
         },
+        indicatorColor: Theme.of(context).colorScheme.primary
+            .withValues(alpha: 0.25),
         destinations: [
           NavigationDestination(
-            icon: const Icon(Icons.check_circle_outline),
-            selectedIcon: const Icon(Icons.check_circle),
+            icon: const Icon(Icons.track_changes_outlined),
+            selectedIcon: const Icon(Icons.track_changes_rounded),
             label: l10n.navHabits,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.calendar_today_outlined),
-            selectedIcon: const Icon(Icons.calendar_today),
+            icon: const Icon(Icons.calendar_month_outlined),
+            selectedIcon: const Icon(Icons.calendar_month_rounded),
             label: l10n.navPlan,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            selectedIcon: const Icon(Icons.settings),
-            label: l10n.navSettings,
           ),
         ],
       ),

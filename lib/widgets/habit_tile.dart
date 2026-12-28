@@ -11,6 +11,7 @@ class HabitTile extends StatefulWidget {
     required this.isReadOnly,
     required this.reminderTime,
     required this.onTitleTapped,
+    required this.icon,
   });
 
   final String title;
@@ -21,21 +22,13 @@ class HabitTile extends StatefulWidget {
   final bool isReadOnly;
   final TimeOfDay? reminderTime;
   final VoidCallback onTitleTapped;
+  final IconData icon;
 
   @override
   State<HabitTile> createState() => _HabitTileState();
 }
 
 class _HabitTileState extends State<HabitTile> {
-  static const List<IconData> _icons = [
-    Icons.water_drop_rounded,
-    Icons.menu_book_rounded,
-    Icons.directions_run_rounded,
-    Icons.self_improvement_rounded,
-    Icons.fitness_center_rounded,
-    Icons.restaurant_rounded,
-  ];
-
   Color _iconBackground(ColorScheme colors) {
     final backgrounds = [
       colors.primaryContainer,
@@ -95,17 +88,14 @@ class _HabitTileState extends State<HabitTile> {
   }
 
   Widget _buildHabitIcon(ColorScheme colors) {
-    final icon = _icons[widget.index % _icons.length];
-
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
+    return Container(
       width: 50,
       height: 50,
       decoration: BoxDecoration(
         color: _iconBackground(colors),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Icon(icon, size: 25, color: _iconForeground(colors)),
+      child: Icon(widget.icon, size: 25, color: _iconForeground(colors)),
     );
   }
 
@@ -118,14 +108,8 @@ class _HabitTileState extends State<HabitTile> {
           widget.title,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: colors.onSurface,
-            decoration: widget.isCompletedToday
-                ? TextDecoration.lineThrough
-                : null,
-            decorationColor: colors.onSurfaceVariant,
-          ),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w600, color: colors.onSurface),
         ),
         if (widget.reminderTime != null) ...[
           const SizedBox(height: 5),

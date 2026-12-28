@@ -138,9 +138,9 @@
     }
   },
   "dashboardWeeklyFrequency": "Weekly frequency",
-  "dashboardThisWeek": "This week",
-  "dashboardLastWeek": "Last week",
-  "dashboardMonthlyProgress": "Monthly progress",
+  "dashboardThisWeek": "Weekly",
+  "dashboardThisYear": "Yearly",
+  "dashboardThisMonthly": "Monthly",
   "dashboardStreakHistory": "Streak history",
   "dashboardNoData": "No progress data yet",
   "dailyRewardsTitle": "Daily Progress",
@@ -176,5 +176,18 @@
   "dailyProgressInProgress": "Good progress",
   "dailyRewardCelebrationButton": "Done",
   "dailyRewardCelebrationTitle": "All habits completed!",
-  "dailyRewardCelebrationMessage": "You completed all your habits today. Great job!"
+  "dailyRewardCelebrationMessage": "You completed all your habits today. Great job!",
+   "homeGreetingMorning": "Good morning,",
+  "homeGreetingAfternoon": "Good afternoon,",
+  "homeGreetingEvening": "Good evening,",
+  "homeHeadline": "Keep the tempo!",
+  "homeDailyGoalLabel": "DAILY GOAL",
+  "homeDayStreak": "Day streak",
+  "homeThisWeek": "This week",
+  "homeTotalBadges": "Total badges",
+  "homeEditOrder": "Edit order",
+  "homeMotivationTitle": "Small steps every day",
+  "homeMotivationDescription": "Lead to big changes.",
+  "dailyProgressNotStartedMessage": "Every small step counts. Pick a habit and get started!",
+"dailyProgressInProgressMessage": "You're making progress. Keep going and complete your goals!"
 }

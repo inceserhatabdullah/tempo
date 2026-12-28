@@ -9,6 +9,8 @@ import 'package:tempo/screens/habit_dashboard_screen.dart';
 import 'package:tempo/services/streak_calculator.dart';
 import 'package:tempo/widgets/habit_template_title.dart';
 import 'package:tempo/widgets/habit_tile.dart';
+import 'package:tempo/enums/habit_template.dart';
+import 'package:tempo/extensions/habit_template_icon.dart';
 
 class HabitListItem extends ConsumerWidget {
   const HabitListItem({
@@ -25,10 +27,29 @@ class HabitListItem extends ConsumerWidget {
   final int index;
 
   void _openDashboard(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => HabitDashboardScreen(habit: habit),
-      ),
+    showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierColor: Colors.black.withValues(alpha: 0.48),
+      builder: (dialogContext) {
+        return Dialog(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 28,
+          ),
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+          ),
+          clipBehavior: Clip.none,
+          child: SizedBox(
+            width: double.maxFinite,
+            height: MediaQuery.sizeOf(dialogContext).height * 0.86,
+            child: HabitDashboardScreen(habit: habit),
+          ),
+        );
+      },
     );
   }
 
@@ -62,6 +83,9 @@ class HabitListItem extends ConsumerWidget {
         hour: habit.reminderMinutes ~/ 60,
         minute: habit.reminderMinutes % 60,
       ),
+      icon: habit.templateKey != null
+          ? HabitTemplate.values.byName(habit.templateKey!).icon
+          : Icons.check_circle_outline_rounded,
       onCompletionToggled: () => ref
           .read(habitProviderNotifier.notifier)
           .setCompleted(

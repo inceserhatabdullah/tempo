@@ -37,7 +37,6 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(dailyRewardsTable, dailyRewardsTable.celebrated);
       }
 
-      // Eski reward_level ve celebrated_level sütunlarını kaldır.
       if (from >= 2 && from < 5) {
         await m.alterTable(TableMigration(dailyRewardsTable));
       }

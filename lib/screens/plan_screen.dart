@@ -114,18 +114,15 @@ class PlanScreen extends ConsumerWidget {
                     final aStart = a.value.startMinutes;
                     final bStart = b.value.startMinutes;
 
-                    // Tüm gün süren planlar en üstte.
                     if (aStart == null && bStart != null) return -1;
                     if (aStart != null && bStart == null) return 1;
 
-                    // Saatli planları başlangıç saatine göre sırala.
                     if (aStart != null && bStart != null) {
                       final comparison = aStart.compareTo(bStart);
 
                       if (comparison != 0) return comparison;
                     }
 
-                    // Eşit saatlerde mevcut kayıt sırasını koru.
                     return a.key.compareTo(b.key);
                   });
 

@@ -1,15 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tempo/enums/main_tab.dart';
 import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/habit.dart';
+import 'package:tempo/models/habit_log.dart';
+import 'package:tempo/providers/daily_reward_providers.dart' as daily;
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/screens/daily_reward_screen.dart';
+import 'package:tempo/services/streak_calculator.dart';
 import 'package:tempo/widgets/add_habit_sheet.dart';
 import 'package:tempo/widgets/habit_list_item.dart';
-import 'package:tempo/widgets/habit_path.dart';
-import 'package:tempo/widgets/habit_template_title.dart';
 import 'package:tempo/widgets/notification_bell_button.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -24,126 +26,548 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  List<double> _calculateItemHeights(
+  void _openSettings(WidgetRef ref) {
+    ref.read(selectedMainTabProvider.notifier).select(MainTab.settings);
+  }
+
+  void _openRewards(BuildContext context) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const DailyRewardsScreen()));
+  }
+
+  Widget _buildHeader(
     BuildContext context,
-    List<Habit> habits,
-    double availableWidth,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) {
+    return Row(
+      children: [
+        IconButton(
+          tooltip: l10n.navSettings,
+          style: IconButton.styleFrom(
+            backgroundColor: const Color(0xFFF0E5FA),
+            foregroundColor: const Color(0xFF332344),
+            fixedSize: const Size(48, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+          ),
+          onPressed: () => _openSettings(ref),
+          icon: const Icon(Icons.menu_rounded, size: 29),
+        ),
+        const Spacer(),
+        IconButton(
+          tooltip: l10n.dailyRewardsTitle,
+          style: IconButton.styleFrom(
+            backgroundColor: const Color(0xFFFFE9D8),
+            foregroundColor: const Color(0xFFFFA51E),
+            fixedSize: const Size(48, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+          ),
+          onPressed: () => _openRewards(context),
+          icon: const Icon(Icons.star_rounded, size: 29),
+        ),
+        const SizedBox(width: 9),
+        const NotificationBellButton(),
+      ],
+    );
+  }
+
+  Widget _buildWelcome(
+    BuildContext context,
+    DateTime now,
+    AppLocalizations l10n,
   ) {
     final theme = Theme.of(context);
-    final textScaler = MediaQuery.textScalerOf(context);
 
-    final titleStyle = theme.textTheme.titleMedium?.copyWith(
-      fontSize: 16,
-      height: 1.3,
-      fontWeight: FontWeight.w600,
-    );
+    final greeting = now.hour < 12
+        ? l10n.homeGreetingMorning
+        : now.hour < 18
+        ? l10n.homeGreetingAfternoon
+        : l10n.homeGreetingEvening;
 
-    // HabitTile ile aynı geometrik ölçüler.
-    const nodeSize = 48.0;
-    const textGap = 20.0;
-    const menuWidth = 28.0;
-
-    // Düğüm konumuna göre kalan metin alanı.
-    final textAreaWidth = availableWidth * 0.66 - nodeSize / 2 - textGap - 8;
-
-    final titleWidth = (textAreaWidth - menuWidth).clamp(40.0, double.infinity);
-
-    return habits.map((habit) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: AppLocalizations.of(context).habitTitle(habit),
-          style: titleStyle,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          greeting,
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontWeight: FontWeight.w500,
+          ),
         ),
-        textDirection: Directionality.of(context),
-        textScaler: textScaler,
-      )..layout(maxWidth: titleWidth);
-
-      // Başlık + saat satırı + dikey boşluklar.
-      final requiredHeight = painter.height + 53;
-
-      return requiredHeight < 144 ? 144.0 : requiredHeight;
-    }).toList();
+        const SizedBox(height: 5),
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: l10n.homeHeadline.replaceFirst('tempo', ''),
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -1,
+                ),
+              ),
+              TextSpan(
+                text: 'tempo',
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  color: const Color(0xFF7935C4),
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -1,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildDailyProgress(
     BuildContext context, {
+    required AppLocalizations l10n,
     required int completedCount,
     required int totalCount,
   }) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final localizations = AppLocalizations.of(context);
 
-    final progress = completedCount / totalCount;
+    final progress = totalCount == 0
+        ? 0.0
+        : (completedCount / totalCount).clamp(0.0, 1.0);
+
     final percentage = (progress * 100).round();
+    final isCompleted = totalCount > 0 && completedCount >= totalCount;
 
-    final status = completedCount == totalCount
-        ? localizations.dailyProgressComplete
+    final status = totalCount == 0
+        ? l10n.dailyRewardsNoPlan
+        : isCompleted
+        ? l10n.dailyProgressComplete
         : completedCount == 0
-        ? localizations.dailyProgressNotStarted
-        : localizations.dailyProgressInProgress;
+        ? l10n.dailyProgressNotStarted
+        : l10n.dailyProgressInProgress;
+
+    final description = totalCount == 0
+        ? l10n.dailyRewardsNoPlanDescription
+        : isCompleted
+        ? l10n.dailyRewardCelebrationMessage
+        : completedCount == 0
+        ? l10n.dailyProgressNotStartedMessage
+        : l10n.dailyProgressInProgressMessage;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: colors.outlineVariant.withValues(alpha: .35)),
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(25),
+        border: Border.all(
+          color: colors.outlineVariant.withValues(alpha: 0.35),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF604078).withValues(alpha: 0.045),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         children: [
           Row(
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: colors.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.spa_outlined,
-                  color: colors.onPrimaryContainer,
-                  size: 21,
-                ),
-              ),
-              const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  status,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      status,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: colors.onSurface,
+                      ),
+                    ),
+                    ...[
+                      const SizedBox(height: 7),
+                      Text(
+                        description,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              Text(
-                '$percentage%',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: colors.primary,
+              const SizedBox(width: 16),
+              SizedBox(
+                width: 82,
+                height: 82,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox.expand(
+                      child: CircularProgressIndicator(
+                        value: progress,
+                        strokeWidth: 7,
+                        strokeCap: StrokeCap.round,
+                        backgroundColor: const Color(0xFFEDE6F2),
+                        color: const Color(0xFF7935C4),
+                      ),
+                    ),
+                    Text(
+                      '$percentage%',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: const Color(0xFF7130B9),
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 8,
-              color: colors.primary,
-              backgroundColor: colors.surfaceContainerHighest,
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 9,
+                    backgroundColor: const Color(0xFFEDE6F2),
+                    color: const Color(0xFF7935C4),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                '$completedCount/$totalCount',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: colors.onSurface,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatItem(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required String value,
+    required Color color,
+    required Color backgroundColor,
+  }) {
+    final theme = Theme.of(context);
+
+    return Expanded(
+      child: Row(
+        children: [
+          Container(
+            width: 47,
+            height: 47,
+            decoration: BoxDecoration(
+              color: backgroundColor,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Icon(icon, color: color, size: 27),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.6,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  maxLines: 2,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.2,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              '$completedCount/$totalCount',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatistics(
+    BuildContext context, {
+    required AppLocalizations l10n,
+    required int currentStreak,
+    required int weeklyPercentage,
+    required int totalBadges,
+  }) {
+    return Row(
+      children: [
+        _buildStatItem(
+          context,
+          icon: Icons.local_fire_department_rounded,
+          label: l10n.homeDayStreak,
+          value: '$currentStreak',
+          color: const Color(0xFFF0782E),
+          backgroundColor: const Color(0xFFFFEEE3),
+        ),
+        const SizedBox(width: 8),
+        _buildStatItem(
+          context,
+          icon: Icons.trending_up_rounded,
+          label: l10n.homeThisWeek,
+          value: '$weeklyPercentage%',
+          color: const Color(0xFF7935C4),
+          backgroundColor: const Color(0xFFF0E5FA),
+        ),
+        const SizedBox(width: 8),
+        _buildStatItem(
+          context,
+          icon: Icons.workspace_premium_rounded,
+          label: l10n.homeTotalBadges,
+          value: '$totalBadges',
+          color: const Color(0xFF8B45C8),
+          backgroundColor: const Color(0xFFF0E5FA),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildWeeklyCalendar(
+    BuildContext context, {
+    required DateTime selectedDate,
+    required DateTime today,
+    required Map<String, int> completedByDate,
+    required Map<String, int> plannedByDate,
+    required ValueChanged<DateTime> onDateSelected,
+  }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final materialLocalizations = MaterialLocalizations.of(context);
+
+    final weekStart = selectedDate.subtract(
+      Duration(days: selectedDate.weekday - 1),
+    );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 17, 12, 15),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: colors.outlineVariant.withValues(alpha: 0.35),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF604078).withValues(alpha: 0.04),
+            blurRadius: 16,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: List.generate(7, (index) {
+              final date = weekStart.add(Duration(days: index));
+              final isSelected = DateUtils.isSameDay(date, selectedDate);
+              final isFuture = date.isAfter(today);
+
+              final key = dateKeyof(date);
+              final completed = completedByDate[key] ?? 0;
+              final planned = plannedByDate[key] ?? 0;
+
+              final isComplete = planned > 0 && completed >= planned;
+              final hasProgress = completed > 0;
+
+              final weekdayLabel =
+                  materialLocalizations.narrowWeekdays[date.weekday % 7];
+
+              return Expanded(
+                child: InkWell(
+                  onTap: isFuture ? null : () => onDateSelected(date),
+                  borderRadius: BorderRadius.circular(20),
+                  child: Column(
+                    children: [
+                      Text(
+                        weekdayLabel,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        width: 42,
+                        height: 42,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? const Color(0xFF7935C4)
+                              : Colors.transparent,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          '${date.day}',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: isSelected
+                                ? Colors.white
+                                : isFuture
+                                ? colors.onSurface.withValues(alpha: 0.3)
+                                : colors.onSurface,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 7),
+                      Container(
+                        width: 9,
+                        height: 9,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: isSelected
+                              ? const Color(0xFF7935C4)
+                              : isComplete
+                              ? const Color(0xFF7935C4)
+                              : hasProgress
+                              ? const Color(0xFFE58AB7)
+                              : colors.outlineVariant.withValues(alpha: 0.65),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHabitTimeline(
+    BuildContext context, {
+    required List<Habit> habits,
+    required DateTime selectedDate,
+    required bool isReadOnly,
+  }) {
+    final theme = Theme.of(context);
+
+    return Column(
+      children: habits.asMap().entries.map((entry) {
+        final index = entry.key;
+        final habit = entry.value;
+
+        return Padding(
+          key: ValueKey(habit.id),
+          padding: const EdgeInsets.only(bottom: 12),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: 25,
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 12,
+                        height: 12,
+                        margin: const EdgeInsets.only(top: 23),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xFF7935C4),
+                          border: Border.all(
+                            color: theme.colorScheme.surface,
+                            width: 2,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Container(
+                          width: 2,
+                          margin: const EdgeInsets.only(top: 5),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.outlineVariant.withValues(
+                              alpha: 0.8,
+                            ),
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: HabitListItem(
+                    habit: habit,
+                    date: selectedDate,
+                    isReadOnly: isReadOnly,
+                    index: index,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildMotivationCard(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF3E9FA),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.format_quote_rounded,
+            color: Color(0xFF8A45C7),
+            size: 37,
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.homeMotivationTitle,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: const Color(0xFF30243C),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  l10n.homeMotivationDescription,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: const Color(0xFF62566D),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -153,170 +577,256 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final localizations = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     final habitsAsync = ref.watch(allHabitsProvider);
+    final rewardsAsync = ref.watch(daily.dailyRewardsProvider);
+
     final pastDate = ref.watch(selectedPastHabitDateProvider);
     final dateNotifier = ref.read(selectedPastHabitDateProvider.notifier);
 
-    final isToday = pastDate == null;
     final now = DateTime.now();
-    final selectedDate = pastDate ?? DateTime(now.year, now.month, now.day);
-    final selectedKey = dateKeyof(selectedDate);
+    final today = DateUtils.dateOnly(now);
+
+    final isToday = pastDate == null;
+    final selectedDate = DateUtils.dateOnly(pastDate ?? today);
 
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: null,
-        toolbarHeight: 40,
-        actions: [
-          IconButton(
-            tooltip: AppLocalizations.of(context).dailyRewardsTitle,
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const DailyRewardsScreen(),
-                ),
-              );
-            },
-            icon: const Icon(Icons.workspace_premium),
-          ),
-          const NotificationBellButton(),
-        ],
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: SizedBox(
-              height: 52,
-              child: Row(
-                children: [
-                  IconButton(
-                    tooltip: localizations.previousDayTooltip,
-                    onPressed: () => dateNotifier.shiftDays(-1),
-                    icon: const Icon(Icons.chevron_left),
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        MaterialLocalizations.of(context)
-                            .formatFullDate(selectedDate),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: localizations.nextDayTooltip,
-                    onPressed: isToday ? null : () => dateNotifier.shiftDays(1),
-                    icon: const Icon(Icons.chevron_right),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Expanded(
-            child: habitsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stackTrace) =>
-                  Center(child: Text(localizations.errorGeneric)),
-              data: (habits) {
-                final visibleHabits = habits.where((habit) {
-                  final selectedDay = DateUtils.dateOnly(selectedDate);
-                  final createdDay = DateUtils.dateOnly(habit.createdAt);
+      body: SafeArea(
+        child: habitsAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, stackTrace) => Center(child: Text(l10n.errorGeneric)),
+          data: (habits) {
+            final logsByHabitId = <String, List<HabitLog>>{};
+            var logsLoading = false;
+            var logsError = false;
 
-                  final archivedDay = habit.archivedAt == null
-                      ? null
-                      : DateUtils.dateOnly(habit.archivedAt!);
+            for (final habit in habits) {
+              final logsAsync = ref.watch(habitLogsForHabitProvider(habit.id));
 
-                  final wasCreated = !createdDay.isAfter(selectedDay);
+              if (logsAsync.isLoading) logsLoading = true;
+              if (logsAsync.hasError) logsError = true;
 
-                  final wasNotArchived =
-                      archivedDay == null || archivedDay.isAfter(selectedDay);
+              logsByHabitId[habit.id] = logsAsync.value ?? const <HabitLog>[];
+            }
 
-                  return habit.isActiveOn(selectedDate) &&
-                      wasCreated &&
-                      wasNotArchived;
-                }).toList();
+            bool isPlannedOn(Habit habit, DateTime date) {
+              final day = DateUtils.dateOnly(date);
+              final createdDay = DateUtils.dateOnly(habit.createdAt);
+              final archivedDay = habit.archivedAt == null
+                  ? null
+                  : DateUtils.dateOnly(habit.archivedAt!);
 
-                if (visibleHabits.isEmpty) {
-                  return Center(
-                    child: Text(
-                      isToday
-                          ? localizations.homeEmptyMessage
-                          : localizations.pastDayEmptyMessage,
-                    ),
-                  );
+              return !createdDay.isAfter(day) &&
+                  (archivedDay == null || archivedDay.isAfter(day)) &&
+                  habit.isActiveOn(day);
+            }
+
+            final visibleHabits = habits
+                .where((habit) => isPlannedOn(habit, selectedDate))
+                .toList();
+
+            final selectedWeekStart = selectedDate.subtract(
+              Duration(days: selectedDate.weekday - 1),
+            );
+
+            final completedByDate = <String, int>{};
+            final plannedByDate = <String, int>{};
+
+            for (var i = 0; i < 7; i++) {
+              final date = selectedWeekStart.add(Duration(days: i));
+              final key = dateKeyof(date);
+
+              plannedByDate[key] = habits
+                  .where((habit) => isPlannedOn(habit, date))
+                  .length;
+
+              completedByDate[key] = 0;
+            }
+
+            var completedCount = 0;
+
+            for (final habit in visibleHabits) {
+              final logs = logsByHabitId[habit.id] ?? const <HabitLog>[];
+              final key = dateKeyof(selectedDate);
+
+              if (logs.any((log) => log.dateKey == key)) {
+                completedCount++;
+              }
+            }
+
+            for (final habit in habits) {
+              final logs = logsByHabitId[habit.id] ?? const <HabitLog>[];
+
+              for (final log in logs) {
+                if (!completedByDate.containsKey(log.dateKey)) continue;
+
+                // Only count logs for dates on which this habit was scheduled.
+                for (var i = 0; i < 7; i++) {
+                  final date = selectedWeekStart.add(Duration(days: i));
+                  if (dateKeyof(date) == log.dateKey &&
+                      isPlannedOn(habit, date)) {
+                    completedByDate[log.dateKey] =
+                        (completedByDate[log.dateKey] ?? 0) + 1;
+                    break;
+                  }
                 }
+              }
+            }
 
-                return LayoutBuilder(
-                  builder: (context, constraints) {
-                    var completedCount = 0;
+            final rewards = rewardsAsync.value ?? const [];
+            final totalBadges = rewards
+                .where((reward) => reward.earnedAt != null)
+                .length;
 
-                    for (final habit in visibleHabits) {
-                      final logs =
-                          ref
-                              .watch(habitLogsForHabitProvider(habit.id))
-                              .value ??
-                          const [];
+            // Current week's progress, regardless of the selected calendar week.
+            final currentWeekStart = today.subtract(
+              Duration(days: today.weekday - 1),
+            );
 
-                      if (logs.any((log) => log.dateKey == selectedKey)) {
-                        completedCount++;
-                      }
-                    }
+            var weeklyPlanned = 0;
+            var weeklyCompleted = 0;
 
-                    final itemHeights = _calculateItemHeights(
-                      context,
-                      visibleHabits,
-                      constraints.maxWidth - 24,
-                    );
+            for (var i = 0; i < 7; i++) {
+              final date = currentWeekStart.add(Duration(days: i));
+              if (date.isAfter(today)) continue;
 
-                    return SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(12, 16, 12, 112),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _buildDailyProgress(
-                            context,
-                            completedCount: completedCount,
-                            totalCount: visibleHabits.length,
-                          ),
-                          const SizedBox(height: 24),
-                          HabitPath(
-                            itemCount: visibleHabits.length,
-                            itemHeights: itemHeights,
-                            itemBuilder: (context, index) {
-                              final habit = visibleHabits[index];
+              final plannedHabits = habits
+                  .where((habit) => isPlannedOn(habit, date))
+                  .toList();
 
-                              return HabitListItem(
-                                key: ValueKey(habit.id),
-                                habit: habit,
-                                date: selectedDate,
-                                isReadOnly: !isToday,
-                                index: index,
-                              );
-                            },
-                          ),
-                        ],
+              weeklyPlanned += plannedHabits.length;
+
+              final key = dateKeyof(date);
+
+              for (final habit in plannedHabits) {
+                final logs = logsByHabitId[habit.id] ?? const <HabitLog>[];
+
+                if (logs.any((log) => log.dateKey == key)) {
+                  weeklyCompleted++;
+                }
+              }
+            }
+
+            final weeklyPercentage = weeklyPlanned == 0
+                ? 0
+                : ((weeklyCompleted / weeklyPlanned) * 100).round();
+
+            var currentStreak = 0;
+
+            final todayHabits = habits.where(
+              (habit) => isPlannedOn(habit, today),
+            );
+
+            for (final habit in todayHabits) {
+              final logs = logsByHabitId[habit.id] ?? const <HabitLog>[];
+
+              final streak = StreakCalculator.calculate(
+                habit: habit,
+                logs: logs,
+                today: today,
+              );
+
+              if (streak.current > currentStreak) {
+                currentStreak = streak.current;
+              }
+            }
+
+            return CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+                  sliver: SliverList(
+                    delegate: SliverChildListDelegate([
+                      _buildHeader(context, ref, l10n),
+                      const SizedBox(height: 25),
+
+                      _buildWelcome(context, now, l10n),
+                      const SizedBox(height: 24),
+
+                      _buildDailyProgress(
+                        context,
+                        l10n: l10n,
+                        completedCount: completedCount,
+                        totalCount: visibleHabits.length,
                       ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ],
+                      const SizedBox(height: 25),
+
+                      _buildStatistics(
+                        context,
+                        l10n: l10n,
+                        currentStreak: currentStreak,
+                        weeklyPercentage: weeklyPercentage,
+                        totalBadges: totalBadges,
+                      ),
+                      const SizedBox(height: 30),
+
+                      _buildWeeklyCalendar(
+                        context,
+                        selectedDate: selectedDate,
+                        today: today,
+                        completedByDate: completedByDate,
+                        plannedByDate: plannedByDate,
+                        onDateSelected: (date) {
+                          final difference = date
+                              .difference(selectedDate)
+                              .inDays;
+                          dateNotifier.shiftDays(difference);
+                        },
+                      ),
+                      const SizedBox(height: 30),
+
+                      if (logsLoading)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 30),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      else if (logsError)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 30),
+                          child: Center(child: Text(l10n.errorGeneric)),
+                        )
+                      else if (visibleHabits.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 40),
+                          child: Center(
+                            child: Text(
+                              isToday
+                                  ? l10n.homeEmptyMessage
+                                  : l10n.pastDayEmptyMessage,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        )
+                      else
+                        _buildHabitTimeline(
+                          context,
+                          habits: visibleHabits,
+                          selectedDate: selectedDate,
+                          isReadOnly: !isToday,
+                        ),
+
+                      const SizedBox(height: 16),
+                      _buildMotivationCard(context, l10n),
+                    ]),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
       floatingActionButton: isToday
           ? FloatingActionButton(
               heroTag: 'addHabitButton',
-              tooltip: localizations.addHabitTitle,
+              tooltip: l10n.addHabitTitle,
+              backgroundColor: const Color(0xFF7935C4),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(19),
+              ),
               onPressed: () => _openAddSheet(context),
-              child: const Icon(Icons.add),
+              child: const Icon(Icons.add_rounded, size: 34),
             )
           : null,
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,

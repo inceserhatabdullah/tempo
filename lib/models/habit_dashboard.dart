@@ -12,6 +12,7 @@ class HabitDashboard {
     required this.monthCompletions,
     required this.streakHistory,
     required this.nextMilestone,
+    required this.completedDateKeys,
   });
 
   final int currentStreak;
@@ -27,6 +28,7 @@ class HabitDashboard {
   final List<DailyStreakPoint> streakHistory;
 
   final int? nextMilestone;
+  final Set<String> completedDateKeys;
 }
 
 @immutable

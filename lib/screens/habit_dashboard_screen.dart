@@ -10,468 +10,485 @@ import 'package:tempo/services/habit_dashboard_calculator.dart';
 import 'package:tempo/widgets/habit_template_title.dart';
 import 'package:tempo/widgets/show_app_time_picker.dart';
 
-class HabitDashboardScreen extends ConsumerWidget {
+class HabitDashboardScreen extends ConsumerStatefulWidget {
   const HabitDashboardScreen({super.key, required this.habit});
 
   final Habit habit;
 
-  Future<void> _editReminderTime(
-    BuildContext context,
-    WidgetRef ref,
-    Habit currentHabit,
-  ) async {
-    final initialTime = TimeOfDay(
-      hour: currentHabit.reminderMinutes ~/ 60,
-      minute: currentHabit.reminderMinutes % 60,
-    );
+  @override
+  ConsumerState<HabitDashboardScreen> createState() =>
+      _HabitDashboardScreenState();
+}
 
+class _HabitDashboardScreenState extends ConsumerState<HabitDashboardScreen> {
+  late DateTime _selectedMonth;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _selectedMonth = DateTime(now.year, now.month, 1);
+  }
+
+  Future<void> _editReminderTime(Habit habit) async {
     final picked = await showAppTimePicker(
       context: context,
-      initialTime: initialTime,
+      initialTime: TimeOfDay(
+        hour: habit.reminderMinutes ~/ 60,
+        minute: habit.reminderMinutes % 60,
+      ),
     );
 
-    if (picked == null || !context.mounted) return;
+    if (picked == null || !mounted) return;
 
     await ref
         .read(habitProviderNotifier.notifier)
         .updateHabit(
-          currentHabit,
-          title: currentHabit.title,
+          habit,
+          title: habit.title,
           reminderMinutes: picked.hour * 60 + picked.minute,
         );
   }
 
-  Future<void> _deleteHabit(BuildContext context, WidgetRef ref) async {
-    final localizations = AppLocalizations.of(context);
+  Future<void> _deleteHabit() async {
+    final l10n = AppLocalizations.of(context);
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(localizations.habitDeleteConfirmTitle),
-        content: Text(localizations.habitDeleteConfirmMessage),
+        title: Text(l10n.habitDeleteConfirmTitle),
+        content: Text(l10n.habitDeleteConfirmMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(localizations.cancelButton),
+            child: Text(l10n.cancelButton),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(localizations.habitDelete),
+            child: Text(l10n.habitDelete),
           ),
         ],
       ),
     );
 
-    if (confirmed != true || !context.mounted) return;
+    if (confirmed != true || !mounted) return;
 
-    await ref.read(habitProviderNotifier.notifier).deleteHabit(habit.id);
+    await ref.read(habitProviderNotifier.notifier).deleteHabit(widget.habit.id);
 
-    if (!context.mounted) return;
+    if (!mounted) return;
     Navigator.of(context).pop();
   }
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final localizations = AppLocalizations.of(context);
+  Future<void> _pickMonth(DateTime today) async {
+    final picked = await showDialog<DateTime>(
+      context: context,
+      builder: (dialogContext) {
+        var selectedYear = _selectedMonth.year;
+        var selectedMonth = _selectedMonth.month;
 
-    final logsAsync = ref.watch(habitLogsForHabitProvider(habit.id));
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            final years = List.generate(
+              today.year - 2020 + 1,
+              (index) => 2020 + index,
+            );
+
+            return AlertDialog(
+              title: Text(
+                MaterialLocalizations.of(context)
+                    .formatMonthYear(DateTime(selectedYear, selectedMonth)),
+              ),
+              content: SizedBox(
+                width: 320,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    DropdownButton<int>(
+                      value: selectedYear,
+                      isExpanded: true,
+                      items: years.map((year) {
+                        return DropdownMenuItem<int>(
+                          value: year,
+                          child: Text('$year'),
+                        );
+                      }).toList(),
+                      onChanged: (year) {
+                        if (year == null) return;
+
+                        setDialogState(() {
+                          selectedYear = year;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    GridView.count(
+                      shrinkWrap: true,
+                      crossAxisCount: 3,
+                      mainAxisSpacing: 8,
+                      crossAxisSpacing: 8,
+                      childAspectRatio: 2,
+                      children: List.generate(12, (index) {
+                        final month = index + 1;
+                        final isSelected = selectedMonth == month;
+
+                        final isFuture = DateTime(
+                          selectedYear,
+                          month,
+                        ).isAfter(DateTime(today.year, today.month));
+
+                        return OutlinedButton(
+                          onPressed: isFuture
+                              ? null
+                              : () {
+                                  setDialogState(() {
+                                    selectedMonth = month;
+                                  });
+                                },
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: isSelected
+                                ? const Color(0xFF7935C4)
+                                : null,
+                            foregroundColor: isSelected ? Colors.white : null,
+                            side: BorderSide(
+                              color: isSelected
+                                  ? const Color(0xFF7935C4)
+                                  : Theme.of(context)
+                                        .colorScheme
+                                        .outlineVariant,
+                            ),
+                          ),
+                          child: Text('$month'.padLeft(2, '0')),
+                        );
+                      }),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: Text(
+                    MaterialLocalizations.of(context).cancelButtonLabel,
+                  ),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    Navigator.pop(
+                      dialogContext,
+                      DateTime(selectedYear, selectedMonth, 1),
+                    );
+                  },
+                  child: Text(MaterialLocalizations.of(context).okButtonLabel),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (picked == null || !mounted) return;
+
+    setState(() {
+      _selectedMonth = picked;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    final logsAsync = ref.watch(habitLogsForHabitProvider(widget.habit.id));
     final habitsAsync = ref.watch(allHabitsProvider);
 
-    if (habitsAsync.value == null) {
-      return Scaffold(
-        appBar: AppBar(
-          title: Text(
-            localizations.habitTitle(habit),
-            maxLines: 2,
-            softWrap: true,
-            overflow: TextOverflow.visible,
-          ),
-        ),
-        body: Center(
-          child: habitsAsync.hasError
-              ? Text(localizations.errorGeneric)
-              : const CircularProgressIndicator(),
-        ),
-      );
-    }
-
     final currentHabit = habitsAsync.value
-        ?.where((item) => item.id == habit.id)
+        ?.where((item) => item.id == widget.habit.id)
         .firstOrNull;
 
-    if (currentHabit == null) {
-      return Scaffold(
-        appBar: AppBar(
-          title: Text(
-            localizations.habitTitle(habit),
-            maxLines: 2,
-            softWrap: true,
-            overflow: TextOverflow.visible,
-          ),
-        ),
-        body: Center(child: Text(localizations.errorGeneric)),
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    Widget body;
+
+    if (habitsAsync.value == null) {
+      body = Center(
+        child: habitsAsync.hasError
+            ? Text(l10n.errorGeneric)
+            : const CircularProgressIndicator(),
+      );
+    } else if (currentHabit == null) {
+      body = Center(child: Text(l10n.errorGeneric));
+    } else {
+      body = logsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => Center(child: Text(l10n.errorGeneric)),
+        data: (logs) {
+          final dashboard = HabitDashboardCalculator.calculate(
+            habit: currentHabit,
+            logs: logs,
+            today: today,
+            month: _selectedMonth.month,
+            year: _selectedMonth.year,
+          );
+
+          final rate = HabitDashboardCalculator.calculatePeriodRate(
+            habit: currentHabit,
+            dashboard: dashboard,
+            period: HabitDashboardPeriod.month,
+            today: today,
+            month: _selectedMonth.month,
+            year: _selectedMonth.year,
+          );
+
+          return ListView(
+            padding: const EdgeInsets.all(12),
+            children: [
+              _ProgressCard(
+                habit: currentHabit,
+                dashboard: dashboard,
+                rate: rate,
+                today: today,
+                selectedMonth: _selectedMonth,
+                onPickMonth: () => _pickMonth(today),
+                onEditReminder: () => _editReminderTime(currentHabit),
+                onDelete: _deleteHabit,
+              ),
+            ],
+          );
+        },
       );
     }
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: Text(
-          localizations.habitTitle(currentHabit),
-          maxLines: 2,
-          softWrap: true,
-          overflow: TextOverflow.visible,
-        ),
+        toolbarHeight: 0,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        backgroundColor: Colors.transparent,
       ),
-      body: logsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(child: Text(localizations.errorGeneric)),
-        data: (logs) {
-          final now = DateTime.now();
-
-          final dashboard = HabitDashboardCalculator.calculate(
-            habit: currentHabit,
-            logs: logs,
-            today: now,
-            month: now.month,
-            year: now.year,
-          );
-
-          return _DashboardContent(
-            dashboard: dashboard,
-            today: now,
-            habit: currentHabit,
-            onEditReminder: () => _editReminderTime(context, ref, currentHabit),
-            onDelete: () => _deleteHabit(context, ref),
-          );
-        },
-      ),
+      body: SafeArea(child: body),
     );
   }
 }
 
-class _DashboardContent extends StatelessWidget {
-  const _DashboardContent({
+class _ProgressCard extends StatelessWidget {
+  const _ProgressCard({
+    required this.habit,
     required this.dashboard,
+    required this.rate,
     required this.today,
-    required this.habit,
+    required this.selectedMonth,
+    required this.onPickMonth,
     required this.onEditReminder,
     required this.onDelete,
   });
 
+  final Habit habit;
   final HabitDashboard dashboard;
+  final double? rate;
   final DateTime today;
-  final Habit habit;
+  final DateTime selectedMonth;
+  final VoidCallback onPickMonth;
   final VoidCallback onEditReminder;
   final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-      children: [
-        _CurrentStreakCard(dashboard: dashboard),
-        const SizedBox(height: 14),
-        _SummarySection(dashboard: dashboard),
-        const SizedBox(height: 14),
-        _MilestoneCard(dashboard: dashboard),
-        const SizedBox(height: 14),
-        _WeeklyFrequencyCard(dashboard: dashboard, today: today),
-        const SizedBox(height: 14),
-        _MonthCalendarCard(dashboard: dashboard, today: today),
-        const SizedBox(height: 14),
-        _StreakHistoryCard(dashboard: dashboard),
-        const SizedBox(height: 14),
-        _HabitSettingsCard(
-          habit: habit,
-          onEditReminder: onEditReminder,
-          onDelete: onDelete,
-        ),
-      ],
-    );
-  }
-}
-
-class _HabitSettingsCard extends StatelessWidget {
-  const _HabitSettingsCard({
-    required this.habit,
-    required this.onEditReminder,
-    required this.onDelete,
-  });
-
-  final Habit habit;
-  final VoidCallback onEditReminder;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
+    final materialL10n = MaterialLocalizations.of(context);
 
     final reminderTime = TimeOfDay(
       hour: habit.reminderMinutes ~/ 60,
       minute: habit.reminderMinutes % 60,
     );
 
-    return Card(
-      elevation: 0,
-      color: colors.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.4)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              localizations.editHabitTitle,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 12),
-            InkWell(
-              onTap: onEditReminder,
-              borderRadius: BorderRadius.circular(14),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 4,
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: colors.primaryContainer,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        Icons.schedule_rounded,
-                        color: colors.primary,
-                        size: 21,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        localizations.reminderTimeLabel,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      reminderTime.format(context),
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: colors.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Divider(color: colors.outlineVariant.withValues(alpha: 0.5)),
-            const SizedBox(height: 4),
-            InkWell(
-              onTap: onDelete,
-              borderRadius: BorderRadius.circular(14),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 4,
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.delete_outline_rounded,
-                      color: colors.error,
-                      size: 22,
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      localizations.habitDelete,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colors.error,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const Spacer(),
-                    Icon(
-                      Icons.chevron_right,
-                      color: colors.error.withValues(alpha: 0.7),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SectionCard extends StatelessWidget {
-  const _SectionCard({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    return Card(
-      elevation: 0,
-      color: colors.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.4)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 18),
-            child,
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CurrentStreakCard extends StatelessWidget {
-  const _CurrentStreakCard({required this.dashboard});
-
-  final HabitDashboard dashboard;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final localizations = AppLocalizations.of(context);
-
-    return Card(
-      elevation: 0,
-      color: colors.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.4)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: colors.primaryContainer,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(
-                    Icons.local_fire_department_rounded,
-                    color: colors.primary,
-                    size: 25,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    localizations.dashboardCurrentStreak,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: Text(
-                    localizations.dashboardDays(dashboard.currentStreak),
-                    style: theme.textTheme.headlineLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      height: 1,
-                      color: colors.primary,
-                    ),
-                  ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      localizations.dashboardLongestStreak,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      localizations.dashboardDays(dashboard.longestStreak),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SummarySection extends StatelessWidget {
-  const _SummarySection({required this.dashboard});
-
-  final HabitDashboard dashboard;
-
-  @override
-  Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context);
-    final rate = dashboard.completionRate;
-
-    return Row(
+    return Stack(
+      clipBehavior: Clip.none,
       children: [
-        Expanded(
-          child: _SummaryCard(
-            title: localizations.dashboardCompletedDays,
-            value: '${dashboard.totalCompletedDays}',
-            icon: Icons.check_circle_outline,
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF6B35B8), Color(0xFF8E72CC)],
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Spacer(),
+                  IconButton(
+                    onPressed: onEditReminder,
+                    tooltip: l10n.reminderTimeLabel,
+                    color: Colors.white,
+                    icon: const Icon(Icons.schedule_rounded),
+                  ),
+                  IconButton(
+                    onPressed: onDelete,
+                    tooltip: l10n.habitDelete,
+                    color: Colors.white,
+                    icon: const Icon(Icons.delete_outline_rounded),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.habitTitle(habit),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.notifications_none_rounded,
+                          size: 15,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          reminderTime.format(context),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+                child: TextButton.icon(
+                  onPressed: onPickMonth,
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  iconAlignment: IconAlignment.end,
+                  icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                  label: Text(
+                    materialL10n.formatMonthYear(selectedMonth),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      children: [
+                        SizedBox.square(
+                          dimension: 130,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              CircularProgressIndicator(
+                                value: (rate ?? 0).clamp(0.0, 1.0),
+                                strokeWidth: 10,
+                                strokeCap: StrokeCap.round,
+                                color: Colors.white,
+                                backgroundColor: Colors.white24,
+                              ),
+                              Center(
+                                child: Text(
+                                  rate == null
+                                      ? '—'
+                                      : '${(rate! * 100).round()}%',
+                                  style: theme.textTheme.headlineMedium
+                                      ?.copyWith(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          l10n.dashboardCompletionRate,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _Stat(
+                          value: '${dashboard.totalCompletedDays}',
+                          label: l10n.dashboardCompletedDays,
+                        ),
+                        _Stat(
+                          value: '${dashboard.currentStreak}',
+                          label: l10n.dashboardCurrentStreak,
+                        ),
+                        _Stat(
+                          value: '${dashboard.longestStreak}',
+                          label: l10n.dashboardLongestStreak,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              _DotCalendar(
+                habit: habit,
+                completedDateKeys: dashboard.completedDateKeys,
+                today: today,
+                start: selectedMonth,
+                dayCount: DateTime(
+                  selectedMonth.year,
+                  selectedMonth.month + 1,
+                  0,
+                ).day,
+              ),
+            ],
           ),
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _SummaryCard(
-            title: localizations.dashboardCompletionRate,
-            value: rate == null ? '—' : '${(rate * 100).round()}%',
-            icon: Icons.trending_up,
+        Positioned(
+          top: 8,
+          left: 8,
+          child: Material(
+            color: Colors.white,
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => Navigator.of(context).pop(),
+              child: const SizedBox(
+                width: 36,
+                height: 36,
+                child: Icon(
+                  Icons.close_rounded,
+                  size: 21,
+                  color: Color(0xFF6B35B8),
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -479,167 +496,31 @@ class _SummarySection extends StatelessWidget {
   }
 }
 
-class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({
-    required this.title,
-    required this.value,
-    required this.icon,
-  });
+class _Stat extends StatelessWidget {
+  const _Stat({required this.value, required this.label});
 
-  final String title;
   final String value;
-  final IconData icon;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
-    return Card(
-      elevation: 0,
-      color: colors.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.4)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: colors.primaryContainer,
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: Icon(icon, size: 20, color: colors.primary),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              value,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              title,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
-                height: 1.3,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MilestoneCard extends StatelessWidget {
-  const _MilestoneCard({required this.dashboard});
-
-  final HabitDashboard dashboard;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final localizations = AppLocalizations.of(context);
-
-    final current = dashboard.currentStreak;
-    final next = dashboard.nextMilestone ?? 21;
-
-    final previous = next == 7 ? 0 : next - 7;
-    final progress = ((current - previous) / (next - previous)).clamp(0.0, 1.0);
-
-    return _SectionCard(
-      title: localizations.dashboardProgress,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    localizations.dashboardDays(current),
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: colors.primary,
-                    ),
-                  ),
-                  Text(
-                    localizations.dashboardCurrentStreak,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              Text(
-                dashboard.nextMilestone == null
-                    ? localizations.dashboardDays(21)
-                    : localizations.dashboardNextMilestone(next),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colors.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 9,
-              color: colors.primary,
-              backgroundColor: colors.surfaceContainerHighest,
+          Text(
+            value,
+            style: textTheme.titleLarge?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 18),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [7, 14, 21].map((day) {
-              final reached = current >= day;
-
-              return Column(
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: reached
-                          ? colors.primaryContainer
-                          : colors.surfaceContainerHighest,
-                    ),
-                    child: Icon(
-                      reached ? Icons.flag_rounded : Icons.outlined_flag,
-                      size: 17,
-                      color: reached ? colors.primary : colors.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    localizations.dashboardDays(day),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: reached
-                          ? colors.onSurface
-                          : colors.onSurfaceVariant,
-                      fontWeight: reached ? FontWeight.w700 : null,
-                    ),
-                  ),
-                ],
-              );
-            }).toList(),
+          Text(
+            label,
+            style: textTheme.labelMedium?.copyWith(color: Colors.white70),
           ),
         ],
       ),
@@ -647,442 +528,183 @@ class _MilestoneCard extends StatelessWidget {
   }
 }
 
-class _WeeklyFrequencyCard extends StatelessWidget {
-  const _WeeklyFrequencyCard({required this.dashboard, required this.today});
+class _DotCalendar extends StatelessWidget {
+  const _DotCalendar({
+    required this.habit,
+    required this.completedDateKeys,
+    required this.today,
+    required this.start,
+    required this.dayCount,
+  });
 
-  final HabitDashboard dashboard;
+  final Habit habit;
+  final Set<String> completedDateKeys;
   final DateTime today;
+  final DateTime start;
+  final int dayCount;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final localizations = AppLocalizations.of(context);
-    final materialLocalizations = MaterialLocalizations.of(context);
+    final materialL10n = MaterialLocalizations.of(context);
 
-    final normalizedToday = DateTime(today.year, today.month, today.day);
-
-    final weekStart = normalizedToday.subtract(
-      Duration(days: normalizedToday.weekday - 1),
-    );
+    final offset = start.weekday - 1;
 
     final weekdays = [
-      ...materialLocalizations.narrowWeekdays.skip(1),
-      materialLocalizations.narrowWeekdays.first,
+      ...materialL10n.narrowWeekdays.skip(1),
+      materialL10n.narrowWeekdays.first,
     ];
 
-    return _SectionCard(
-      title: localizations.dashboardWeeklyFrequency,
+    const completedColor = Color(0xFF7935C4);
+    const pendingColor = Color(0xFFDCCCF0);
+
+    final createdDate = DateTime(
+      habit.createdAt.year,
+      habit.createdAt.month,
+      habit.createdAt.day,
+    );
+
+    final archivedDate = habit.archivedAt == null
+        ? null
+        : DateTime(
+            habit.archivedAt!.year,
+            habit.archivedAt!.month,
+            habit.archivedAt!.day,
+          );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 14, 10, 14),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(20),
+      ),
       child: Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                localizations.dashboardThisWeek,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
+              for (final day in weekdays)
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      day,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              Text(
-                localizations.dashboardDays(
-                  dashboard.thisWeekCompletions.length,
-                ),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: colors.primary,
-                ),
-              ),
             ],
           ),
-          const SizedBox(height: 18),
-          Row(
-            children: List.generate(7, (index) {
-              final date = weekStart.add(Duration(days: index));
-
-              final completed = dashboard.thisWeekCompletions.contains(
-                dateKeyof(date),
-              );
-
-              final isToday = date == normalizedToday;
-
-              return Expanded(
-                child: Column(
-                  children: [
-                    Text(
-                      weekdays[index],
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: isToday
-                            ? colors.primary
-                            : colors.onSurfaceVariant,
-                        fontWeight: isToday ? FontWeight.w700 : null,
-                      ),
-                    ),
-                    const SizedBox(height: 9),
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: completed
-                            ? colors.primary
-                            : colors.surfaceContainerHighest,
-                        border: isToday
-                            ? Border.all(color: colors.primary, width: 1.5)
-                            : null,
-                      ),
-                      child: completed
-                          ? Icon(
-                              Icons.check_rounded,
-                              size: 17,
-                              color: colors.onPrimary,
-                            )
-                          : null,
-                    ),
-                  ],
-                ),
-              );
-            }),
-          ),
-          const SizedBox(height: 18),
-          Divider(color: colors.outlineVariant.withValues(alpha: 0.5)),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                localizations.dashboardLastWeek,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-              Text(
-                localizations.dashboardDays(
-                  dashboard.lastWeekCompletions.length,
-                ),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MonthCalendarCard extends StatelessWidget {
-  const _MonthCalendarCard({required this.dashboard, required this.today});
-
-  final HabitDashboard dashboard;
-  final DateTime today;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final localizations = AppLocalizations.of(context);
-    final materialLocalizations = MaterialLocalizations.of(context);
-
-    final firstDay = DateTime(today.year, today.month, 1);
-    final daysInMonth = DateTime(today.year, today.month + 1, 0).day;
-    final offset = firstDay.weekday - 1;
-
-    final weekdays = [
-      ...materialLocalizations.narrowWeekdays.skip(1),
-      materialLocalizations.narrowWeekdays.first,
-    ];
-
-    return _SectionCard(
-      title: localizations.dashboardMonthlyProgress,
-      child: Column(
-        children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              materialLocalizations.formatMonthYear(today),
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            children: weekdays.map((day) {
-              return Expanded(
-                child: Center(
-                  child: Text(
-                    day,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 12),
           GridView.builder(
             shrinkWrap: true,
+            padding: EdgeInsets.zero,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: offset + daysInMonth,
+            itemCount: 42,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 7,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 4,
+              mainAxisExtent: 36,
             ),
             itemBuilder: (context, index) {
-              if (index < offset) {
+              final dayIndex = index - offset;
+
+              if (dayIndex < 0 || dayIndex >= dayCount) {
                 return const SizedBox.shrink();
               }
 
-              final day = index - offset + 1;
-              final date = DateTime(today.year, today.month, day);
-              final completed = dashboard.monthCompletions.contains(
-                dateKeyof(date),
-              );
+              final date = DateTime(start.year, start.month, dayIndex + 1);
 
-              final isToday = day == today.day;
-              final isFuture = date.isAfter(
-                DateTime(today.year, today.month, today.day),
-              );
+              final isWithinHabitLifetime =
+                  !date.isBefore(createdDate) &&
+                  (archivedDate == null || date.isBefore(archivedDate));
 
-              final backgroundColor = completed
-                  ? colors.primary
+              final isScheduled =
+                  isWithinHabitLifetime && habit.isActiveOn(date);
+
+              final isCompleted =
+                  isScheduled && completedDateKeys.contains(dateKeyof(date));
+
+              final isToday = DateUtils.isSameDay(date, today);
+
+              final backgroundColor = isCompleted
+                  ? completedColor
+                  : isScheduled
+                  ? pendingColor
                   : Colors.transparent;
 
-              final textColor = completed
-                  ? colors.onPrimary
-                  : isFuture
-                  ? colors.onSurfaceVariant.withValues(alpha: 0.45)
+              final foregroundColor = isCompleted
+                  ? Colors.white
+                  : isScheduled
+                  ? const Color(0xFF55466A)
                   : colors.onSurface;
 
               return Center(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: backgroundColor,
-                    border: isToday
-                        ? Border.all(color: colors.primary, width: 1.7)
-                        : null,
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    '$day',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: textColor,
-                      fontWeight: isToday || completed
-                          ? FontWeight.w700
-                          : FontWeight.w400,
+                child: Tooltip(
+                  message: materialL10n.formatMediumDate(date),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: 29,
+                    height: 29,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: backgroundColor,
+                      border: isToday
+                          ? Border.all(
+                              color: const Color(0xFF54218A),
+                              width: 2.5,
+                            )
+                          : null,
+                    ),
+                    child: Text(
+                      '${date.day}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: foregroundColor,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
               );
             },
           ),
+          const SizedBox(height: 16),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 16,
+            runSpacing: 10,
+            children: const [
+              _CalendarLegendItem(color: completedColor, label: 'Completed'),
+              _CalendarLegendItem(color: pendingColor, label: 'Not completed'),
+            ],
+          ),
         ],
       ),
     );
   }
 }
 
-class _StreakHistoryCard extends StatelessWidget {
-  const _StreakHistoryCard({required this.dashboard});
+class _CalendarLegendItem extends StatelessWidget {
+  const _CalendarLegendItem({required this.color, required this.label});
 
-  final HabitDashboard dashboard;
+  final Color color;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final localizations = AppLocalizations.of(context);
-    final isEmpty = dashboard.streakHistory.isEmpty;
-
-    return _SectionCard(
-      title: localizations.dashboardStreakHistory,
-      child: SizedBox(
-        height: 160,
-        width: double.infinity,
-        child: isEmpty
-            ? Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.show_chart_rounded,
-                    size: 30,
-                    color: colors.onSurfaceVariant.withValues(alpha: 0.55),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    localizations.dashboardNoData,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              )
-            : CustomPaint(
-                painter: _StreakHistoryPainter(
-                  points: dashboard.streakHistory,
-                  lineColor: colors.primary,
-                  gridColor: colors.outlineVariant,
-                  fillColor: colors.primaryContainer,
-                  pointColor: colors.primary,
-                  surfaceColor: colors.surfaceContainerLow,
-                ),
-              ),
-      ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(label, style: Theme.of(context).textTheme.labelSmall),
+      ],
     );
-  }
-}
-
-class _StreakHistoryPainter extends CustomPainter {
-  _StreakHistoryPainter({
-    required this.points,
-    required this.lineColor,
-    required this.gridColor,
-    required this.fillColor,
-    required this.pointColor,
-    required this.surfaceColor,
-  });
-
-  final List<DailyStreakPoint> points;
-  final Color lineColor;
-  final Color gridColor;
-  final Color fillColor;
-  final Color pointColor;
-  final Color surfaceColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (points.isEmpty || size.isEmpty) return;
-
-    const horizontalPadding = 5.0;
-    const verticalPadding = 8.0;
-
-    final chartWidth = size.width - horizontalPadding * 2;
-    final chartHeight = size.height - verticalPadding * 2;
-
-    if (chartWidth <= 0 || chartHeight <= 0) return;
-
-    canvas.save();
-    canvas.clipRect(Offset.zero & size);
-
-    final maxValue = points
-        .map((point) => point.streak)
-        .fold<int>(1, (a, b) => a > b ? a : b);
-
-    final gridPaint = Paint()
-      ..color = gridColor.withValues(alpha: 0.45)
-      ..strokeWidth = 0.8;
-
-    for (var i = 0; i < 4; i++) {
-      final y = verticalPadding + chartHeight * i / 3;
-
-      canvas.drawLine(
-        Offset(horizontalPadding, y),
-        Offset(size.width - horizontalPadding, y),
-        gridPaint,
-      );
-    }
-
-    final offsets = <Offset>[];
-
-    for (var i = 0; i < points.length; i++) {
-      final x = points.length == 1
-          ? size.width / 2
-          : horizontalPadding + chartWidth * i / (points.length - 1);
-
-      final value = points[i].streak.clamp(0, maxValue);
-
-      final y =
-          verticalPadding + chartHeight - (value / maxValue) * chartHeight;
-
-      offsets.add(Offset(x, y));
-    }
-
-    final pointPaint = Paint()
-      ..color = pointColor
-      ..style = PaintingStyle.fill;
-
-    final pointBorderPaint = Paint()
-      ..color = surfaceColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-
-    // Tek veri noktası varsa yalnızca noktayı göster.
-    if (offsets.length == 1) {
-      canvas.drawCircle(offsets.first, 4, pointPaint);
-      canvas.drawCircle(offsets.first, 4, pointBorderPaint);
-      canvas.restore();
-      return;
-    }
-
-    final linePath = Path()..moveTo(offsets.first.dx, offsets.first.dy);
-
-    for (var i = 1; i < offsets.length; i++) {
-      final previous = offsets[i - 1];
-      final current = offsets[i];
-      final middleX = (previous.dx + current.dx) / 2;
-
-      linePath.cubicTo(
-        middleX,
-        previous.dy,
-        middleX,
-        current.dy,
-        current.dx,
-        current.dy,
-      );
-    }
-
-    final fillPath = Path.from(linePath)
-      ..lineTo(offsets.last.dx, size.height - verticalPadding)
-      ..lineTo(offsets.first.dx, size.height - verticalPadding)
-      ..close();
-
-    final fillPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          fillColor.withValues(alpha: 0.65),
-          fillColor.withValues(alpha: 0.05),
-        ],
-      ).createShader(Offset.zero & size);
-
-    canvas.drawPath(fillPath, fillPaint);
-
-    final linePaint = Paint()
-      ..color = lineColor
-      ..strokeWidth = 2.5
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    canvas.drawPath(linePath, linePaint);
-
-    for (final offset in offsets) {
-      canvas.drawCircle(offset, 3.5, pointPaint);
-      canvas.drawCircle(offset, 3.5, pointBorderPaint);
-    }
-
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _StreakHistoryPainter oldDelegate) {
-    return oldDelegate.points != points ||
-        oldDelegate.lineColor != lineColor ||
-        oldDelegate.gridColor != gridColor ||
-        oldDelegate.fillColor != fillColor ||
-        oldDelegate.pointColor != pointColor ||
-        oldDelegate.surfaceColor != surfaceColor;
   }
 }

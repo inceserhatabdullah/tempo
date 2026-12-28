@@ -333,13 +333,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardWeeklyFrequency => 'Weekly frequency';
 
   @override
-  String get dashboardThisWeek => 'This week';
+  String get dashboardThisWeek => 'Weekly';
 
   @override
-  String get dashboardLastWeek => 'Last week';
+  String get dashboardThisYear => 'Yearly';
 
   @override
-  String get dashboardMonthlyProgress => 'Monthly progress';
+  String get dashboardThisMonthly => 'Monthly';
 
   @override
   String get dashboardStreakHistory => 'Streak history';
@@ -409,4 +409,45 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dailyRewardCelebrationMessage =>
       'You completed all your habits today. Great job!';
+
+  @override
+  String get homeGreetingMorning => 'Good morning,';
+
+  @override
+  String get homeGreetingAfternoon => 'Good afternoon,';
+
+  @override
+  String get homeGreetingEvening => 'Good evening,';
+
+  @override
+  String get homeHeadline => 'Keep the tempo!';
+
+  @override
+  String get homeDailyGoalLabel => 'DAILY GOAL';
+
+  @override
+  String get homeDayStreak => 'Day streak';
+
+  @override
+  String get homeThisWeek => 'This week';
+
+  @override
+  String get homeTotalBadges => 'Total badges';
+
+  @override
+  String get homeEditOrder => 'Edit order';
+
+  @override
+  String get homeMotivationTitle => 'Small steps every day';
+
+  @override
+  String get homeMotivationDescription => 'Lead to big changes.';
+
+  @override
+  String get dailyProgressNotStartedMessage =>
+      'Every small step counts. Pick a habit and get started!';
+
+  @override
+  String get dailyProgressInProgressMessage =>
+      'You\'re making progress. Keep going and complete your goals!';
 }

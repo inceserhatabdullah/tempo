@@ -147,7 +147,6 @@
     }
   },
   "dashboardWeeklyFrequency": "Haftalık sıklık",
-  "dashboardThisWeek": "Bu hafta",
   "dashboardLastWeek": "Geçen hafta",
   "dashboardMonthlyProgress": "Aylık ilerleme",
   "dashboardStreakHistory": "Seri geçmişi",
@@ -193,5 +192,23 @@
   "dailyProgressInProgress": "İyi ilerleme",
   "dailyRewardCelebrationButton": "Tamam",
   "dailyRewardCelebrationTitle": "Tüm alışkanlıklar tamamlandı!",
-  "dailyRewardCelebrationMessage": "Bugünkü bütün alışkanlıklarını tamamladın. Harika iş!"
+  "dailyRewardCelebrationMessage": "Bugünkü bütün alışkanlıklarını tamamladın. Harika iş!",
+   "homeGreetingMorning": "Günaydın,",
+  "homeGreetingAfternoon": "İyi günler,",
+  "homeGreetingEvening": "İyi akşamlar,",
+  "homeHeadline": "Tempo'yu yakala!",
+  "homeDailyGoalLabel": "GÜNLÜK HEDEF",
+  "homeDayStreak": "Günlük seri",
+  "homeThisWeek": "Haftalık",
+  "homeTotalBadges": "Toplam rozet",
+  "homeEditOrder": "Sırayı düzenle",
+  "homeMotivationTitle": "Her gün küçük adımlar",
+  "homeMotivationDescription": "Büyük değişimlere dönüşür.",
+  "dailyProgressNotStartedMessage": "Küçük adımlar önemlidir. Bir alışkanlık seç ve başlamaya koyul!",
+"dailyProgressInProgressMessage": "Güzel ilerliyorsun. Devam et ve hedeflerini tamamla!",
+ 
+
+   "dashboardThisWeek": "Haftalık",
+  "dashboardThisYear": "Yıllık",
+  "dashboardThisMonthly": "Aylık"
 }

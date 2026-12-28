@@ -45,7 +45,6 @@ class DailyRewardNotifier extends Notifier<void> {
 
     final existing = await repository.getRewardForDate(dateKey);
 
-    // Geçmiş günlerin kayıtları değiştirilemez.
     if (existing != null && normalizedDate.isBefore(normalizedToday)) {
       return;
     }
