@@ -172,15 +172,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
-  String get dailyProgressNotStarted => 'You haven\'t started today';
-
-  @override
-  String get dailyProgressInProgress => 'You\'re doing well, keep going!';
-
-  @override
-  String get dailyProgressComplete => 'Today\'s goal is complete!';
-
-  @override
   String get languageLabel => 'Language';
 
   @override
@@ -216,6 +207,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get habitReminderTitle => 'Habit reminder';
+
+  @override
+  String habitReminderBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count habits are waiting for you',
+      one: '1 habit is waiting for you',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get planReminderChannelName => 'Plan reminders';
@@ -297,17 +299,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationRetentionInfo => 'Notifications are kept for 3 days';
 
   @override
-  String habitReminderBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count habits are waiting for you',
-      one: '1 habit is waiting for you',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboardCurrentStreak => 'Current streak';
 
   @override
@@ -355,4 +346,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardNoData => 'No progress data yet';
+
+  @override
+  String get dailyRewardsTitle => 'Daily Progress';
+
+  @override
+  String get dailyRewardsToday => 'Today\'s Progress';
+
+  @override
+  String get dailyRewardsHistory => 'Progress History';
+
+  @override
+  String get dailyRewardsNoPlan => 'No habits planned today';
+
+  @override
+  String get dailyRewardsNoPlanDescription =>
+      'You have no habits scheduled to complete today.';
+
+  @override
+  String dailyRewardsCompletion(int completed, int planned) {
+    return '$completed / $planned habits completed';
+  }
+
+  @override
+  String get dailyRewardsEmptyHistory => 'You have no progress history yet.';
+
+  @override
+  String get dailyRewardsLoadError =>
+      'An error occurred while loading progress.';
+
+  @override
+  String get dailyRewardsWeeklyOverview => 'Last 7 Days Progress';
+
+  @override
+  String get dailyRewardsMonthlySummary => 'Your progress this month';
+
+  @override
+  String dailyRewardsCompletedDays(int count) {
+    return '$count successful days';
+  }
+
+  @override
+  String dailyRewardsProgressDays(int count) {
+    return '$count days with progress';
+  }
+
+  @override
+  String get dailyProgressComplete => 'Daily goal completed!';
+
+  @override
+  String get dailyProgressNotStarted => 'Not started yet';
+
+  @override
+  String get dailyProgressInProgress => 'Good progress';
+
+  @override
+  String get dailyRewardCelebrationButton => 'Done';
+
+  @override
+  String get dailyRewardCelebrationTitle => 'All habits completed!';
+
+  @override
+  String get dailyRewardCelebrationMessage =>
+      'You completed all your habits today. Great job!';
 }

@@ -5,35 +5,51 @@ import 'app_colors.dart';
 abstract final class AppTheme {
   static final light = _build(
     ColorScheme.light(
-      primary: AppColors.lightPrimary,
+      primary: AppColors.purple,
       onPrimary: Colors.white,
-      primaryContainer: const Color(0xFFE1E9DF),
-      onPrimaryContainer: const Color(0xFF263D2B),
-      secondary: AppColors.lightSecondary,
-      onSecondary: AppColors.lightText,
+      primaryContainer: const Color(0xFFEBDDFA),
+      onPrimaryContainer: const Color(0xFF39234E),
+
+      secondary: AppColors.pink,
+      onSecondary: const Color(0xFF382331),
+
+      tertiary: AppColors.orange,
+      onTertiary: const Color(0xFF382316),
+
       surface: AppColors.lightSurface,
       onSurface: AppColors.lightText,
+      onSurfaceVariant: AppColors.lightSubtleText,
       surfaceContainerLow: AppColors.lightCard,
+
       outline: AppColors.lightBorder,
       outlineVariant: AppColors.lightBorder,
-      error: const Color(0xFFBA1A1A),
+
+      error: AppColors.lightError,
     ),
   );
 
   static final dark = _build(
     ColorScheme.dark(
-      primary: AppColors.darkPrimary,
-      onPrimary: const Color(0xFF263D2B),
-      primaryContainer: const Color(0xFF354A38),
-      onPrimaryContainer: AppColors.darkText,
-      secondary: AppColors.darkSecondary,
-      onSecondary: AppColors.darkText,
+      primary: AppColors.purpleLight,
+      onPrimary: const Color(0xFF292431),
+      primaryContainer: const Color(0xFF554467),
+      onPrimaryContainer: const Color(0xFFF1E5FF),
+
+      secondary: AppColors.pinkLight,
+      onSecondary: const Color(0xFF382331),
+
+      tertiary: AppColors.orangeLight,
+      onTertiary: const Color(0xFF382316),
+
       surface: AppColors.darkSurface,
       onSurface: AppColors.darkText,
+      onSurfaceVariant: AppColors.darkSubtleText,
       surfaceContainerLow: AppColors.darkCard,
+
       outline: AppColors.darkBorder,
       outlineVariant: AppColors.darkBorder,
-      error: const Color(0xFFFFB4AB),
+
+      error: AppColors.darkError,
     ),
   );
 
@@ -67,7 +83,7 @@ abstract final class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: colors.outlineVariant, width: 0.8),
         ),
       ),

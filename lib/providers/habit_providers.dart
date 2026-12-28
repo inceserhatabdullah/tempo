@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tempo/models/daily_reward.dart';
 import 'package:tempo/models/habit.dart';
 import 'package:tempo/models/habit_log.dart';
 import 'package:tempo/providers/database_providers.dart';
@@ -23,4 +24,13 @@ final habitLogsForHabitProvider = StreamProvider.family<List<HabitLog>, String>(
 
 final allHabitsProvider = StreamProvider<List<Habit>>(
   (ref) => ref.watch(habitRepositoryProvider).watchAllHabits(),
+);
+
+final dailyRewardsProvider = StreamProvider<List<DailyReward>>(
+  (ref) => ref.watch(dailyRewardRepositoryProvider).watchAllRewards(),
+);
+
+final dailyRewardForDateProvider = StreamProvider.family<DailyReward?, String>(
+  (ref, dateKey) =>
+      ref.watch(dailyRewardRepositoryProvider).watchRewardForDate(dateKey),
 );

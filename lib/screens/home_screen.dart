@@ -5,6 +5,7 @@ import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/habit.dart';
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
+import 'package:tempo/screens/daily_reward_screen.dart';
 import 'package:tempo/widgets/add_habit_sheet.dart';
 import 'package:tempo/widgets/habit_list_item.dart';
 import 'package:tempo/widgets/habit_path.dart';
@@ -169,7 +170,20 @@ class HomeScreen extends ConsumerWidget {
         automaticallyImplyLeading: false,
         title: null,
         toolbarHeight: 40,
-        actions: const [NotificationBellButton()],
+        actions: [
+          IconButton(
+            tooltip: AppLocalizations.of(context).dailyRewardsTitle,
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const DailyRewardsScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.workspace_premium),
+          ),
+          const NotificationBellButton(),
+        ],
       ),
       body: Column(
         children: [

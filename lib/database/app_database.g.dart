@@ -2021,6 +2021,491 @@ class AppNotificationsTableCompanion
   }
 }
 
+class $DailyRewardsTableTable extends DailyRewardsTable
+    with TableInfo<$DailyRewardsTableTable, DailyRewardsTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DailyRewardsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dateKeyMeta = const VerificationMeta(
+    'dateKey',
+  );
+  @override
+  late final GeneratedColumn<String> dateKey = GeneratedColumn<String>(
+    'date_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _plannedCountMeta = const VerificationMeta(
+    'plannedCount',
+  );
+  @override
+  late final GeneratedColumn<int> plannedCount = GeneratedColumn<int>(
+    'planned_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _completedCountMeta = const VerificationMeta(
+    'completedCount',
+  );
+  @override
+  late final GeneratedColumn<int> completedCount = GeneratedColumn<int>(
+    'completed_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _earnedAtMeta = const VerificationMeta(
+    'earnedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> earnedAt = GeneratedColumn<DateTime>(
+    'earned_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _celebratedMeta = const VerificationMeta(
+    'celebrated',
+  );
+  @override
+  late final GeneratedColumn<bool> celebrated = GeneratedColumn<bool>(
+    'celebrated',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("celebrated" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    dateKey,
+    plannedCount,
+    completedCount,
+    earnedAt,
+    celebrated,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'daily_rewards_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DailyRewardsTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('date_key')) {
+      context.handle(
+        _dateKeyMeta,
+        dateKey.isAcceptableOrUnknown(data['date_key']!, _dateKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateKeyMeta);
+    }
+    if (data.containsKey('planned_count')) {
+      context.handle(
+        _plannedCountMeta,
+        plannedCount.isAcceptableOrUnknown(
+          data['planned_count']!,
+          _plannedCountMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_plannedCountMeta);
+    }
+    if (data.containsKey('completed_count')) {
+      context.handle(
+        _completedCountMeta,
+        completedCount.isAcceptableOrUnknown(
+          data['completed_count']!,
+          _completedCountMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_completedCountMeta);
+    }
+    if (data.containsKey('earned_at')) {
+      context.handle(
+        _earnedAtMeta,
+        earnedAt.isAcceptableOrUnknown(data['earned_at']!, _earnedAtMeta),
+      );
+    }
+    if (data.containsKey('celebrated')) {
+      context.handle(
+        _celebratedMeta,
+        celebrated.isAcceptableOrUnknown(data['celebrated']!, _celebratedMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {dateKey};
+  @override
+  DailyRewardsTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DailyRewardsTableData(
+      dateKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date_key'],
+      )!,
+      plannedCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}planned_count'],
+      )!,
+      completedCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}completed_count'],
+      )!,
+      earnedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}earned_at'],
+      ),
+      celebrated: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}celebrated'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $DailyRewardsTableTable createAlias(String alias) {
+    return $DailyRewardsTableTable(attachedDatabase, alias);
+  }
+}
+
+class DailyRewardsTableData extends DataClass
+    implements Insertable<DailyRewardsTableData> {
+  final String dateKey;
+  final int plannedCount;
+  final int completedCount;
+  final DateTime? earnedAt;
+  final bool celebrated;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const DailyRewardsTableData({
+    required this.dateKey,
+    required this.plannedCount,
+    required this.completedCount,
+    this.earnedAt,
+    required this.celebrated,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['date_key'] = Variable<String>(dateKey);
+    map['planned_count'] = Variable<int>(plannedCount);
+    map['completed_count'] = Variable<int>(completedCount);
+    if (!nullToAbsent || earnedAt != null) {
+      map['earned_at'] = Variable<DateTime>(earnedAt);
+    }
+    map['celebrated'] = Variable<bool>(celebrated);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  DailyRewardsTableCompanion toCompanion(bool nullToAbsent) {
+    return DailyRewardsTableCompanion(
+      dateKey: Value(dateKey),
+      plannedCount: Value(plannedCount),
+      completedCount: Value(completedCount),
+      earnedAt: earnedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(earnedAt),
+      celebrated: Value(celebrated),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory DailyRewardsTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DailyRewardsTableData(
+      dateKey: serializer.fromJson<String>(json['dateKey']),
+      plannedCount: serializer.fromJson<int>(json['plannedCount']),
+      completedCount: serializer.fromJson<int>(json['completedCount']),
+      earnedAt: serializer.fromJson<DateTime?>(json['earnedAt']),
+      celebrated: serializer.fromJson<bool>(json['celebrated']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'dateKey': serializer.toJson<String>(dateKey),
+      'plannedCount': serializer.toJson<int>(plannedCount),
+      'completedCount': serializer.toJson<int>(completedCount),
+      'earnedAt': serializer.toJson<DateTime?>(earnedAt),
+      'celebrated': serializer.toJson<bool>(celebrated),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  DailyRewardsTableData copyWith({
+    String? dateKey,
+    int? plannedCount,
+    int? completedCount,
+    Value<DateTime?> earnedAt = const Value.absent(),
+    bool? celebrated,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => DailyRewardsTableData(
+    dateKey: dateKey ?? this.dateKey,
+    plannedCount: plannedCount ?? this.plannedCount,
+    completedCount: completedCount ?? this.completedCount,
+    earnedAt: earnedAt.present ? earnedAt.value : this.earnedAt,
+    celebrated: celebrated ?? this.celebrated,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  DailyRewardsTableData copyWithCompanion(DailyRewardsTableCompanion data) {
+    return DailyRewardsTableData(
+      dateKey: data.dateKey.present ? data.dateKey.value : this.dateKey,
+      plannedCount: data.plannedCount.present
+          ? data.plannedCount.value
+          : this.plannedCount,
+      completedCount: data.completedCount.present
+          ? data.completedCount.value
+          : this.completedCount,
+      earnedAt: data.earnedAt.present ? data.earnedAt.value : this.earnedAt,
+      celebrated: data.celebrated.present
+          ? data.celebrated.value
+          : this.celebrated,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DailyRewardsTableData(')
+          ..write('dateKey: $dateKey, ')
+          ..write('plannedCount: $plannedCount, ')
+          ..write('completedCount: $completedCount, ')
+          ..write('earnedAt: $earnedAt, ')
+          ..write('celebrated: $celebrated, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    dateKey,
+    plannedCount,
+    completedCount,
+    earnedAt,
+    celebrated,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DailyRewardsTableData &&
+          other.dateKey == this.dateKey &&
+          other.plannedCount == this.plannedCount &&
+          other.completedCount == this.completedCount &&
+          other.earnedAt == this.earnedAt &&
+          other.celebrated == this.celebrated &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class DailyRewardsTableCompanion
+    extends UpdateCompanion<DailyRewardsTableData> {
+  final Value<String> dateKey;
+  final Value<int> plannedCount;
+  final Value<int> completedCount;
+  final Value<DateTime?> earnedAt;
+  final Value<bool> celebrated;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const DailyRewardsTableCompanion({
+    this.dateKey = const Value.absent(),
+    this.plannedCount = const Value.absent(),
+    this.completedCount = const Value.absent(),
+    this.earnedAt = const Value.absent(),
+    this.celebrated = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DailyRewardsTableCompanion.insert({
+    required String dateKey,
+    required int plannedCount,
+    required int completedCount,
+    this.earnedAt = const Value.absent(),
+    this.celebrated = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : dateKey = Value(dateKey),
+       plannedCount = Value(plannedCount),
+       completedCount = Value(completedCount),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<DailyRewardsTableData> custom({
+    Expression<String>? dateKey,
+    Expression<int>? plannedCount,
+    Expression<int>? completedCount,
+    Expression<DateTime>? earnedAt,
+    Expression<bool>? celebrated,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (dateKey != null) 'date_key': dateKey,
+      if (plannedCount != null) 'planned_count': plannedCount,
+      if (completedCount != null) 'completed_count': completedCount,
+      if (earnedAt != null) 'earned_at': earnedAt,
+      if (celebrated != null) 'celebrated': celebrated,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DailyRewardsTableCompanion copyWith({
+    Value<String>? dateKey,
+    Value<int>? plannedCount,
+    Value<int>? completedCount,
+    Value<DateTime?>? earnedAt,
+    Value<bool>? celebrated,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return DailyRewardsTableCompanion(
+      dateKey: dateKey ?? this.dateKey,
+      plannedCount: plannedCount ?? this.plannedCount,
+      completedCount: completedCount ?? this.completedCount,
+      earnedAt: earnedAt ?? this.earnedAt,
+      celebrated: celebrated ?? this.celebrated,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (dateKey.present) {
+      map['date_key'] = Variable<String>(dateKey.value);
+    }
+    if (plannedCount.present) {
+      map['planned_count'] = Variable<int>(plannedCount.value);
+    }
+    if (completedCount.present) {
+      map['completed_count'] = Variable<int>(completedCount.value);
+    }
+    if (earnedAt.present) {
+      map['earned_at'] = Variable<DateTime>(earnedAt.value);
+    }
+    if (celebrated.present) {
+      map['celebrated'] = Variable<bool>(celebrated.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DailyRewardsTableCompanion(')
+          ..write('dateKey: $dateKey, ')
+          ..write('plannedCount: $plannedCount, ')
+          ..write('completedCount: $completedCount, ')
+          ..write('earnedAt: $earnedAt, ')
+          ..write('celebrated: $celebrated, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2029,6 +2514,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PlanItemsTableTable planItemsTable = $PlanItemsTableTable(this);
   late final $AppNotificationsTableTable appNotificationsTable =
       $AppNotificationsTableTable(this);
+  late final $DailyRewardsTableTable dailyRewardsTable =
+      $DailyRewardsTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2038,6 +2525,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     habitLogsTable,
     planItemsTable,
     appNotificationsTable,
+    dailyRewardsTable,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -3329,6 +3817,274 @@ typedef $$AppNotificationsTableTableProcessedTableManager =
       AppNotificationRow,
       PrefetchHooks Function()
     >;
+typedef $$DailyRewardsTableTableCreateCompanionBuilder =
+    DailyRewardsTableCompanion Function({
+      required String dateKey,
+      required int plannedCount,
+      required int completedCount,
+      Value<DateTime?> earnedAt,
+      Value<bool> celebrated,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$DailyRewardsTableTableUpdateCompanionBuilder =
+    DailyRewardsTableCompanion Function({
+      Value<String> dateKey,
+      Value<int> plannedCount,
+      Value<int> completedCount,
+      Value<DateTime?> earnedAt,
+      Value<bool> celebrated,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$DailyRewardsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $DailyRewardsTableTable> {
+  $$DailyRewardsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get dateKey => $composableBuilder(
+    column: $table.dateKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get plannedCount => $composableBuilder(
+    column: $table.plannedCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get completedCount => $composableBuilder(
+    column: $table.completedCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get earnedAt => $composableBuilder(
+    column: $table.earnedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get celebrated => $composableBuilder(
+    column: $table.celebrated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DailyRewardsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $DailyRewardsTableTable> {
+  $$DailyRewardsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get dateKey => $composableBuilder(
+    column: $table.dateKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get plannedCount => $composableBuilder(
+    column: $table.plannedCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get completedCount => $composableBuilder(
+    column: $table.completedCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get earnedAt => $composableBuilder(
+    column: $table.earnedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get celebrated => $composableBuilder(
+    column: $table.celebrated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DailyRewardsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DailyRewardsTableTable> {
+  $$DailyRewardsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get dateKey =>
+      $composableBuilder(column: $table.dateKey, builder: (column) => column);
+
+  GeneratedColumn<int> get plannedCount => $composableBuilder(
+    column: $table.plannedCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get completedCount => $composableBuilder(
+    column: $table.completedCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get earnedAt =>
+      $composableBuilder(column: $table.earnedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get celebrated => $composableBuilder(
+    column: $table.celebrated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$DailyRewardsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DailyRewardsTableTable,
+          DailyRewardsTableData,
+          $$DailyRewardsTableTableFilterComposer,
+          $$DailyRewardsTableTableOrderingComposer,
+          $$DailyRewardsTableTableAnnotationComposer,
+          $$DailyRewardsTableTableCreateCompanionBuilder,
+          $$DailyRewardsTableTableUpdateCompanionBuilder,
+          (
+            DailyRewardsTableData,
+            BaseReferences<
+              _$AppDatabase,
+              $DailyRewardsTableTable,
+              DailyRewardsTableData
+            >,
+          ),
+          DailyRewardsTableData,
+          PrefetchHooks Function()
+        > {
+  $$DailyRewardsTableTableTableManager(
+    _$AppDatabase db,
+    $DailyRewardsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DailyRewardsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DailyRewardsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DailyRewardsTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> dateKey = const Value.absent(),
+                Value<int> plannedCount = const Value.absent(),
+                Value<int> completedCount = const Value.absent(),
+                Value<DateTime?> earnedAt = const Value.absent(),
+                Value<bool> celebrated = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DailyRewardsTableCompanion(
+                dateKey: dateKey,
+                plannedCount: plannedCount,
+                completedCount: completedCount,
+                earnedAt: earnedAt,
+                celebrated: celebrated,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String dateKey,
+                required int plannedCount,
+                required int completedCount,
+                Value<DateTime?> earnedAt = const Value.absent(),
+                Value<bool> celebrated = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => DailyRewardsTableCompanion.insert(
+                dateKey: dateKey,
+                plannedCount: plannedCount,
+                completedCount: completedCount,
+                earnedAt: earnedAt,
+                celebrated: celebrated,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DailyRewardsTableTable, DailyRewardsTableData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $DailyRewardsTableTable,
+                    DailyRewardsTableData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DailyRewardsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DailyRewardsTableTable,
+      DailyRewardsTableData,
+      $$DailyRewardsTableTableFilterComposer,
+      $$DailyRewardsTableTableOrderingComposer,
+      $$DailyRewardsTableTableAnnotationComposer,
+      $$DailyRewardsTableTableCreateCompanionBuilder,
+      $$DailyRewardsTableTableUpdateCompanionBuilder,
+      (
+        DailyRewardsTableData,
+        BaseReferences<
+          _$AppDatabase,
+          $DailyRewardsTableTable,
+          DailyRewardsTableData
+        >,
+      ),
+      DailyRewardsTableData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3341,4 +4097,6 @@ class $AppDatabaseManager {
       $$PlanItemsTableTableTableManager(_db, _db.planItemsTable);
   $$AppNotificationsTableTableTableManager get appNotificationsTable =>
       $$AppNotificationsTableTableTableManager(_db, _db.appNotificationsTable);
+  $$DailyRewardsTableTableTableManager get dailyRewardsTable =>
+      $$DailyRewardsTableTableTableManager(_db, _db.dailyRewardsTable);
 }

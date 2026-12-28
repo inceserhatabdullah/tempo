@@ -1,13 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tempo/enums/calendar_day_status.dart';
 import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/plan_item.dart';
-import 'package:tempo/notifiers/main_tab_notifiers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/providers/plan_providers.dart';
 import 'package:tempo/notifiers/plan_notifiers.dart';
 import 'package:tempo/widgets/add_plan_sheet.dart';
+import 'package:tempo/widgets/monthly_calendar.dart';
 import 'package:tempo/widgets/notification_bell_button.dart';
 import 'package:tempo/widgets/plan_card.dart';
 import 'package:tempo/widgets/plan_quick_view.sheet.dart';
@@ -40,34 +41,51 @@ class PlanScreen extends ConsumerWidget {
 
     final monthPlans = monthPlansAsync.value ?? const [];
 
-    final planStatusByDate = <String, bool>{};
+    final planStatusByDate = <String, CalendarDayStatus>{};
 
     for (final plan in monthPlans) {
-      final hasIncompletePlan = planStatusByDate[plan.dateKey] ?? false;
+      final hasIncompletePlan =
+          planStatusByDate[plan.dateKey] == CalendarDayStatus.partial;
 
-      planStatusByDate[plan.dateKey] = hasIncompletePlan || !plan.isDone;
+      planStatusByDate[plan.dateKey] = !plan.isDone || hasIncompletePlan
+          ? CalendarDayStatus.partial
+          : CalendarDayStatus.completed;
     }
 
     return Scaffold(
       appBar: AppBar(actions: [NotificationBellButton()]),
       body: Column(
         children: [
-          _buildMonthHeader(
-            context: context,
-            selectedDate: selectedDate,
-            dateNotifier: dateNotifier,
-            materialL10n: materialL10n,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: Card(
+              margin: EdgeInsets.zero,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant
+                      .withValues(alpha: 0.5),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: MonthlyCalendar(
+                  month: selectedDate,
+                  selectedDate: selectedDate,
+                  statusByDate: planStatusByDate,
+                  onDateSelected: dateNotifier.select,
+                  onMonthChanged: (month) {
+                    dateNotifier.shiftMonths(
+                      (month.year - selectedDate.year) * 12 +
+                          month.month -
+                          selectedDate.month,
+                    );
+                  },
+                ),
+              ),
+            ),
           ),
-
-          _buildWeekdayHeader(context, materialL10n),
-
-          _buildCalendar(
-            context: context,
-            selectedDate: selectedDate,
-            planStatusByDate: planStatusByDate,
-            onDateSelected: dateNotifier.select,
-          ),
-
           const Divider(height: 1),
 
           Padding(
@@ -173,189 +191,6 @@ class PlanScreen extends ConsumerWidget {
         heroTag: 'addPlanButton',
         onPressed: () => _openPlanSheet(context, dateKey: selectedDateKey),
         child: const Icon(Icons.add),
-      ),
-    );
-  }
-
-  Widget _buildMonthHeader({
-    required BuildContext context,
-    required DateTime selectedDate,
-    required SelectedPlanDateNotifier dateNotifier,
-    required MaterialLocalizations materialL10n,
-  }) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              materialL10n.formatMonthYear(selectedDate),
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: materialL10n.previousMonthTooltip,
-            onPressed: () => dateNotifier.shiftMonths(-1),
-            icon: const Icon(Icons.chevron_left),
-          ),
-          IconButton(
-            tooltip: materialL10n.nextMonthTooltip,
-            onPressed: () => dateNotifier.shiftMonths(1),
-            icon: const Icon(Icons.chevron_right),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildWeekdayHeader(
-    BuildContext context,
-    MaterialLocalizations materialL10n,
-  ) {
-    final weekdays = materialL10n.narrowWeekdays;
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Row(
-        children: List.generate(7, (index) {
-          // MaterialLocalizations haftayı pazar günüyle başlatır.
-          // Takvimimiz pazartesi başlangıçlıdır.
-          final weekday = weekdays[(index + 1) % 7];
-
-          return Expanded(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  weekday,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
-
-  Widget _buildCalendar({
-    required BuildContext context,
-    required DateTime selectedDate,
-    required Map<String, bool> planStatusByDate,
-    required ValueChanged<DateTime> onDateSelected,
-  }) {
-    final theme = Theme.of(context);
-    final today = DateTime.now();
-
-    final firstDay = DateTime(selectedDate.year, selectedDate.month, 1);
-
-    final daysInMonth = DateTime(
-      selectedDate.year,
-      selectedDate.month + 1,
-      0,
-    ).day;
-
-    // Pazartesi = 0, pazar = 6.
-    final leadingDays = firstDay.weekday - 1;
-    final totalCells = leadingDays + daysInMonth;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: totalCells,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 7,
-          childAspectRatio: 1.15,
-        ),
-        itemBuilder: (context, index) {
-          final dayNumber = index - leadingDays + 1;
-
-          if (dayNumber < 1 || dayNumber > daysInMonth) {
-            return const SizedBox.shrink();
-          }
-
-          final date = DateTime(
-            selectedDate.year,
-            selectedDate.month,
-            dayNumber,
-          );
-
-          final dateKey = dateKeyof(date);
-
-          final isSelected = dateKeyof(selectedDate) == dateKey;
-          final isToday = dateKeyof(today) == dateKey;
-          final hasPlans = planStatusByDate.containsKey(dateKey);
-          final hasIncompletePlans = planStatusByDate[dateKey] ?? false;
-
-          final backgroundColor = isSelected
-              ? theme.colorScheme.primary
-              : Colors.transparent;
-
-          final foregroundColor = isSelected
-              ? theme.colorScheme.onPrimary
-              : theme.colorScheme.onSurface;
-
-          return Padding(
-            padding: const EdgeInsets.all(2),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => onDateSelected(date),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: backgroundColor,
-                  borderRadius: BorderRadius.circular(12),
-                  border: isToday && !isSelected
-                      ? Border.all(color: theme.colorScheme.primary, width: 1.5)
-                      : null,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      '$dayNumber',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: foregroundColor,
-                        fontWeight: isSelected || isToday
-                            ? FontWeight.w700
-                            : FontWeight.w400,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Container(
-                      width: 5,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: !hasPlans
-                            ? Colors.transparent
-                            : hasIncompletePlans
-                            ? (isSelected
-                                  ? theme.colorScheme.tertiary
-                                  : theme.colorScheme.primary)
-                            : (isSelected
-                                  ? theme.colorScheme.onPrimary.withValues(
-                                      alpha: 0.5,
-                                    )
-                                  : theme.colorScheme.onSurfaceVariant
-                                        .withValues(alpha: 0.4)),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
       ),
     );
   }

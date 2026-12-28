@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tempo/database/app_database.dart';
+import 'package:tempo/repositories/daily_reward_repository.dart';
 import 'package:tempo/repositories/habit_repository.dart';
 import 'package:tempo/repositories/notification_repository.dart';
 import 'package:tempo/repositories/plan_repository.dart';
@@ -21,4 +22,8 @@ final planRepositoryProvider = Provider<PlanRepository>(
 
 final notificationRepositoryProvider = Provider<NotificationRepository>(
   (ref) => NotificationRepository(ref.watch(appDatabaseProvider)),
+);
+
+final dailyRewardRepositoryProvider = Provider<DailyRewardRepository>(
+  (ref) => DailyRewardRepository(ref.watch(appDatabaseProvider)),
 );

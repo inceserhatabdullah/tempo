@@ -407,24 +407,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsTitle;
 
-  /// No description provided for @dailyProgressNotStarted.
-  ///
-  /// In en, this message translates to:
-  /// **'You haven\'t started today'**
-  String get dailyProgressNotStarted;
-
-  /// No description provided for @dailyProgressInProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re doing well, keep going!'**
-  String get dailyProgressInProgress;
-
-  /// No description provided for @dailyProgressComplete.
-  ///
-  /// In en, this message translates to:
-  /// **'Today\'s goal is complete!'**
-  String get dailyProgressComplete;
-
   /// No description provided for @languageLabel.
   ///
   /// In en, this message translates to:
@@ -496,6 +478,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Habit reminder'**
   String get habitReminderTitle;
+
+  /// No description provided for @habitReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 habit is waiting for you} other{{count} habits are waiting for you}}'**
+  String habitReminderBody(int count);
 
   /// No description provided for @planReminderChannelName.
   ///
@@ -641,12 +629,6 @@ abstract class AppLocalizations {
   /// **'Notifications are kept for 3 days'**
   String get notificationRetentionInfo;
 
-  /// No description provided for @habitReminderBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 habit is waiting for you} other{{count} habits are waiting for you}}'**
-  String habitReminderBody(int count);
-
   /// No description provided for @dashboardCurrentStreak.
   ///
   /// In en, this message translates to:
@@ -724,6 +706,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No progress data yet'**
   String get dashboardNoData;
+
+  /// No description provided for @dailyRewardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Progress'**
+  String get dailyRewardsTitle;
+
+  /// No description provided for @dailyRewardsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Progress'**
+  String get dailyRewardsToday;
+
+  /// No description provided for @dailyRewardsHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress History'**
+  String get dailyRewardsHistory;
+
+  /// No description provided for @dailyRewardsNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No habits planned today'**
+  String get dailyRewardsNoPlan;
+
+  /// No description provided for @dailyRewardsNoPlanDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no habits scheduled to complete today.'**
+  String get dailyRewardsNoPlanDescription;
+
+  /// No description provided for @dailyRewardsCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} / {planned} habits completed'**
+  String dailyRewardsCompletion(int completed, int planned);
+
+  /// No description provided for @dailyRewardsEmptyHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no progress history yet.'**
+  String get dailyRewardsEmptyHistory;
+
+  /// No description provided for @dailyRewardsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'An error occurred while loading progress.'**
+  String get dailyRewardsLoadError;
+
+  /// No description provided for @dailyRewardsWeeklyOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 Days Progress'**
+  String get dailyRewardsWeeklyOverview;
+
+  /// No description provided for @dailyRewardsMonthlySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress this month'**
+  String get dailyRewardsMonthlySummary;
+
+  /// No description provided for @dailyRewardsCompletedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} successful days'**
+  String dailyRewardsCompletedDays(int count);
+
+  /// No description provided for @dailyRewardsProgressDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days with progress'**
+  String dailyRewardsProgressDays(int count);
+
+  /// No description provided for @dailyProgressComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily goal completed!'**
+  String get dailyProgressComplete;
+
+  /// No description provided for @dailyProgressNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started yet'**
+  String get dailyProgressNotStarted;
+
+  /// No description provided for @dailyProgressInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Good progress'**
+  String get dailyProgressInProgress;
+
+  /// No description provided for @dailyRewardCelebrationButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get dailyRewardCelebrationButton;
+
+  /// No description provided for @dailyRewardCelebrationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All habits completed!'**
+  String get dailyRewardCelebrationTitle;
+
+  /// No description provided for @dailyRewardCelebrationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You completed all your habits today. Great job!'**
+  String get dailyRewardCelebrationMessage;
 }
 
 class _AppLocalizationsDelegate

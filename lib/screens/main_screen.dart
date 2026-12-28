@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/enums/main_tab.dart';
 import 'package:tempo/l10n/app_localizations.dart';
+import 'package:tempo/notifiers/daily_reward_notifiers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/screens/home_screen.dart';
 import 'package:tempo/screens/plan_screen.dart';
 import 'package:tempo/screens/settings_screen.dart';
+import 'package:tempo/widgets/daily_reward_celebration_dialog.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
@@ -46,6 +48,18 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     final l10n = AppLocalizations.of(context);
     final selectedTab = ref.watch(selectedMainTabProvider);
 
+    ref.listen<bool>(dailyRewardCelebrationProvider, (previous, next) {
+      if (next != true) return;
+
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => DailyRewardCelebrationDialog(l10n: l10n),
+      ).then((_) {
+        ref.read(dailyRewardCelebrationProvider.notifier).clear();
+      });
+    });
+
     return Scaffold(
       body: IndexedStack(
         index: selectedTab.index,
@@ -70,7 +84,6 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedTab.index,
         onDestinationSelected: (index) {
-          // Ayrıldığımız sekmenin Navigator geçmişini temizle.
           switch (selectedTab) {
             case MainTab.habit:
               _homeNavigatorKey.currentState?.popUntil(

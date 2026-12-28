@@ -12,10 +12,10 @@ class HabitRepository {
 
   Stream<List<Habit>> watchAllHabits() {
     final query = _database.select(_database.habitsTable)
-    ..orderBy([(table) => OrderingTerm.asc(table.createdAt)]);
+      ..orderBy([(table) => OrderingTerm.asc(table.createdAt)]);
 
     return query.watch().map(
-      (rows) => rows.map((row) => row.toModel()).toList()
+      (rows) => rows.map((row) => row.toModel()).toList(),
     );
   }
 
@@ -87,5 +87,20 @@ class HabitRepository {
               table.habitId.equals(habitId) & table.dateKey.equals(dateKey),
         ))
         .go();
+  }
+
+  Future<List<HabitLog>> getLogsBetweenDates(
+    String startDateKey,
+    String endDateKey,
+  ) async {
+    final query = _database.select(_database.habitLogsTable)
+      ..where(
+        (table) =>
+            table.dateKey.isBiggerOrEqualValue(startDateKey) &
+            table.dateKey.isSmallerOrEqualValue(endDateKey),
+      );
+
+    final rows = await query.get();
+    return rows.map((row) => row.toModel()).toList();
   }
 }

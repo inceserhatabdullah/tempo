@@ -1,3 +1,4 @@
+
 {
   "@@locale": "en",
   "appTitle": "Tempo",
@@ -27,9 +28,17 @@
   "planReminderOff": "Off",
   "planReminderAtStart": "At start",
   "planMinutesBefore": "{minutes} min before",
-  "@planMinutesBefore": { "placeholders": { "minutes": { "type": "int" } } },
+  "@planMinutesBefore": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
   "planMinutes": "{minutes} min",
-  "@planMinutes": { "placeholders": { "minutes": { "type": "int" } } },
+  "@planMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
   "planSave": "Save",
   "navHabits": "Habits",
   "navPlan": "Plan",
@@ -54,9 +63,6 @@
   "pastDayEmptyMessage": "No habits on this day",
   "navSettings": "Settings",
   "settingsTitle": "Settings",
-  "dailyProgressNotStarted": "You haven't started today",
-  "dailyProgressInProgress": "You're doing well, keep going!",
-  "dailyProgressComplete": "Today's goal is complete!",
   "languageLabel": "Language",
   "themeLabel": "Theme",
   "systemOption": "System",
@@ -69,6 +75,12 @@
   "notificationsPermissionDenied": "Notification permission was denied. You can allow it in your device settings.",
   "habitReminderChannelName": "Habit reminders",
   "habitReminderTitle": "Habit reminder",
+  "habitReminderBody": "{count, plural, =1{1 habit is waiting for you} other{{count} habits are waiting for you}}",
+  "@habitReminderBody": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "planReminderChannelName": "Plan reminders",
   "planReminderBody": "Your plan is coming up",
   "notificationsScreenTitle": "Notifications",
@@ -76,9 +88,17 @@
   "markAllAsRead": "Mark all as read",
   "notificationsTooltip": "Notifications",
   "notificationHabitText": "Don't forget: {title}",
-  "@notificationHabitText": { "placeholders": { "title": { "type": "String" } } },
+  "@notificationHabitText": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
   "notificationPlanText": "Coming up: {title}",
-  "@notificationPlanText": { "placeholders": { "title": { "type": "String" } } },
+  "@notificationPlanText": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
   "notificationSourceMissing": "This item no longer exists",
   "notificationFilterAll": "All",
   "notificationFilterUnread": "Unread",
@@ -96,14 +116,10 @@
   "notificationAllCount": "{count} notifications",
   "@notificationAllCount": {
     "placeholders": {
-      "count": {
-        "type": "int"
-      }
+      "count": { "type": "int" }
     }
   },
   "notificationRetentionInfo": "Notifications are kept for 3 days",
-  "habitReminderBody": "{count, plural, =1{1 habit is waiting for you} other{{count} habits are waiting for you}}",
-  "@habitReminderBody": { "placeholders": { "count": { "type": "int" } } },
   "dashboardCurrentStreak": "Current streak",
   "dashboardLongestStreak": "Longest streak",
   "dashboardDays": "{count, plural, =1{1 day} other{{count} days}}",
@@ -127,9 +143,38 @@
   "dashboardMonthlyProgress": "Monthly progress",
   "dashboardStreakHistory": "Streak history",
   "dashboardNoData": "No progress data yet",
-  "@dashboardDays": {
+  "dailyRewardsTitle": "Daily Progress",
+  "dailyRewardsToday": "Today's Progress",
+  "dailyRewardsHistory": "Progress History",
+  "dailyRewardsNoPlan": "No habits planned today",
+  "dailyRewardsNoPlanDescription": "You have no habits scheduled to complete today.",
+  "dailyRewardsCompletion": "{completed} / {planned} habits completed",
+  "@dailyRewardsCompletion": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "planned": { "type": "int" }
+    }
+  },
+  "dailyRewardsEmptyHistory": "You have no progress history yet.",
+  "dailyRewardsLoadError": "An error occurred while loading progress.",
+  "dailyRewardsWeeklyOverview": "Last 7 Days Progress",
+  "dailyRewardsMonthlySummary": "Your progress this month",
+  "dailyRewardsCompletedDays": "{count} successful days",
+  "@dailyRewardsCompletedDays": {
     "placeholders": {
       "count": { "type": "int" }
     }
-  }
+  },
+  "dailyRewardsProgressDays": "{count} days with progress",
+  "@dailyRewardsProgressDays": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dailyProgressComplete": "Daily goal completed!",
+  "dailyProgressNotStarted": "Not started yet",
+  "dailyProgressInProgress": "Good progress",
+  "dailyRewardCelebrationButton": "Done",
+  "dailyRewardCelebrationTitle": "All habits completed!",
+  "dailyRewardCelebrationMessage": "You completed all your habits today. Great job!"
 }

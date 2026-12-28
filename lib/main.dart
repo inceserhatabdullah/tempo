@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tempo/enums/app_theme_mode.dart';
+import 'package:tempo/providers/daily_reward_providers.dart';
 import 'package:tempo/providers/notification_providers.dart';
 import 'package:tempo/providers/reminder_providers.dart';
 import 'package:tempo/providers/settings_providers.dart';
@@ -45,6 +46,16 @@ class TempoApp extends ConsumerWidget {
     // Keeps scheduled reminders in sync while the app is running.
     ref.watch(habitReminderSyncProvider);
     ref.watch(planReminderSyncProvider);
+    // Creates missing historical daily reward records.
+    ref.listen(historicalDailyRewardSyncProvider, (_, next) {
+      if (next.hasError) {
+        debugPrint(
+          'Historical daily reward sync failed: '
+          '${next.error}\n${next.stackTrace}',
+        );
+      }
+    });
+
     // Cleans expired notifications once per app session.
     ref.listen(expiredNotificationCleanupProvider, (_, next) {
       if (next.hasError) {

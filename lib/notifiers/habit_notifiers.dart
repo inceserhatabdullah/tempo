@@ -2,13 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/models/habit.dart';
 import 'package:tempo/models/habit_log.dart';
+import 'package:tempo/notifiers/daily_reward_notifiers.dart';
 import 'package:tempo/providers/database_providers.dart';
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:uuid/uuid.dart';
 
-/// Command-only notifier: applies business rules and writes through the
-/// repository. Reading is done via [activeHabitsProvider] and
-/// [habitLogsForDateProvider], so the database stays the single source of truth.
 final habitProviderNotifier = NotifierProvider<HabitNotifier, void>(
   HabitNotifier.new,
 );
@@ -19,7 +17,6 @@ class HabitNotifier extends Notifier<void> {
   @override
   void build() {}
 
-  /// Returns `false` when a business rule rejects the habit.
   Future<bool> addHabit({
     required String title,
     required List<int> targetDays,
@@ -28,7 +25,6 @@ class HabitNotifier extends Notifier<void> {
   }) async {
     final activeHabits = await ref.read(activeHabitsProvider.future);
 
-    // Rule: a predefined habit can be tracked only once.
     if (templateKey != null &&
         activeHabits.any((habit) => habit.templateKey == templateKey)) {
       return false;
@@ -46,10 +42,14 @@ class HabitNotifier extends Notifier<void> {
     );
 
     await ref.read(habitRepositoryProvider).insertHabit(habit);
+
+    await ref
+        .read(dailyRewardNotifierProvider.notifier)
+        .refreshForDate(DateTime.now());
+
     return true;
   }
 
-  /// Marks the habit as done for [date], or removes the mark if already done.
   Future<void> toggle(String habitId, DateTime date) async {
     final repository = ref.read(habitRepositoryProvider);
     final dateKey = dateKeyof(date);
@@ -69,9 +69,10 @@ class HabitNotifier extends Notifier<void> {
         ),
       );
     }
+
+    await ref.read(dailyRewardNotifierProvider.notifier).refreshForDate(date);
   }
 
-  /// Marks the habit as done or not done for [date].
   Future<void> setCompleted(
     String habitId,
     DateTime date, {
@@ -92,26 +93,33 @@ class HabitNotifier extends Notifier<void> {
     } else {
       await repository.unmarkCompleted(habitId, dateKey);
     }
+
+    await ref.read(dailyRewardNotifierProvider.notifier).refreshForDate(date);
   }
 
-  /// Soft-deletes the habit: it disappears from the active list but its
-  /// completion logs are kept for future statistics.
-  Future<void> archiveHabit(String habitId) {
-    return ref
+  Future<void> archiveHabit(String habitId) async {
+    await ref
         .read(habitRepositoryProvider)
         .archiveHabit(habitId, DateTime.now());
+
+    await ref
+        .read(dailyRewardNotifierProvider.notifier)
+        .refreshForDate(DateTime.now());
   }
 
-  Future<void> deleteHabit(String habitId) {
-    return ref.read(habitRepositoryProvider).deleteHabit(habitId);
+  Future<void> deleteHabit(String habitId) async {
+    await ref.read(habitRepositoryProvider).deleteHabit(habitId);
+
+    await ref
+        .read(dailyRewardNotifierProvider.notifier)
+        .refreshForDate(DateTime.now());
   }
 
-  /// Updates the editable fields of a habit.
-  /// Returns false if a custom habit would end up with an empty title.
   Future<bool> updateHabit(
     Habit habit, {
     required String title,
     required int reminderMinutes,
+    List<int>? targetDays,
   }) async {
     final isCustomHabit = habit.templateKey == null;
     final trimmedTitle = title.trim();
@@ -119,13 +127,20 @@ class HabitNotifier extends Notifier<void> {
     if (isCustomHabit && trimmedTitle.isEmpty) return false;
 
     final updatedHabit = habit.copyWith(
-      // Template titles are localized via templateKey, so keep them untouched.
       title: isCustomHabit ? trimmedTitle : habit.title,
       reminderMinutes: reminderMinutes,
+      targetDays: targetDays == null
+          ? habit.targetDays
+          : List.unmodifiable(targetDays),
       updatedAt: DateTime.now(),
     );
 
     await ref.read(habitRepositoryProvider).updateHabit(updatedHabit);
+
+    await ref
+        .read(dailyRewardNotifierProvider.notifier)
+        .refreshForDate(DateTime.now());
+
     return true;
   }
 }

@@ -1,23 +1,41 @@
 import 'package:material_ui/material_ui.dart';
 
 abstract final class AppColors {
+  // Brand colors
+  static const purple = Color(0xFF8056A5);
+  static const purpleLight = Color(0xFFB99ADD);
+
+  static const pink = Color(0xFFD987AE);
+  static const pinkLight = Color(0xFFEAB3CD);
+
+  static const orange = Color(0xFFE58A55);
+  static const orangeLight = Color(0xFFF2B184);
+
+  // Semantic colors
+  static const lightSuccess = Color(0xFF54866A);
+  static const darkSuccess = Color(0xFF8CC49E);
+
   // Light theme
-  static const lightPrimary = Color(0xFF4A6650);
-  static const lightBackground = Color(0xFFF5F4EF);
-  static const lightSurface = Color(0xFFF5F4EF);
-  static const lightCard = Color(0xFFFBFAF6);
-  static const lightSecondary = Color(0xFFDDD7C8);
-  static const lightText = Color(0xFF22231F);
-  static const lightSubtleText = Color(0xFF77776E);
-  static const lightBorder = Color(0xFFD0CDC3);
+  static const lightBackground = Color(0xFFF7F4F8);
+  static const lightSurface = Color(0xFFF7F4F8);
+  static const lightCard = Color(0xFFFFFFFF);
+
+  static const lightText = Color(0xFF292431);
+  static const lightSubtleText = Color(0xFF77717D);
+
+  static const lightBorder = Color(0xFFE4DEE8);
 
   // Dark theme
-  static const darkPrimary = Color(0xFFA1B9A3);
-  static const darkBackground = Color(0xFF191D19);
-  static const darkSurface = Color(0xFF222822);
-  static const darkCard = Color(0xFF29312A);
-  static const darkSecondary = Color(0xFF777665);
-  static const darkText = Color(0xFFE8E8DF);
-  static const darkSubtleText = Color(0xFFB0B4AA);
-  static const darkBorder = Color(0xFF414940);
+  static const darkBackground = Color(0xFF34303B);
+  static const darkSurface = Color(0xFF3B3543);
+  static const darkCard = Color(0xFF423B49);
+
+  static const darkText = Color(0xFFF3EFF6);
+  static const darkSubtleText = Color(0xFFC0B8C7);
+
+  static const darkBorder = Color(0xFF554D5D);
+
+  // Error
+  static const lightError = Color(0xFFBA454F);
+  static const darkError = Color(0xFFFFB4AB);
 }

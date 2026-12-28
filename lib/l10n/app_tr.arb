@@ -1,3 +1,4 @@
+
 {
   "@@locale": "tr",
   "appTitle": "Tempo",
@@ -27,9 +28,21 @@
   "planReminderOff": "Kapalı",
   "planReminderAtStart": "Başlangıçta",
   "planMinutesBefore": "{minutes} dk önce",
-  "@planMinutesBefore": { "placeholders": { "minutes": { "type": "int" } } },
+  "@planMinutesBefore": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "planMinutes": "{minutes} dk",
-  "@planMinutes": { "placeholders": { "minutes": { "type": "int" } } },
+  "@planMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "planSave": "Kaydet",
   "navHabits": "Alışkanlıklar",
   "navPlan": "Plan",
@@ -46,6 +59,7 @@
   "habitNotCompleted": "Alışkanlık tamamlanmadı",
   "habitDeleteConfirmTitle": "Bu alışkanlık silinsin mi?",
   "habitDeleteConfirmMessage": "Listenden kaldırılır. Geçmiş ilerlemen korunur.",
+  "planDeleteConfirmMessage": "Bu planı silmek istediğinizden emin misiniz? Bu işlem geri alınabilir.",
   "cancelButton": "Vazgeç",
   "editHabitTitle": "Alışkanlığı düzenle",
   "previousDayTooltip": "Önceki gün",
@@ -73,9 +87,23 @@
   "markAllAsRead": "Tümünü okundu işaretle",
   "notificationsTooltip": "Bildirimler",
   "notificationHabitText": "Unutma: {title}",
+  "@notificationHabitText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "notificationPlanText": "Yaklaşıyor: {title}",
+  "@notificationPlanText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "notificationSourceMissing": "Bu öğe artık yok",
-   "notificationFilterAll": "Tümü",
+  "notificationFilterAll": "Tümü",
   "notificationFilterUnread": "Okunmamış",
   "notificationToday": "Bugün",
   "notificationYesterday": "Dün",
@@ -97,21 +125,73 @@
     }
   },
   "notificationRetentionInfo": "Bildirimler 3 gün saklanır",
-  "dailyProgressNotStarted": "Bugün henüz başlamadın",
-  "dailyProgressInProgress": "Güzel gidiyorsun, devam et!",
-  "dailyProgressComplete": "Bugünkü hedefin tamamlandı!",
   "dashboardCurrentStreak": "Mevcut seri",
   "dashboardLongestStreak": "En uzun seri",
-  "planDeleteConfirmMessage": "Bu planı silmek istediğinizden emin misiniz? Bu işlem geri alınabilir.",
   "dashboardDays": "{count} gün",
+  "@dashboardDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardCompletedDays": "Tamamlanan gün",
   "dashboardCompletionRate": "Tamamlama oranı",
   "dashboardProgress": "İlerlemen",
   "dashboardNextMilestone": "{count} günlük hedef",
+  "@dashboardNextMilestone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardWeeklyFrequency": "Haftalık sıklık",
   "dashboardThisWeek": "Bu hafta",
   "dashboardLastWeek": "Geçen hafta",
   "dashboardMonthlyProgress": "Aylık ilerleme",
   "dashboardStreakHistory": "Seri geçmişi",
-  "dashboardNoData": "Henüz ilerleme verisi yok"
+  "dashboardNoData": "Henüz ilerleme verisi yok",
+  "dailyRewardsTitle": "Günlük İlerleme",
+  "dailyRewardsToday": "Bugünkü İlerleme",
+  "dailyRewardsHistory": "İlerleme Geçmişi",
+  "dailyRewardsNoPlan": "Bugün planlanmış alışkanlık yok",
+  "dailyRewardsNoPlanDescription": "Bugün tamamlaman gereken bir alışkanlık bulunmuyor.",
+  "dailyRewardsCompletion": "{completed} / {planned} alışkanlık tamamlandı",
+  "@dailyRewardsCompletion": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "planned": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRewardsEmptyHistory": "Henüz ilerleme geçmişin bulunmuyor.",
+  "dailyRewardsLoadError": "İlerleme yüklenirken bir hata oluştu.",
+  "dailyRewardsWeeklyOverview": "Son 7 Günün İlerlemesi",
+  "dailyRewardsMonthlySummary": "Bu ayki ilerlemen",
+  "dailyRewardsCompletedDays": "{count} başarılı gün",
+  "@dailyRewardsCompletedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRewardsProgressDays": "{count} ilerleme kaydedilen gün",
+  "@dailyRewardsProgressDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyProgressComplete": "Günlük hedef tamamlandı!",
+  "dailyProgressNotStarted": "Henüz başlanmadı",
+  "dailyProgressInProgress": "İyi ilerleme",
+  "dailyRewardCelebrationButton": "Tamam",
+  "dailyRewardCelebrationTitle": "Tüm alışkanlıklar tamamlandı!",
+  "dailyRewardCelebrationMessage": "Bugünkü bütün alışkanlıklarını tamamladın. Harika iş!"
 }

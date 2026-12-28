@@ -172,15 +172,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsTitle => 'Ayarlar';
 
   @override
-  String get dailyProgressNotStarted => 'Bugün henüz başlamadın';
-
-  @override
-  String get dailyProgressInProgress => 'Güzel gidiyorsun, devam et!';
-
-  @override
-  String get dailyProgressComplete => 'Bugünkü hedefin tamamlandı!';
-
-  @override
   String get languageLabel => 'Dil';
 
   @override
@@ -216,6 +207,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get habitReminderTitle => 'Alışkanlık hatırlatması';
+
+  @override
+  String habitReminderBody(int count) {
+    return '$count alışkanlık seni bekliyor';
+  }
 
   @override
   String get planReminderChannelName => 'Plan hatırlatmaları';
@@ -298,11 +294,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notificationRetentionInfo => 'Bildirimler 3 gün saklanır';
 
   @override
-  String habitReminderBody(int count) {
-    return '$count alışkanlık seni bekliyor';
-  }
-
-  @override
   String get dashboardCurrentStreak => 'Mevcut seri';
 
   @override
@@ -344,4 +335,66 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dashboardNoData => 'Henüz ilerleme verisi yok';
+
+  @override
+  String get dailyRewardsTitle => 'Günlük İlerleme';
+
+  @override
+  String get dailyRewardsToday => 'Bugünkü İlerleme';
+
+  @override
+  String get dailyRewardsHistory => 'İlerleme Geçmişi';
+
+  @override
+  String get dailyRewardsNoPlan => 'Bugün planlanmış alışkanlık yok';
+
+  @override
+  String get dailyRewardsNoPlanDescription =>
+      'Bugün tamamlaman gereken bir alışkanlık bulunmuyor.';
+
+  @override
+  String dailyRewardsCompletion(int completed, int planned) {
+    return '$completed / $planned alışkanlık tamamlandı';
+  }
+
+  @override
+  String get dailyRewardsEmptyHistory => 'Henüz ilerleme geçmişin bulunmuyor.';
+
+  @override
+  String get dailyRewardsLoadError => 'İlerleme yüklenirken bir hata oluştu.';
+
+  @override
+  String get dailyRewardsWeeklyOverview => 'Son 7 Günün İlerlemesi';
+
+  @override
+  String get dailyRewardsMonthlySummary => 'Bu ayki ilerlemen';
+
+  @override
+  String dailyRewardsCompletedDays(int count) {
+    return '$count başarılı gün';
+  }
+
+  @override
+  String dailyRewardsProgressDays(int count) {
+    return '$count ilerleme kaydedilen gün';
+  }
+
+  @override
+  String get dailyProgressComplete => 'Günlük hedef tamamlandı!';
+
+  @override
+  String get dailyProgressNotStarted => 'Henüz başlanmadı';
+
+  @override
+  String get dailyProgressInProgress => 'İyi ilerleme';
+
+  @override
+  String get dailyRewardCelebrationButton => 'Tamam';
+
+  @override
+  String get dailyRewardCelebrationTitle => 'Tüm alışkanlıklar tamamlandı!';
+
+  @override
+  String get dailyRewardCelebrationMessage =>
+      'Bugünkü bütün alışkanlıklarını tamamladın. Harika iş!';
 }
