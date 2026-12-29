@@ -9,7 +9,6 @@ import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/providers/plan_providers.dart';
 import 'package:tempo/widgets/add_plan_sheet.dart';
 import 'package:tempo/widgets/monthly_calendar.dart';
-import 'package:tempo/widgets/notification_bell_button.dart';
 import 'package:tempo/widgets/plan_card.dart';
 import 'package:tempo/widgets/plan_quick_view.sheet.dart';
 
@@ -54,7 +53,6 @@ class PlanScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(actions: const [NotificationBellButton()]),
       body: Column(
         children: [
           Padding(

@@ -100,182 +100,219 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final localizations = AppLocalizations.of(context);
     final notificationsAsync = ref.watch(appNotificationsProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(localizations.notificationsScreenTitle),
-        actions: [
-          notificationsAsync.maybeWhen(
-            data: (notifications) {
-              if (notifications.isEmpty) {
-                return const SizedBox.shrink();
-              }
-
-              return Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (notifications.any((n) => n.readAt == null))
-                    IconButton(
-                      icon: const Icon(Icons.done_all),
-                      tooltip: localizations.markAllAsRead,
-                      onPressed: _markAllAsRead,
-                    ),
-                  PopupMenuButton<String>(
-                    onSelected: (value) {
-                      if (value == 'delete_all') {
-                        _deleteAllNotifications();
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      PopupMenuItem(
-                        value: 'delete_all',
-                        child: Row(
-                          children: [
-                            Icon(Icons.delete_outline, color: colors.error),
-                            const SizedBox(width: 12),
-                            Text(localizations.notificationDeleteAll),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              );
-            },
-            orElse: () => const SizedBox.shrink(),
-          ),
-        ],
-      ),
-      body: notificationsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(child: Text(localizations.errorGeneric)),
-        data: (notifications) {
-          if (notifications.isEmpty) {
-            return Center(child: Text(localizations.notificationsEmpty));
-          }
-
-          final unreadCount = notifications
-              .where((n) => n.readAt == null)
-              .length;
-
-          final filteredNotifications = _showUnreadOnly
-              ? notifications.where((n) => n.readAt == null).toList()
-              : notifications;
-
-          final today = DateUtils.dateOnly(DateTime.now());
-          final yesterday = today.subtract(const Duration(days: 1));
-
-          final groups = <String, List<AppNotification>>{
-            'today': [],
-            'yesterday': [],
-            'earlier': [],
-          };
-
-          for (final notification in filteredNotifications) {
-            final date = DateUtils.dateOnly(notification.createdAt);
-
-            if (date == today) {
-              groups['today']!.add(notification);
-            } else if (date == yesterday) {
-              groups['yesterday']!.add(notification);
-            } else {
-              groups['earlier']!.add(notification);
-            }
-          }
-
-          final groupTitles = {
-            'today': localizations.notificationToday,
-            'yesterday': localizations.notificationYesterday,
-            'earlier': localizations.notificationEarlier,
-          };
-
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: Row(
-                  children: [
-                    ChoiceChip(
-                      label: Text(localizations.notificationFilterAll),
-                      selected: !_showUnreadOnly,
-                      onSelected: (_) {
-                        setState(() => _showUnreadOnly = false);
-                      },
-                    ),
-                    const SizedBox(width: 8),
-                    ChoiceChip(
-                      label: Text(
-                        '${localizations.notificationFilterUnread} ($unreadCount)',
-                      ),
-                      selected: _showUnreadOnly,
-                      onSelected: (_) {
-                        setState(() => _showUnreadOnly = true);
-                      },
-                    ),
-                    const Spacer(),
-                    Text(
-                      localizations.notificationAllCount(
-                        filteredNotifications.length,
-                      ),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: colors.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded),
                 ),
-              ),
-              Expanded(
-                child: filteredNotifications.isEmpty
-                    ? Center(child: Text(localizations.notificationsEmpty))
-                    : SlidableAutoCloseBehavior(
-                        child: ListView(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                          children: [
-                            for (final groupKey in groups.keys)
-                              if (groups[groupKey]!.isNotEmpty) ...[
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    top: 16,
-                                    bottom: 8,
+                const Spacer(),
+                notificationsAsync.maybeWhen(
+                  data: (notifications) {
+                    if (notifications.isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (notifications.any((n) => n.readAt == null))
+                          IconButton(
+                            icon: const Icon(Icons.done_all),
+                            tooltip: localizations.markAllAsRead,
+                            onPressed: _markAllAsRead,
+                          ),
+                        PopupMenuButton<String>(
+                          onSelected: (value) {
+                            if (value == 'delete_all') {
+                              _deleteAllNotifications();
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            PopupMenuItem(
+                              value: 'delete_all',
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.delete_outline,
+                                    color: colors.error,
                                   ),
-                                  child: Text(
-                                    groupTitles[groupKey]!,
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      color: colors.onSurface,
-                                    ),
-                                  ),
-                                ),
-                                ...groups[groupKey]!.map(
-                                  (notification) => Padding(
-                                    padding: const EdgeInsets.only(bottom: 8),
-                                    child: _NotificationListItem(
-                                      key: ValueKey(notification.id),
-                                      notification: notification,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: 16,
-                                bottom: 8,
-                              ),
-                              child: Center(
-                                child: Text(
-                                  localizations.notificationRetentionInfo,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: colors.onSurfaceVariant,
-                                  ),
-                                ),
+                                  const SizedBox(width: 12),
+                                  Text(localizations.notificationDeleteAll),
+                                ],
                               ),
                             ),
                           ],
                         ),
+                      ],
+                    );
+                  },
+                  orElse: () => const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ),
+
+          const Divider(height: 1),
+
+          // Bildirim listesi
+          Expanded(
+            child: notificationsAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (_, _) => Center(child: Text(localizations.errorGeneric)),
+              data: (notifications) {
+                if (notifications.isEmpty) {
+                  return Center(child: Text(localizations.notificationsEmpty));
+                }
+
+                final unreadCount = notifications
+                    .where((n) => n.readAt == null)
+                    .length;
+
+                final filteredNotifications = _showUnreadOnly
+                    ? notifications.where((n) => n.readAt == null).toList()
+                    : notifications;
+
+                final today = DateUtils.dateOnly(DateTime.now());
+                final yesterday = today.subtract(const Duration(days: 1));
+
+                final groups = <String, List<AppNotification>>{
+                  'today': [],
+                  'yesterday': [],
+                  'earlier': [],
+                };
+
+                for (final notification in filteredNotifications) {
+                  final date = DateUtils.dateOnly(notification.createdAt);
+
+                  if (date == today) {
+                    groups['today']!.add(notification);
+                  } else if (date == yesterday) {
+                    groups['yesterday']!.add(notification);
+                  } else {
+                    groups['earlier']!.add(notification);
+                  }
+                }
+
+                final groupTitles = {
+                  'today': localizations.notificationToday,
+                  'yesterday': localizations.notificationYesterday,
+                  'earlier': localizations.notificationEarlier,
+                };
+
+                return Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                      child: Row(
+                        children: [
+                          ChoiceChip(
+                            label: Text(localizations.notificationFilterAll),
+                            selected: !_showUnreadOnly,
+                            onSelected: (_) {
+                              setState(() => _showUnreadOnly = false);
+                            },
+                          ),
+                          const SizedBox(width: 8),
+                          ChoiceChip(
+                            label: Text(
+                              '${localizations.notificationFilterUnread} ($unreadCount)',
+                            ),
+                            selected: _showUnreadOnly,
+                            onSelected: (_) {
+                              setState(() => _showUnreadOnly = true);
+                            },
+                          ),
+                          const Spacer(),
+                          Text(
+                            localizations.notificationAllCount(
+                              filteredNotifications.length,
+                            ),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
-              ),
-            ],
-          );
-        },
+                    ),
+                    Expanded(
+                      child: filteredNotifications.isEmpty
+                          ? Center(
+                              child: Text(localizations.notificationsEmpty),
+                            )
+                          : SlidableAutoCloseBehavior(
+                              child: ListView(
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  4,
+                                  16,
+                                  12,
+                                ),
+                                children: [
+                                  for (final groupKey in groups.keys)
+                                    if (groups[groupKey]!.isNotEmpty) ...[
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          top: 16,
+                                          bottom: 8,
+                                        ),
+                                        child: Text(
+                                          groupTitles[groupKey]!,
+                                          style: theme.textTheme.titleSmall
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w700,
+                                                color: colors.onSurface,
+                                              ),
+                                        ),
+                                      ),
+                                      ...groups[groupKey]!.map(
+                                        (notification) => Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 8,
+                                          ),
+                                          child: _NotificationListItem(
+                                            key: ValueKey(notification.id),
+                                            notification: notification,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      top: 16,
+                                      bottom: 8,
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        localizations.notificationRetentionInfo,
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color: colors.onSurfaceVariant,
+                                            ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

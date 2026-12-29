@@ -6,6 +6,7 @@ import 'package:tempo/notifiers/daily_reward_notifiers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/screens/home_screen.dart';
 import 'package:tempo/screens/plan_screen.dart';
+import 'package:tempo/widgets/app_top_bar.dart';
 import 'package:tempo/widgets/daily_reward_celebration_dialog.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
@@ -61,6 +62,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     });
 
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: const AppTopBar(),
       body: IndexedStack(
         index: selectedTab == MainTab.plan ? 1 : 0,
         children: [

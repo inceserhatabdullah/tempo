@@ -8,13 +8,10 @@ import 'package:tempo/models/habit_log.dart';
 import 'package:tempo/providers/daily_reward_providers.dart' as daily;
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
-import 'package:tempo/screens/daily_reward_screen.dart';
-import 'package:tempo/screens/settings_screen.dart';
 import 'package:tempo/services/streak_calculator.dart';
 import 'package:tempo/widgets/add_habit_sheet.dart';
 import 'package:tempo/widgets/calendar_day_cell.dart';
 import 'package:tempo/widgets/habit_list_item.dart';
-import 'package:tempo/widgets/notification_bell_button.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -25,83 +22,6 @@ class HomeScreen extends ConsumerWidget {
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => const AddHabitSheet(),
-    );
-  }
-
-  void _openSettings(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    showDialog<void>(
-      context: context,
-      barrierDismissible: true,
-      barrierColor: colorScheme.scrim.withValues(alpha: 0.48),
-      builder: (dialogContext) {
-        return Dialog(
-          insetPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 28,
-          ),
-          backgroundColor: Colors.transparent,
-          surfaceTintColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-          ),
-          clipBehavior: Clip.none,
-          child: SizedBox(
-            width: double.maxFinite,
-            height: MediaQuery.sizeOf(dialogContext).height * 0.86,
-            child: const SettingsScreen(),
-          ),
-        );
-      },
-    );
-  }
-
-  void _openRewards(BuildContext context) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const DailyRewardsScreen()));
-  }
-
-  Widget _buildHeader(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations l10n,
-  ) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Row(
-      children: [
-        IconButton(
-          tooltip: l10n.navSettings,
-          style: IconButton.styleFrom(
-            backgroundColor: colors.primaryContainer,
-            foregroundColor: colors.onPrimaryContainer,
-            fixedSize: const Size(48, 48),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(15),
-            ),
-          ),
-          onPressed: () => _openSettings(context),
-          icon: const Icon(Icons.settings_rounded, size: 27),
-        ),
-        const Spacer(),
-        IconButton(
-          tooltip: l10n.dailyRewardsTitle,
-          style: IconButton.styleFrom(
-            backgroundColor: colors.tertiaryContainer,
-            foregroundColor: colors.onTertiaryContainer,
-            fixedSize: const Size(48, 48),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(15),
-            ),
-          ),
-          onPressed: () => _openRewards(context),
-          icon: const Icon(Icons.star_rounded, size: 29),
-        ),
-        const SizedBox(width: 9),
-        const NotificationBellButton(),
-      ],
     );
   }
 
@@ -589,6 +509,7 @@ class HomeScreen extends ConsumerWidget {
     final selectedDate = DateUtils.dateOnly(pastDate ?? today);
 
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: habitsAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -737,8 +658,6 @@ class HomeScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
-                      _buildHeader(context, ref, l10n),
-                      const SizedBox(height: 25),
                       _buildWelcome(context, now, l10n),
                       const SizedBox(height: 24),
                       _buildDailyProgress(
