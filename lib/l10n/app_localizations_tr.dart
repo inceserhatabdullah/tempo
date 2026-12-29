@@ -438,4 +438,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get dailyProgressInProgressMessage =>
       'Güzel ilerliyorsun. Devam et ve hedeflerini tamamla!';
+
+  @override
+  String get notificationMarkAsRead => 'Okundu olarak işaretle';
+
+  @override
+  String get notificationMarkAsUnread => 'Okunmadı olarak işaretle';
 }

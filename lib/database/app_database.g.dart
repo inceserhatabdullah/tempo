@@ -1667,6 +1667,17 @@ class $AppNotificationsTableTable extends AppNotificationsTable
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _dismissedAtMeta = const VerificationMeta(
+    'dismissedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dismissedAt = GeneratedColumn<DateTime>(
+    'dismissed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1675,6 +1686,7 @@ class $AppNotificationsTableTable extends AppNotificationsTable
     dateKey,
     createdAt,
     readAt,
+    dismissedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1731,6 +1743,15 @@ class $AppNotificationsTableTable extends AppNotificationsTable
         readAt.isAcceptableOrUnknown(data['read_at']!, _readAtMeta),
       );
     }
+    if (data.containsKey('dismissed_at')) {
+      context.handle(
+        _dismissedAtMeta,
+        dismissedAt.isAcceptableOrUnknown(
+          data['dismissed_at']!,
+          _dismissedAtMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1768,6 +1789,10 @@ class $AppNotificationsTableTable extends AppNotificationsTable
         DriftSqlType.dateTime,
         data['${effectivePrefix}read_at'],
       ),
+      dismissedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}dismissed_at'],
+      ),
     );
   }
 
@@ -1789,9 +1814,11 @@ class AppNotificationRow extends DataClass
   final String dateKey;
   final DateTime createdAt;
 
-  /// Null means unread. Message text is not stored; it is built in the
-  /// active locale at display time.
+  /// Null means unread.
   final DateTime? readAt;
+
+  /// Null means visible. Non-null means dismissed by the user.
+  final DateTime? dismissedAt;
   const AppNotificationRow({
     required this.id,
     required this.type,
@@ -1799,6 +1826,7 @@ class AppNotificationRow extends DataClass
     required this.dateKey,
     required this.createdAt,
     this.readAt,
+    this.dismissedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1810,6 +1838,9 @@ class AppNotificationRow extends DataClass
     map['created_at'] = Variable<DateTime>(createdAt);
     if (!nullToAbsent || readAt != null) {
       map['read_at'] = Variable<DateTime>(readAt);
+    }
+    if (!nullToAbsent || dismissedAt != null) {
+      map['dismissed_at'] = Variable<DateTime>(dismissedAt);
     }
     return map;
   }
@@ -1824,6 +1855,9 @@ class AppNotificationRow extends DataClass
       readAt: readAt == null && nullToAbsent
           ? const Value.absent()
           : Value(readAt),
+      dismissedAt: dismissedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dismissedAt),
     );
   }
 
@@ -1839,6 +1873,7 @@ class AppNotificationRow extends DataClass
       dateKey: serializer.fromJson<String>(json['dateKey']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       readAt: serializer.fromJson<DateTime?>(json['readAt']),
+      dismissedAt: serializer.fromJson<DateTime?>(json['dismissedAt']),
     );
   }
   @override
@@ -1851,6 +1886,7 @@ class AppNotificationRow extends DataClass
       'dateKey': serializer.toJson<String>(dateKey),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'readAt': serializer.toJson<DateTime?>(readAt),
+      'dismissedAt': serializer.toJson<DateTime?>(dismissedAt),
     };
   }
 
@@ -1861,6 +1897,7 @@ class AppNotificationRow extends DataClass
     String? dateKey,
     DateTime? createdAt,
     Value<DateTime?> readAt = const Value.absent(),
+    Value<DateTime?> dismissedAt = const Value.absent(),
   }) => AppNotificationRow(
     id: id ?? this.id,
     type: type ?? this.type,
@@ -1868,6 +1905,7 @@ class AppNotificationRow extends DataClass
     dateKey: dateKey ?? this.dateKey,
     createdAt: createdAt ?? this.createdAt,
     readAt: readAt.present ? readAt.value : this.readAt,
+    dismissedAt: dismissedAt.present ? dismissedAt.value : this.dismissedAt,
   );
   AppNotificationRow copyWithCompanion(AppNotificationsTableCompanion data) {
     return AppNotificationRow(
@@ -1877,6 +1915,9 @@ class AppNotificationRow extends DataClass
       dateKey: data.dateKey.present ? data.dateKey.value : this.dateKey,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       readAt: data.readAt.present ? data.readAt.value : this.readAt,
+      dismissedAt: data.dismissedAt.present
+          ? data.dismissedAt.value
+          : this.dismissedAt,
     );
   }
 
@@ -1888,14 +1929,15 @@ class AppNotificationRow extends DataClass
           ..write('sourceId: $sourceId, ')
           ..write('dateKey: $dateKey, ')
           ..write('createdAt: $createdAt, ')
-          ..write('readAt: $readAt')
+          ..write('readAt: $readAt, ')
+          ..write('dismissedAt: $dismissedAt')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(id, type, sourceId, dateKey, createdAt, readAt);
+      Object.hash(id, type, sourceId, dateKey, createdAt, readAt, dismissedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1905,7 +1947,8 @@ class AppNotificationRow extends DataClass
           other.sourceId == this.sourceId &&
           other.dateKey == this.dateKey &&
           other.createdAt == this.createdAt &&
-          other.readAt == this.readAt);
+          other.readAt == this.readAt &&
+          other.dismissedAt == this.dismissedAt);
 }
 
 class AppNotificationsTableCompanion
@@ -1916,6 +1959,7 @@ class AppNotificationsTableCompanion
   final Value<String> dateKey;
   final Value<DateTime> createdAt;
   final Value<DateTime?> readAt;
+  final Value<DateTime?> dismissedAt;
   final Value<int> rowid;
   const AppNotificationsTableCompanion({
     this.id = const Value.absent(),
@@ -1924,6 +1968,7 @@ class AppNotificationsTableCompanion
     this.dateKey = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.readAt = const Value.absent(),
+    this.dismissedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AppNotificationsTableCompanion.insert({
@@ -1933,6 +1978,7 @@ class AppNotificationsTableCompanion
     required String dateKey,
     required DateTime createdAt,
     this.readAt = const Value.absent(),
+    this.dismissedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        type = Value(type),
@@ -1946,6 +1992,7 @@ class AppNotificationsTableCompanion
     Expression<String>? dateKey,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? readAt,
+    Expression<DateTime>? dismissedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1955,6 +2002,7 @@ class AppNotificationsTableCompanion
       if (dateKey != null) 'date_key': dateKey,
       if (createdAt != null) 'created_at': createdAt,
       if (readAt != null) 'read_at': readAt,
+      if (dismissedAt != null) 'dismissed_at': dismissedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1966,6 +2014,7 @@ class AppNotificationsTableCompanion
     Value<String>? dateKey,
     Value<DateTime>? createdAt,
     Value<DateTime?>? readAt,
+    Value<DateTime?>? dismissedAt,
     Value<int>? rowid,
   }) {
     return AppNotificationsTableCompanion(
@@ -1975,6 +2024,7 @@ class AppNotificationsTableCompanion
       dateKey: dateKey ?? this.dateKey,
       createdAt: createdAt ?? this.createdAt,
       readAt: readAt ?? this.readAt,
+      dismissedAt: dismissedAt ?? this.dismissedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2000,6 +2050,9 @@ class AppNotificationsTableCompanion
     if (readAt.present) {
       map['read_at'] = Variable<DateTime>(readAt.value);
     }
+    if (dismissedAt.present) {
+      map['dismissed_at'] = Variable<DateTime>(dismissedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2015,6 +2068,7 @@ class AppNotificationsTableCompanion
           ..write('dateKey: $dateKey, ')
           ..write('createdAt: $createdAt, ')
           ..write('readAt: $readAt, ')
+          ..write('dismissedAt: $dismissedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3576,6 +3630,7 @@ typedef $$AppNotificationsTableTableCreateCompanionBuilder =
       required String dateKey,
       required DateTime createdAt,
       Value<DateTime?> readAt,
+      Value<DateTime?> dismissedAt,
       Value<int> rowid,
     });
 typedef $$AppNotificationsTableTableUpdateCompanionBuilder =
@@ -3586,6 +3641,7 @@ typedef $$AppNotificationsTableTableUpdateCompanionBuilder =
       Value<String> dateKey,
       Value<DateTime> createdAt,
       Value<DateTime?> readAt,
+      Value<DateTime?> dismissedAt,
       Value<int> rowid,
     });
 
@@ -3625,6 +3681,11 @@ class $$AppNotificationsTableTableFilterComposer
 
   ColumnFilters<DateTime> get readAt => $composableBuilder(
     column: $table.readAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dismissedAt => $composableBuilder(
+    column: $table.dismissedAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3667,6 +3728,11 @@ class $$AppNotificationsTableTableOrderingComposer
     column: $table.readAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get dismissedAt => $composableBuilder(
+    column: $table.dismissedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppNotificationsTableTableAnnotationComposer
@@ -3695,6 +3761,11 @@ class $$AppNotificationsTableTableAnnotationComposer
 
   GeneratedColumn<DateTime> get readAt =>
       $composableBuilder(column: $table.readAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dismissedAt => $composableBuilder(
+    column: $table.dismissedAt,
+    builder: (column) => column,
+  );
 }
 
 class $$AppNotificationsTableTableTableManager
@@ -3749,6 +3820,7 @@ class $$AppNotificationsTableTableTableManager
                 Value<String> dateKey = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> readAt = const Value.absent(),
+                Value<DateTime?> dismissedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AppNotificationsTableCompanion(
                 id: id,
@@ -3757,6 +3829,7 @@ class $$AppNotificationsTableTableTableManager
                 dateKey: dateKey,
                 createdAt: createdAt,
                 readAt: readAt,
+                dismissedAt: dismissedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3767,6 +3840,7 @@ class $$AppNotificationsTableTableTableManager
                 required String dateKey,
                 required DateTime createdAt,
                 Value<DateTime?> readAt = const Value.absent(),
+                Value<DateTime?> dismissedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AppNotificationsTableCompanion.insert(
                 id: id,
@@ -3775,6 +3849,7 @@ class $$AppNotificationsTableTableTableManager
                 dateKey: dateKey,
                 createdAt: createdAt,
                 readAt: readAt,
+                dismissedAt: dismissedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

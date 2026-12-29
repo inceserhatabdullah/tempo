@@ -1,31 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/theme/app_theme_extension.dart';
-
 import 'package:tempo/theme/app_colors.dart';
 
 abstract final class AppTheme {
   static final light = _build(
     brightness: Brightness.light,
     colorScheme: ColorScheme.light(
-      primary: AppColors.purple,
+      primary: AppColors.primaryGreen,
       onPrimary: Colors.white,
-      primaryContainer: const Color(0xFFEBDDFA),
-      onPrimaryContainer: const Color(0xFF39234E),
+      primaryContainer: AppColors.softGreen,
+      onPrimaryContainer: AppColors.deepGreen,
 
-      secondary: AppColors.pink,
-      onSecondary: const Color(0xFF382331),
-      secondaryContainer: const Color(0xFFF5DFEA),
-      onSecondaryContainer: const Color(0xFF492B3B),
+      secondary: AppColors.deepGreen,
+      onSecondary: Colors.white,
+      secondaryContainer: const Color(0xFFDCE5DF),
+      onSecondaryContainer: AppColors.deepGreen,
 
-      tertiary: AppColors.orange,
-      onTertiary: const Color(0xFF382316),
-      tertiaryContainer: const Color(0xFFFFE2CE),
-      onTertiaryContainer: const Color(0xFF512C17),
+      tertiary: AppColors.accentGold,
+      onTertiary: const Color(0xFF352C1D),
+      tertiaryContainer: const Color(0xFFF2E8D5),
+      onTertiaryContainer: const Color(0xFF594626),
 
       error: AppColors.lightError,
       onError: Colors.white,
-      errorContainer: const Color(0xFFFFDAD6),
-      onErrorContainer: const Color(0xFF410002),
+      errorContainer: const Color(0xFFF9DEDC),
+      onErrorContainer: const Color(0xFF410E0B),
 
       surface: AppColors.lightSurface,
       onSurface: AppColors.lightText,
@@ -39,8 +38,8 @@ abstract final class AppTheme {
       outline: AppColors.lightStrongBorder,
       outlineVariant: AppColors.lightBorder,
 
-      shadow: const Color(0xFF000000),
-      scrim: const Color(0xFF000000),
+      shadow: Colors.black,
+      scrim: Colors.black,
     ),
     background: AppColors.lightBackground,
     card: AppColors.lightCard,
@@ -65,24 +64,24 @@ abstract final class AppTheme {
   static final dark = _build(
     brightness: Brightness.dark,
     colorScheme: ColorScheme.dark(
-      primary: AppColors.purpleLight,
-      onPrimary: const Color(0xFF292431),
-      primaryContainer: const Color(0xFF554467),
-      onPrimaryContainer: const Color(0xFFF1E5FF),
+      primary: const Color(0xFFA0BBA5),
+      onPrimary: const Color(0xFF26352C),
+      primaryContainer: const Color(0xFF536E59),
+      onPrimaryContainer: const Color(0xFFEAF1E6),
 
-      secondary: AppColors.pinkLight,
-      onSecondary: const Color(0xFF382331),
-      secondaryContainer: const Color(0xFF593E4D),
-      onSecondaryContainer: const Color(0xFFF8DCE9),
+      secondary: const Color(0xFFC0CEB9),
+      onSecondary: const Color(0xFF303B34),
+      secondaryContainer: const Color(0xFF566B58),
+      onSecondaryContainer: const Color(0xFFE5EDE1),
 
-      tertiary: AppColors.orangeLight,
-      onTertiary: const Color(0xFF382316),
-      tertiaryContainer: const Color(0xFF67432F),
-      onTertiaryContainer: const Color(0xFFFFDCC5),
+      tertiary: AppColors.accentGold,
+      onTertiary: const Color(0xFF352C1D),
+      tertiaryContainer: const Color(0xFF665638),
+      onTertiaryContainer: const Color(0xFFF2E5C9),
 
       error: AppColors.darkError,
-      onError: const Color(0xFF690005),
-      errorContainer: const Color(0xFF93000A),
+      onError: const Color(0xFF410E0B),
+      errorContainer: const Color(0xFF6F2927),
       onErrorContainer: const Color(0xFFFFDAD6),
 
       surface: AppColors.darkSurface,
@@ -97,8 +96,8 @@ abstract final class AppTheme {
       outline: AppColors.darkStrongBorder,
       outlineVariant: AppColors.darkBorder,
 
-      shadow: const Color(0xFF000000),
-      scrim: const Color(0xFF000000),
+      shadow: Colors.black,
+      scrim: Colors.black,
     ),
     background: AppColors.darkBackground,
     card: AppColors.darkCard,
@@ -179,10 +178,12 @@ abstract final class AppTheme {
       iconTheme: IconThemeData(color: colorScheme.onSurfaceVariant),
 
       appBarTheme: AppBarTheme(
-        backgroundColor: colorScheme.surface,
+        backgroundColor: background,
+        surfaceTintColor: Colors.transparent,
         foregroundColor: colorScheme.onSurface,
         elevation: 0,
         scrolledUnderElevation: 0,
+        shadowColor: Colors.transparent,
         centerTitle: false,
         titleTextStyle: textTheme.titleLarge?.copyWith(
           color: colorScheme.onSurface,
@@ -192,6 +193,7 @@ abstract final class AppTheme {
 
       cardTheme: CardThemeData(
         color: card,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
@@ -284,6 +286,7 @@ abstract final class AppTheme {
 
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
         indicatorColor: colorScheme.primaryContainer,
         elevation: 0,
         height: 68,
@@ -343,7 +346,7 @@ abstract final class AppTheme {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: isDark
             ? colorScheme.surfaceContainerHigh
-            : const Color(0xFF332D38),
+            : AppColors.deepGreen,
         contentTextStyle: const TextStyle(color: Colors.white),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

@@ -2,82 +2,77 @@ import 'package:material_ui/material_ui.dart';
 
 abstract final class AppColors {
   // Brand
-  static const purple = Color(0xFF8056A5);
-  static const purpleLight = Color(0xFFB99ADD);
-  static const purpleDark = Color(0xFF633B88);
-
-  static const pink = Color(0xFFD987AE);
-  static const pinkLight = Color(0xFFEAB3CD);
-
-  static const orange = Color(0xFFE58A55);
-  static const orangeLight = Color(0xFFF2B184);
+  static const primaryGreen = Color(0xFF5D806F);
+  static const deepGreen = Color(0xFF3E6254);
+  static const softGreen = Color(0xFFE4EBE1);
+  static const accentGold = Color(0xFFD9B77E);
 
   // Light theme surfaces
-  static const lightBackground = Color(0xFFF7F4F8);
-  static const lightSurface = Color(0xFFFBF9FC);
+  static const lightBackground = Color(0xFFF5F6F0);
+  static const lightSurface = Color(0xFFFFFFFF);
   static const lightCard = Color(0xFFFFFFFF);
-  static const lightSurfaceContainer = Color(0xFFF0EBF3);
-  static const lightSurfaceElevated = Color(0xFFEAE4EE);
+  static const lightSurfaceContainer = Color(0xFFE4EBE1);
+  static const lightSurfaceElevated = Color(0xFFEDF1E9);
 
   // Light theme text
-  static const lightText = Color(0xFF292431);
-  static const lightSubtleText = Color(0xFF77717D);
-  static const lightDisabledText = Color(0xFFAAA4B0);
+  static const lightText = Color(0xFF28332C);
+  static const lightSubtleText = Color(0xFF7D897F);
+  static const lightDisabledText = Color(0xFFADB6AD);
 
   // Light theme borders
-  static const lightBorder = Color(0xFFE4DEE8);
-  static const lightStrongBorder = Color(0xFFC9C0D0);
+  static const lightBorder = Color(0xFFDDE5DC);
+  static const lightStrongBorder = Color(0xFFBCCBBE);
 
   // Dark theme surfaces
-  static const darkBackground = Color(0xFF34303B);
-  static const darkSurface = Color(0xFF3B3543);
-  static const darkCard = Color(0xFF423B49);
-  static const darkSurfaceContainer = Color(0xFF494251);
-  static const darkSurfaceElevated = Color(0xFF514958);
+  static const darkBackground = Color(0xFF303B34);
+  static const darkSurface = Color(0xFF39473E);
+  static const darkCard = Color(0xFF435348);
+  static const darkSurfaceContainer = Color(0xFF4B5C4F);
+  static const darkSurfaceElevated = Color(0xFF566957);
 
   // Dark theme text
-  static const darkText = Color(0xFFF3EFF6);
-  static const darkSubtleText = Color(0xFFC0B8C7);
-  static const darkDisabledText = Color(0xFF89818F);
+  static const darkText = Color(0xFFF0F3EB);
+  static const darkSubtleText = Color(0xFFC2CDC0);
+  static const darkDisabledText = Color(0xFF9AA99A);
 
   // Dark theme borders
-  static const darkBorder = Color(0xFF554D5D);
-  static const darkStrongBorder = Color(0xFF71677B);
+  static const darkBorder = Color(0xFF586A5B);
+  static const darkStrongBorder = Color(0xFF788C78);
 
   // Semantic colors
-  static const lightSuccess = Color(0xFF54866A);
-  static const darkSuccess = Color(0xFF8CC49E);
+  static const lightSuccess = Color(0xFF52796F);
+  static const darkSuccess = Color(0xFFA0C5A8);
 
-  static const lightWarning = Color(0xFFB77932);
-  static const darkWarning = Color(0xFFFFC078);
+  static const lightWarning = Color(0xFF98743D);
+  static const darkWarning = Color(0xFFE2C48B);
 
-  static const lightError = Color(0xFFBA454F);
-  static const darkError = Color(0xFFFFB4AB);
+  static const lightError = Color(0xFFB84F4F);
+  static const darkError = Color(0xFFFFAAA3);
 
-  static const lightInfo = Color(0xFF477C9D);
-  static const darkInfo = Color(0xFF91C8E8);
+  static const lightInfo = Color(0xFF527D91);
+  static const darkInfo = Color(0xFF9CC7D8);
 
   // Habit calendar - Light
-  static const lightCalendarCompleted = purple;
+  static const lightCalendarCompleted = primaryGreen;
   static const lightCalendarCompletedForeground = Color(0xFFFFFFFF);
+
+  static const lightCalendarPending = Color(0xFFE1E8E1);
+  static const lightCalendarPendingForeground = Color(0xFF35423B);
 
   static const lightCalendarPartial = lightCalendarPending;
   static const lightCalendarPartialForeground = lightCalendarPendingForeground;
 
-  static const lightCalendarPending = Color(0xFFD9D5DE);
-  static const lightCalendarPendingForeground = Color(0xFF292431);
-
-  static const lightCalendarToday = Color(0xFF159A9A);
+  static const lightCalendarToday = primaryGreen;
 
   // Habit calendar - Dark
-  static const darkCalendarCompleted = purpleLight;
-  static const darkCalendarCompletedForeground = Color(0xFF292431);
+  static const darkCalendarCompleted = Color(0xFF91B5A5);
+  static const darkCalendarCompletedForeground = Color(0xFF192421);
+
+  static const darkCalendarPending = Color(0xFF465B52);
+  static const darkCalendarPendingForeground = Color(0xFFE8EFEB);
 
   static const darkCalendarPartial = darkCalendarPending;
   static const darkCalendarPartialForeground = darkCalendarPendingForeground;
 
-  static const darkCalendarPending = Color(0xFF716A79);
-  static const darkCalendarPendingForeground = Color(0xFFF3EFF6);
-
-  static const darkCalendarToday = Color(0xFF58C7C0);
+  static const darkCalendarToday = Color(0xFFD9B77E);
 }

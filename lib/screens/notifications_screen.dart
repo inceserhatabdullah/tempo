@@ -3,12 +3,10 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tempo/enums/main_tab.dart';
 import 'package:tempo/enums/notification_type.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/app_notification.dart';
 import 'package:tempo/providers/habit_providers.dart';
-import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/providers/notification_providers.dart';
 import 'package:tempo/providers/plan_providers.dart';
 import 'package:tempo/widgets/habit_template_title.dart';
@@ -32,16 +30,25 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
     if (!mounted || previousStates.isEmpty) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(localizations.notificationMarkedAllAsRead),
-        action: SnackBarAction(
-          label: localizations.notificationUndo,
-          onPressed: () {
-            unawaited(notifier.undoMarkAllAsRead(previousStates));
-          },
-        ),
-      ),
+    _showUndoSnackBar(
+      message: localizations.notificationMarkedAllAsRead,
+      undoLabel: localizations.notificationUndo,
+      onUndo: () {
+        unawaited(notifier.undoMarkAllAsRead(previousStates));
+      },
+    );
+  }
+
+  void _showUndoSnackBar({
+    required String message,
+    required String undoLabel,
+    required VoidCallback onUndo,
+  }) {
+    _showTimedUndoSnackBar(
+      context: context,
+      message: message,
+      undoLabel: undoLabel,
+      onUndo: onUndo,
     );
   }
 
@@ -80,16 +87,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
     if (!mounted || deletedNotifications.isEmpty) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(localizations.notificationAllDeleted),
-        action: SnackBarAction(
-          label: localizations.notificationUndo,
-          onPressed: () {
-            unawaited(notifier.undoDeleteAll(deletedNotifications));
-          },
-        ),
-      ),
+    _showUndoSnackBar(
+      message: localizations.notificationAllDeleted,
+      undoLabel: localizations.notificationUndo,
+      onUndo: () {
+        unawaited(notifier.undoDeleteAll(deletedNotifications));
+      },
     );
   }
 
@@ -108,211 +111,389 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-            child: Row(
-              children: [
-                IconButton(
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded),
-                ),
-                const Spacer(),
-                notificationsAsync.maybeWhen(
-                  data: (notifications) {
-                    if (notifications.isEmpty) {
-                      return const SizedBox.shrink();
-                    }
-
-                    return Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (notifications.any((n) => n.readAt == null))
-                          IconButton(
-                            icon: const Icon(Icons.done_all),
-                            tooltip: localizations.markAllAsRead,
-                            onPressed: _markAllAsRead,
-                          ),
-                        PopupMenuButton<String>(
-                          onSelected: (value) {
-                            if (value == 'delete_all') {
-                              _deleteAllNotifications();
-                            }
-                          },
-                          itemBuilder: (context) => [
-                            PopupMenuItem(
-                              value: 'delete_all',
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.delete_outline,
-                                    color: colors.error,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Text(localizations.notificationDeleteAll),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    );
-                  },
-                  orElse: () => const SizedBox.shrink(),
-                ),
-              ],
-            ),
+          _buildHeader(context, notificationsAsync, localizations, colors),
+          Divider(
+            height: 1,
+            color: colors.outlineVariant.withValues(alpha: 0.45),
           ),
-
-          const Divider(height: 1),
-
-          // Bildirim listesi
           Expanded(
             child: notificationsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (_, _) => Center(child: Text(localizations.errorGeneric)),
               data: (notifications) {
                 if (notifications.isEmpty) {
-                  return Center(child: Text(localizations.notificationsEmpty));
+                  return _buildEmptyState(context, localizations, colors);
                 }
 
-                final unreadCount = notifications
-                    .where((n) => n.readAt == null)
-                    .length;
-
-                final filteredNotifications = _showUnreadOnly
-                    ? notifications.where((n) => n.readAt == null).toList()
-                    : notifications;
-
-                final today = DateUtils.dateOnly(DateTime.now());
-                final yesterday = today.subtract(const Duration(days: 1));
-
-                final groups = <String, List<AppNotification>>{
-                  'today': [],
-                  'yesterday': [],
-                  'earlier': [],
-                };
-
-                for (final notification in filteredNotifications) {
-                  final date = DateUtils.dateOnly(notification.createdAt);
-
-                  if (date == today) {
-                    groups['today']!.add(notification);
-                  } else if (date == yesterday) {
-                    groups['yesterday']!.add(notification);
-                  } else {
-                    groups['earlier']!.add(notification);
-                  }
-                }
-
-                final groupTitles = {
-                  'today': localizations.notificationToday,
-                  'yesterday': localizations.notificationYesterday,
-                  'earlier': localizations.notificationEarlier,
-                };
-
-                return Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                      child: Row(
-                        children: [
-                          ChoiceChip(
-                            label: Text(localizations.notificationFilterAll),
-                            selected: !_showUnreadOnly,
-                            onSelected: (_) {
-                              setState(() => _showUnreadOnly = false);
-                            },
-                          ),
-                          const SizedBox(width: 8),
-                          ChoiceChip(
-                            label: Text(
-                              '${localizations.notificationFilterUnread} ($unreadCount)',
-                            ),
-                            selected: _showUnreadOnly,
-                            onSelected: (_) {
-                              setState(() => _showUnreadOnly = true);
-                            },
-                          ),
-                          const Spacer(),
-                          Text(
-                            localizations.notificationAllCount(
-                              filteredNotifications.length,
-                            ),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: filteredNotifications.isEmpty
-                          ? Center(
-                              child: Text(localizations.notificationsEmpty),
-                            )
-                          : SlidableAutoCloseBehavior(
-                              child: ListView(
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  4,
-                                  16,
-                                  12,
-                                ),
-                                children: [
-                                  for (final groupKey in groups.keys)
-                                    if (groups[groupKey]!.isNotEmpty) ...[
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          top: 16,
-                                          bottom: 8,
-                                        ),
-                                        child: Text(
-                                          groupTitles[groupKey]!,
-                                          style: theme.textTheme.titleSmall
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.w700,
-                                                color: colors.onSurface,
-                                              ),
-                                        ),
-                                      ),
-                                      ...groups[groupKey]!.map(
-                                        (notification) => Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: 8,
-                                          ),
-                                          child: _NotificationListItem(
-                                            key: ValueKey(notification.id),
-                                            notification: notification,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                      top: 16,
-                                      bottom: 8,
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        localizations.notificationRetentionInfo,
-                                        style: theme.textTheme.bodySmall
-                                            ?.copyWith(
-                                              color: colors.onSurfaceVariant,
-                                            ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                    ),
-                  ],
+                return _buildNotificationContent(
+                  context,
+                  notifications,
+                  localizations,
+                  theme,
+                  colors,
                 );
               },
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildHeader(
+    BuildContext context,
+    AsyncValue<List<AppNotification>> notificationsAsync,
+    AppLocalizations localizations,
+    ColorScheme colors,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+            onPressed: () => Navigator.of(context).pop(),
+            style: IconButton.styleFrom(
+              backgroundColor: colors.surfaceContainerLow,
+              foregroundColor: colors.onSurface,
+              fixedSize: const Size(44, 44),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            icon: const Icon(Icons.close_rounded),
+          ),
+          const Spacer(),
+          notificationsAsync.maybeWhen(
+            data: (notifications) {
+              if (notifications.isEmpty) {
+                return const SizedBox.shrink();
+              }
+
+              final hasUnread = notifications.any(
+                (notification) => notification.readAt == null,
+              );
+
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (hasUnread)
+                    IconButton(
+                      tooltip: localizations.markAllAsRead,
+                      onPressed: _markAllAsRead,
+                      style: IconButton.styleFrom(
+                        backgroundColor: colors.primaryContainer,
+                        foregroundColor: colors.onPrimaryContainer,
+                        fixedSize: const Size(44, 44),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      icon: const Icon(Icons.done_all_rounded, size: 21),
+                    ),
+                  if (hasUnread) const SizedBox(width: 8),
+                  PopupMenuButton<String>(
+                    tooltip: localizations.notificationDeleteAll,
+                    icon: const Icon(Icons.more_horiz_rounded),
+                    style: IconButton.styleFrom(
+                      backgroundColor: colors.surfaceContainerLow,
+                      foregroundColor: colors.onSurface,
+                      fixedSize: const Size(44, 44),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    onSelected: (value) {
+                      if (value == 'delete_all') {
+                        _deleteAllNotifications();
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        value: 'delete_all',
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.delete_sweep_outlined,
+                              color: colors.error,
+                              size: 21,
+                            ),
+                            const SizedBox(width: 12),
+                            Text(localizations.notificationDeleteAll),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            },
+            orElse: () => const SizedBox.shrink(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNotificationContent(
+    BuildContext context,
+    List<AppNotification> notifications,
+    AppLocalizations localizations,
+    ThemeData theme,
+    ColorScheme colors,
+  ) {
+    final unreadCount = notifications
+        .where((notification) => notification.readAt == null)
+        .length;
+
+    final filteredNotifications = _showUnreadOnly
+        ? notifications
+              .where((notification) => notification.readAt == null)
+              .toList()
+        : notifications;
+
+    final today = DateUtils.dateOnly(DateTime.now());
+    final yesterday = today.subtract(const Duration(days: 1));
+
+    final groups = <String, List<AppNotification>>{
+      'today': [],
+      'yesterday': [],
+      'earlier': [],
+    };
+
+    for (final notification in filteredNotifications) {
+      final date = DateUtils.dateOnly(notification.createdAt);
+
+      if (date == today) {
+        groups['today']!.add(notification);
+      } else if (date == yesterday) {
+        groups['yesterday']!.add(notification);
+      } else {
+        groups['earlier']!.add(notification);
+      }
+    }
+
+    final groupTitles = {
+      'today': localizations.notificationToday,
+      'yesterday': localizations.notificationYesterday,
+      'earlier': localizations.notificationEarlier,
+    };
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: _buildFilter(
+                  label: localizations.notificationFilterAll,
+                  icon: Icons.notifications_none_rounded,
+                  selected: !_showUnreadOnly,
+                  onTap: () {
+                    setState(() => _showUnreadOnly = false);
+                  },
+                  colors: colors,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildFilter(
+                  label:
+                      '${localizations.notificationFilterUnread} ($unreadCount)',
+                  icon: Icons.mark_email_unread_outlined,
+                  selected: _showUnreadOnly,
+                  onTap: () {
+                    setState(() => _showUnreadOnly = true);
+                  },
+                  colors: colors,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 0, 18, 4),
+          child: Row(
+            children: [
+              Text(
+                localizations.notificationAllCount(
+                  filteredNotifications.length,
+                ),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: filteredNotifications.isEmpty
+              ? _buildEmptyState(
+                  context,
+                  localizations,
+                  colors,
+                  unreadOnly: true,
+                )
+              : SlidableAutoCloseBehavior(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    children: [
+                      for (final groupKey in groups.keys)
+                        if (groups[groupKey]!.isNotEmpty) ...[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: 16,
+                              bottom: 10,
+                              left: 2,
+                            ),
+                            child: Row(
+                              children: [
+                                Text(
+                                  groupTitles[groupKey]!,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: colors.onSurface,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Divider(
+                                    color: colors.outlineVariant.withValues(
+                                      alpha: 0.4,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          ...groups[groupKey]!.map(
+                            (notification) => Padding(
+                              padding: const EdgeInsets.only(bottom: 9),
+                              child: _NotificationListItem(
+                                key: ValueKey(notification.id),
+                                notification: notification,
+                              ),
+                            ),
+                          ),
+                        ],
+                      Padding(
+                        padding: const EdgeInsets.only(top: 18, bottom: 8),
+                        child: Center(
+                          child: Text(
+                            localizations.notificationRetentionInfo,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFilter({
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+    required ColorScheme colors,
+  }) {
+    return Material(
+      color: selected ? colors.primaryContainer : colors.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected
+                  ? colors.primary.withValues(alpha: 0.25)
+                  : colors.outlineVariant.withValues(alpha: 0.35),
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 17,
+                color: selected
+                    ? colors.onPrimaryContainer
+                    : colors.onSurfaceVariant,
+              ),
+              const SizedBox(width: 7),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected
+                        ? colors.onPrimaryContainer
+                        : colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(
+    BuildContext context,
+    AppLocalizations localizations,
+    ColorScheme colors, {
+    bool unreadOnly = false,
+  }) {
+    final theme = Theme.of(context);
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 76,
+              height: 76,
+              decoration: BoxDecoration(
+                color: colors.primaryContainer,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                unreadOnly
+                    ? Icons.mark_email_read_outlined
+                    : Icons.notifications_none_rounded,
+                size: 34,
+                color: colors.onPrimaryContainer,
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text(
+              localizations.notificationsEmpty,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: colors.onSurface,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -333,7 +514,7 @@ class _NotificationListItem extends ConsumerWidget {
     final isUnread = notification.readAt == null;
     final isHabit = notification.type == NotificationType.habit;
 
-    final (String text, VoidCallback? openSource) = switch (notification.type) {
+    final text = switch (notification.type) {
       NotificationType.habit => _resolveHabit(ref, localizations),
       NotificationType.plan => _resolvePlan(ref, localizations),
     };
@@ -350,8 +531,22 @@ class _NotificationListItem extends ConsumerWidget {
       key: ValueKey(notification.id),
       endActionPane: ActionPane(
         motion: const DrawerMotion(),
-        extentRatio: 0.28,
+        extentRatio: 0.65,
         children: [
+          SlidableAction(
+            onPressed: (_) async {
+              await notifier.setReadState(notification.id, isRead: isUnread);
+            },
+            backgroundColor: colors.primary,
+            foregroundColor: colors.onPrimary,
+            icon: isUnread
+                ? Icons.mark_email_read_outlined
+                : Icons.mark_email_unread_outlined,
+            label: isUnread
+                ? localizations.notificationMarkAsRead
+                : localizations.notificationMarkAsUnread,
+            borderRadius: BorderRadius.circular(14),
+          ),
           SlidableAction(
             onPressed: (_) async {
               final deleted = await notifier.deleteNotification(
@@ -360,175 +555,169 @@ class _NotificationListItem extends ConsumerWidget {
 
               if (!context.mounted || deleted == null) return;
 
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(localizations.notificationDeleted),
-                  action: SnackBarAction(
-                    label: localizations.notificationUndo,
-                    onPressed: () {
-                      unawaited(notifier.undoDelete(deleted));
-                    },
-                  ),
-                ),
+              _showTimedUndoSnackBar(
+                context: context,
+                message: localizations.notificationDeleted,
+                undoLabel: localizations.notificationUndo,
+                onUndo: () {
+                  unawaited(notifier.undoDelete(deleted));
+                },
               );
             },
             backgroundColor: colors.error,
             foregroundColor: colors.onError,
-            icon: Icons.delete_outline,
+            icon: Icons.delete_outline_rounded,
             label: localizations.notificationDelete,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
         ],
       ),
       child: Material(
-        color: isUnread ? colors.surfaceContainerLow : colors.surface,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () {
-            notifier.markAsRead(notification.id);
-
-            if (openSource == null) return;
-
-            openSource();
-            Navigator.of(context).pop();
-          },
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: isUnread
-                    ? colors.primary.withValues(alpha: 0.18)
-                    : colors.outlineVariant.withValues(alpha: 0.35),
-              ),
+        color: isUnread
+            ? colors.primaryContainer.withValues(alpha: 0.38)
+            : colors.surfaceContainerLow.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(17),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(
+              color: isUnread
+                  ? colors.primary.withValues(alpha: 0.25)
+                  : colors.outlineVariant.withValues(alpha: 0.35),
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: iconColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    isHabit ? Icons.spa_outlined : Icons.event_note_outlined,
-                    size: 22,
-                    color: iconColor,
-                  ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: iconColor.withValues(alpha: 0.13),
+                  borderRadius: BorderRadius.circular(15),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        text,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: isUnread
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                          height: 1.4,
-                          color: colors.onSurface,
-                        ),
+                child: Icon(
+                  isHabit
+                      ? Icons.track_changes_rounded
+                      : Icons.calendar_month_rounded,
+                  size: 23,
+                  color: iconColor,
+                ),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      text,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: isUnread
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        height: 1.4,
+                        color: colors.onSurface,
                       ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.access_time_rounded,
-                            size: 13,
-                            color: colors.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
+                    ),
+                    const SizedBox(height: 9),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.schedule_rounded,
+                          size: 14,
+                          color: colors.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
                             '${materialLocalizations.formatShortDate(createdAt)} · $timeLabel',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colors.onSurfaceVariant,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
-                        ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              if (isUnread) ...[
+                const SizedBox(width: 10),
+                Container(
+                  width: 9,
+                  height: 9,
+                  decoration: BoxDecoration(
+                    color: colors.primary,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: colors.primary.withValues(alpha: 0.25),
+                        blurRadius: 5,
+                        spreadRadius: 1,
                       ),
                     ],
                   ),
                 ),
-                if (isUnread) ...[
-                  const SizedBox(width: 10),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 5),
-                    child: Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: colors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ],
               ],
-            ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  (String, VoidCallback?) _resolveHabit(
-    WidgetRef ref,
-    AppLocalizations localizations,
-  ) {
+  String _resolveHabit(WidgetRef ref, AppLocalizations localizations) {
     final habits = ref.watch(allHabitsProvider).value ?? const [];
     final habit = habits
-        .where((h) => h.id == notification.sourceId)
+        .where((habit) => habit.id == notification.sourceId)
         .firstOrNull;
 
     if (habit == null) {
-      return (localizations.notificationSourceMissing, null);
+      return localizations.notificationSourceMissing;
     }
 
-    final text = localizations.notificationHabitText(
-      localizations.habitTitle(habit),
-    );
-
-    if (habit.archivedAt != null) return (text, null);
-
-    return (
-      text,
-      () {
-        ref
-            .read(selectedPastHabitDateProvider.notifier)
-            .select(DateTime.parse(notification.dateKey));
-
-        ref.read(selectedMainTabProvider.notifier).select(MainTab.habit);
-      },
-    );
+    return localizations.notificationHabitText(localizations.habitTitle(habit));
   }
 
-  (String, VoidCallback?) _resolvePlan(
-    WidgetRef ref,
-    AppLocalizations localizations,
-  ) {
+  String _resolvePlan(WidgetRef ref, AppLocalizations localizations) {
     final plans =
         ref.watch(plansForDateProvider(notification.dateKey)).value ?? const [];
 
-    final plan = plans.where((p) => p.id == notification.sourceId).firstOrNull;
+    final plan = plans
+        .where((plan) => plan.id == notification.sourceId)
+        .firstOrNull;
 
     if (plan == null) {
-      return (localizations.notificationSourceMissing, null);
+      return localizations.notificationSourceMissing;
     }
 
-    return (
-      localizations.notificationPlanText(plan.title),
-      () {
-        ref
-            .read(selectedPlanDateProvider.notifier)
-            .select(DateTime.parse(plan.dateKey));
-
-        ref.read(selectedMainTabProvider.notifier).select(MainTab.plan);
-      },
-    );
+    return localizations.notificationPlanText(plan.title);
   }
+}
+
+void _showTimedUndoSnackBar({
+  required BuildContext context,
+  required String message,
+  required String undoLabel,
+  required VoidCallback onUndo,
+}) {
+  final messenger = ScaffoldMessenger.of(context);
+
+  messenger.clearSnackBars();
+
+  final controller = messenger.showSnackBar(
+    SnackBar(
+      content: Text(message),
+      duration: const Duration(seconds: 2),
+      action: SnackBarAction(label: undoLabel, onPressed: onUndo),
+    ),
+  );
+
+  Timer(const Duration(seconds: 2), () {
+    controller.close();
+  });
 }

@@ -7,12 +7,12 @@ extension AppNotificationRowMapper on AppNotificationRow {
   AppNotification toModel() {
     return AppNotification(
       id: id,
-      // The type is stored as text; convert it back to the enum by name.
       type: NotificationType.values.byName(type),
       sourceId: sourceId,
       dateKey: dateKey,
       createdAt: createdAt,
       readAt: readAt,
+      dismissedAt: dismissedAt,
     );
   }
 }
@@ -26,6 +26,7 @@ extension AppNotificationModelMapper on AppNotification {
       dateKey: Value(dateKey),
       createdAt: Value(createdAt),
       readAt: Value(readAt),
+      dismissedAt: Value(dismissedAt),
     );
   }
 }

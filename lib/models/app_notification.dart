@@ -8,6 +8,7 @@ class AppNotification {
     required this.dateKey,
     required this.createdAt,
     this.readAt,
+    this.dismissedAt,
   });
 
   final String id;
@@ -16,4 +17,5 @@ class AppNotification {
   final String dateKey;
   final DateTime createdAt;
   final DateTime? readAt;
+  final DateTime? dismissedAt;
 }

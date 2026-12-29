@@ -12,17 +12,21 @@ class AppNotificationsTable extends Table {
 
   /// Id of the habit or plan that produced this notification.
   TextColumn get sourceId => text()();
+
   TextColumn get dateKey => text()();
+
   DateTimeColumn get createdAt => dateTime()();
 
-  /// Null means unread. Message text is not stored; it is built in the
-  /// active locale at display time.
+  /// Null means unread.
   DateTimeColumn get readAt => dateTime().nullable()();
+
+  /// Null means visible. Non-null means dismissed by the user.
+  DateTimeColumn get dismissedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
 
-  /// Business rule: at most one notification per (type, source, day).
+  /// At most one notification per (type, source, day).
   @override
   List<Set<Column>> get uniqueKeys => [
     {type, sourceId, dateKey},

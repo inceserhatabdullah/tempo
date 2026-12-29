@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tempo/functions/date_key.dart';
@@ -13,24 +15,28 @@ final appNotificationNotifierProvider =
       AppNotificationNotifier.new,
     );
 
-/// Adds reminders whose time has passed to the in-app notification list.
-/// It does not depend on the system notification switch on purpose:
-/// the list must also fill when system notifications are off.
 final dueNotificationSyncProvider = FutureProvider<void>((ref) async {
-  // Rebuild when the app returns to the foreground. Invalidating the plans
-  // provider also refreshes the "today" it was built with.
-  final lifecycleListener = AppLifecycleListener(
-    onResume: () => ref.invalidate(upcomingPlansProvider),
+  final timer = Timer.periodic(
+    const Duration(seconds: 30),
+    (_) => ref.invalidateSelf(),
   );
-  ref.onDispose(lifecycleListener.dispose);
+
+  final lifecycleListener = AppLifecycleListener(
+    onResume: () => ref.invalidateSelf(),
+  );
+
+  ref.onDispose(() {
+    timer.cancel();
+    lifecycleListener.dispose();
+  });
 
   final now = DateTime.now();
-  final habits = ref.watch(activeHabitsProvider).value;
-  final todayLogs = ref.watch(habitLogsForDateProvider(dateKeyof(now))).value;
-  final plans = ref.watch(upcomingPlansProvider).value;
+  final todayKey = dateKeyof(now);
 
-  // Wait until all streams have emitted.
-  if (habits == null || todayLogs == null || plans == null) return;
+  // Wait for the database-backed providers to finish loading.
+  final habits = await ref.watch(activeHabitsProvider.future);
+  final todayLogs = await ref.watch(habitLogsForDateProvider(todayKey).future);
+  final plans = await ref.watch(upcomingPlansProvider.future);
 
   final candidates = const DueNotificationPlanner().plan(
     habits: habits,
@@ -45,7 +51,7 @@ final dueNotificationSyncProvider = FutureProvider<void>((ref) async {
 });
 
 final appNotificationsProvider = StreamProvider<List<AppNotification>>(
-  (ref)  => ref.watch(notificationRepositoryProvider).watchNotifications(),
+  (ref) => ref.watch(notificationRepositoryProvider).watchNotifications(),
 );
 
 final unreadNotificationCountProvider = StreamProvider<int>(

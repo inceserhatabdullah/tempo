@@ -892,6 +892,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re making progress. Keep going and complete your goals!'**
   String get dailyProgressInProgressMessage;
+
+  /// No description provided for @notificationMarkAsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get notificationMarkAsRead;
+
+  /// No description provided for @notificationMarkAsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as unread'**
+  String get notificationMarkAsUnread;
 }
 
 class _AppLocalizationsDelegate

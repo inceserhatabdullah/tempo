@@ -189,5 +189,7 @@
   "homeMotivationTitle": "Small steps every day",
   "homeMotivationDescription": "Lead to big changes.",
   "dailyProgressNotStartedMessage": "Every small step counts. Pick a habit and get started!",
-"dailyProgressInProgressMessage": "You're making progress. Keep going and complete your goals!"
+"dailyProgressInProgressMessage": "You're making progress. Keep going and complete your goals!",
+  "notificationMarkAsRead": "Mark as read",
+  "notificationMarkAsUnread": "Mark as unread"
 }

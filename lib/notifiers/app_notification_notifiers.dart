@@ -9,6 +9,20 @@ class AppNotificationNotifier extends Notifier<void> {
   @override
   void build() {}
 
+  Future<void> removeDismissedHabitNotification({
+    required String habitId,
+    required String dateKey,
+  }) {
+    return ref
+        .read(notificationRepositoryProvider)
+        .removeDismissedHabitNotification(habitId: habitId, dateKey: dateKey);
+  }
+
+  Future<void> setReadState(String notificationId, {required bool isRead}) {
+    final repository = ref.read(notificationRepositoryProvider);
+    return repository.setReadState(notificationId, isRead: isRead);
+  }
+
   /// Saves candidates that are not already in the list.
   Future<void> addDueNotifications(
     List<NotificationCandidate> candidates,

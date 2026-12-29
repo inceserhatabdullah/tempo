@@ -210,5 +210,7 @@
 
    "dashboardThisWeek": "Haftalık",
   "dashboardThisYear": "Yıllık",
-  "dashboardThisMonthly": "Aylık"
+  "dashboardThisMonthly": "Aylık",
+   "notificationMarkAsRead": "Okundu olarak işaretle",
+  "notificationMarkAsUnread": "Okunmadı olarak işaretle"
 }

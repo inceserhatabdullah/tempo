@@ -5,7 +5,9 @@ import 'package:tempo/models/habit_log.dart';
 import 'package:tempo/notifiers/daily_reward_notifiers.dart';
 import 'package:tempo/providers/database_providers.dart';
 import 'package:tempo/providers/habit_providers.dart';
+import 'package:tempo/providers/notification_providers.dart';
 import 'package:uuid/uuid.dart';
+import 'package:flutter/foundation.dart';
 
 final habitProviderNotifier = NotifierProvider<HabitNotifier, void>(
   HabitNotifier.new,
@@ -126,16 +128,31 @@ class HabitNotifier extends Notifier<void> {
 
     if (isCustomHabit && trimmedTitle.isEmpty) return false;
 
+    final List<int> updatedTargetDays = targetDays == null
+        ? habit.targetDays
+        : List<int>.unmodifiable(targetDays);
+
+    final reminderSettingsChanged =
+        habit.reminderMinutes != reminderMinutes ||
+        !listEquals(habit.targetDays, updatedTargetDays);
+
     final updatedHabit = habit.copyWith(
       title: isCustomHabit ? trimmedTitle : habit.title,
       reminderMinutes: reminderMinutes,
-      targetDays: targetDays == null
-          ? habit.targetDays
-          : List.unmodifiable(targetDays),
+      targetDays: updatedTargetDays,
       updatedAt: DateTime.now(),
     );
 
     await ref.read(habitRepositoryProvider).updateHabit(updatedHabit);
+
+    if (reminderSettingsChanged) {
+      await ref
+          .read(appNotificationNotifierProvider.notifier)
+          .removeDismissedHabitNotification(
+            habitId: habit.id,
+            dateKey: dateKeyof(DateTime.now()),
+          );
+    }
 
     await ref
         .read(dailyRewardNotifierProvider.notifier)

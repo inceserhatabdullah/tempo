@@ -24,7 +24,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'tempo'));
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -39,6 +39,13 @@ class AppDatabase extends _$AppDatabase {
 
       if (from >= 2 && from < 5) {
         await m.alterTable(TableMigration(dailyRewardsTable));
+      }
+
+      if (from < 6) {
+        await m.addColumn(
+          appNotificationsTable,
+          appNotificationsTable.dismissedAt,
+        );
       }
     },
     beforeOpen: (details) async {

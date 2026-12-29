@@ -4,10 +4,16 @@ import 'package:tempo/enums/main_tab.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/notifiers/daily_reward_notifiers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
+import 'package:tempo/providers/notification_providers.dart';
+import 'package:tempo/providers/settings_providers.dart';
 import 'package:tempo/screens/home_screen.dart';
 import 'package:tempo/screens/plan_screen.dart';
+import 'package:tempo/services/notification_service.dart';
 import 'package:tempo/widgets/app_top_bar.dart';
 import 'package:tempo/widgets/daily_reward_celebration_dialog.dart';
+import 'package:tempo/widgets/notification_bell_button.dart';
+
+import 'dart:async';
 
 class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
@@ -19,6 +25,54 @@ class MainScreen extends ConsumerStatefulWidget {
 class _MainScreenState extends ConsumerState<MainScreen> {
   final _homeNavigatorKey = GlobalKey<NavigatorState>();
   final _planNavigatorKey = GlobalKey<NavigatorState>();
+
+  bool _isNotificationsDialogOpen = false;
+
+  late final NotificationService _notificationService;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _notificationService = ref.read(notificationServiceProvider);
+    _notificationService.onNotificationTap = _openNotificationsFromNotification;
+
+    if (_notificationService.consumePendingNotificationTap()) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          unawaited(_openNotificationsFromNotification());
+        }
+      });
+    }
+  }
+
+  Future<void> _openNotificationsFromNotification() async {
+    if (!mounted || _isNotificationsDialogOpen) return;
+
+    _isNotificationsDialogOpen = true;
+
+    try {
+      ref.invalidate(dueNotificationSyncProvider);
+
+      try {
+        await ref.read(dueNotificationSyncProvider.future);
+      } catch (error, stackTrace) {
+        debugPrintStack(stackTrace: stackTrace);
+      }
+
+      if (!mounted) return;
+
+      await showNotificationsDialog(context);
+    } finally {
+      _isNotificationsDialogOpen = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _notificationService.onNotificationTap = null;
+    super.dispose();
+  }
 
   Widget _buildTabNavigator({
     required GlobalKey<NavigatorState> navigatorKey,

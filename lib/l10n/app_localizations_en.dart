@@ -450,4 +450,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dailyProgressInProgressMessage =>
       'You\'re making progress. Keep going and complete your goals!';
+
+  @override
+  String get notificationMarkAsRead => 'Mark as read';
+
+  @override
+  String get notificationMarkAsUnread => 'Mark as unread';
 }

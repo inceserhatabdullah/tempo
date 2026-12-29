@@ -1,30 +1,57 @@
+import 'dart:async';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:tempo/models/habit_reminder.dart';
+import 'package:tempo/models/plan_reminder.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
-import 'package:tempo/models/plan_reminder.dart';
 
 /// Wraps the local notification plugin.
 class NotificationService {
   static const _habitReminderIdLimit = 100;
   static const _planReminderIdStart = 1000;
   static const _maxPlanReminders = 40;
+  static const _openNotificationsPayload = 'open_notifications';
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
   Future<void> _queue = Future.value();
 
+  Future<void> Function()? onNotificationTap;
+
+  bool _pendingNotificationTap = false;
+
+  bool consumePendingNotificationTap() {
+    final pending = _pendingNotificationTap;
+    _pendingNotificationTap = false;
+    return pending;
+  }
+
+  Future<void> _handleNotificationResponse(
+    NotificationResponse response,
+  ) async {
+    if (response.payload != _openNotificationsPayload) return;
+
+    final callback = onNotificationTap;
+
+    if (callback == null) {
+      _pendingNotificationTap = true;
+      return;
+    }
+
+    await callback();
+  }
+
   Future<void> initialize() async {
-    // Scheduling needs the device time zone.
     tz_data.initializeTimeZones();
+
     final timeZone = await FlutterTimezone.getLocalTimezone();
     tz.setLocalLocation(tz.getLocation(timeZone.identifier));
 
     const settings = InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      // Permissions are requested later, not at app launch.
       iOS: DarwinInitializationSettings(
         requestAlertPermission: false,
         requestBadgePermission: false,
@@ -32,7 +59,21 @@ class NotificationService {
       ),
     );
 
-    await _plugin.initialize(settings: settings);
+    await _plugin.initialize(
+      settings: settings,
+      onDidReceiveNotificationResponse: (response) {
+        unawaited(_handleNotificationResponse(response));
+      },
+    );
+
+    // Handles a notification tap that launched the terminated app.
+    final launchDetails = await _plugin.getNotificationAppLaunchDetails();
+
+    if (launchDetails?.didNotificationLaunchApp == true &&
+        launchDetails?.notificationResponse?.payload ==
+            _openNotificationsPayload) {
+      _pendingNotificationTap = true;
+    }
   }
 
   /// Returns true if the user allows notifications.
@@ -41,6 +82,7 @@ class NotificationService {
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
         >();
+
     if (android != null) {
       return await android.requestNotificationsPermission() ?? false;
     }
@@ -49,6 +91,7 @@ class NotificationService {
         .resolvePlatformSpecificImplementation<
           IOSFlutterLocalNotificationsPlugin
         >();
+
     return await ios?.requestPermissions(
           alert: true,
           badge: true,
@@ -71,6 +114,7 @@ class NotificationService {
 
     for (final (index, reminder) in reminders.indexed) {
       final (:title, :body) = textFor(reminder);
+
       await _plugin.zonedSchedule(
         id: index,
         title: title,
@@ -78,12 +122,14 @@ class NotificationService {
         scheduledDate: tz.TZDateTime.from(reminder.scheduledAt, tz.local),
         notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: _openNotificationsPayload,
       );
     }
   }
 
   Future<void> _cancelHabitReminders() async {
     final pending = await _plugin.pendingNotificationRequests();
+
     for (final request in pending) {
       if (request.id < _habitReminderIdLimit) {
         await _plugin.cancel(id: request.id);
@@ -149,6 +195,7 @@ class NotificationService {
         scheduledDate: tz.TZDateTime.from(reminder.scheduledAt, tz.local),
         notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: _openNotificationsPayload,
       );
     }
   }
