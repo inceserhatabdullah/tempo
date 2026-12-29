@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/plan_item.dart';
+import 'package:tempo/theme/app_radius.dart';
 
 class PlanCard extends StatelessWidget {
   const PlanCard({
@@ -44,7 +45,7 @@ class PlanCard extends StatelessWidget {
       elevation: 0,
       color: colors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.5)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -79,7 +80,6 @@ class PlanCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w600,
-                        decoration: isDone ? TextDecoration.lineThrough : null,
                         color: isDone
                             ? colors.onSurfaceVariant
                             : colors.onSurface,

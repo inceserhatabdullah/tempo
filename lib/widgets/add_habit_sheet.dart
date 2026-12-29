@@ -21,9 +21,13 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
   final _titleController = TextEditingController();
 
   TimeOfDay _reminderTime = const TimeOfDay(hour: 21, minute: 0);
+
   int get _reminderMinutes => _reminderTime.hour * 60 + _reminderTime.minute;
+
   bool get _isEditing => widget.habit != null;
   bool get _isTemplateHabit => widget.habit?.templateKey != null;
+
+  List<int> targetDays = const [1, 2, 3, 4, 5, 6, 7];
 
   @override
   void initState() {
@@ -85,15 +89,13 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
       context: context,
       initialTime: _reminderTime,
     );
-    // The sheet may have been closed while the picker was open.
+
     if (picked == null || !mounted) return;
 
     setState(() {
       _reminderTime = picked;
     });
   }
-
-  List<int> targetDays = const [1, 2, 3, 4, 5, 6, 7];
 
   @override
   void dispose() {
@@ -105,89 +107,99 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     final usedKeys = (ref.watch(activeHabitsProvider).value ?? const [])
         .map((habit) => habit.templateKey)
         .toSet();
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        0,
-        16,
-        16 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              _isEditing
-                  ? localizations.editHabitTitle
-                  : localizations.addHabitTitle,
-              style: theme.textTheme.titleLarge,
-            ),
-            const SizedBox(height: 16),
-
-            // Template titles are localized and read-only.
-            if (_isTemplateHabit) ...[
+    return Material(
+      color: colors.surface,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          0,
+          16,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Text(
-                localizations.templateTitle(
-                  HabitTemplate.values.byName(widget.habit!.templateKey!),
-                ),
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-            ],
-
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.schedule),
-              title: Text(localizations.reminderTimeLabel),
-              trailing: Text(_reminderTime.format(context)),
-              onTap: _pickReminderTime,
-            ),
-            const SizedBox(height: 16),
-
-            if (!_isEditing) ...[
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final template in HabitTemplate.values)
-                    ActionChip(
-                      label: Text(localizations.templateTitle(template)),
-                      onPressed: usedKeys.contains(template.name)
-                          ? null
-                          : () => _addTemplate(
-                              template,
-                              localizations.templateTitle(template),
-                            ),
-                    ),
-                ],
+                _isEditing
+                    ? localizations.editHabitTitle
+                    : localizations.addHabitTitle,
+                style: theme.textTheme.titleLarge,
               ),
               const SizedBox(height: 16),
-            ],
 
-            if (!_isTemplateHabit) ...[
-              TextField(
-                controller: _titleController,
-                autofocus: !_isEditing,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _save(),
-                decoration: InputDecoration(
-                  labelText: localizations.habitNameLabel,
-                  border: const OutlineInputBorder(),
+              if (_isTemplateHabit) ...[
+                Text(
+                  localizations.templateTitle(
+                    HabitTemplate.values.byName(widget.habit!.templateKey!),
+                  ),
+                  style: theme.textTheme.titleMedium,
                 ),
+                const SizedBox(height: 8),
+              ],
+
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.schedule, color: colors.primary),
+                title: Text(localizations.reminderTimeLabel),
+                trailing: Text(
+                  _reminderTime.format(context),
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                onTap: _pickReminderTime,
               ),
               const SizedBox(height: 16),
-            ],
 
-            FilledButton(
-              onPressed: _save,
-              child: Text(localizations.saveButton),
-            ),
-          ],
+              if (!_isEditing) ...[
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final template in HabitTemplate.values)
+                      ActionChip(
+                        label: Text(localizations.templateTitle(template)),
+                        onPressed: usedKeys.contains(template.name)
+                            ? null
+                            : () => _addTemplate(
+                                template,
+                                localizations.templateTitle(template),
+                              ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+              ],
+
+              if (!_isTemplateHabit) ...[
+                TextField(
+                  controller: _titleController,
+                  autofocus: !_isEditing,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _save(),
+                  decoration: InputDecoration(
+                    labelText: localizations.habitNameLabel,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+
+              FilledButton(
+                onPressed: _save,
+                child: Text(localizations.saveButton),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -48,6 +48,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Future<void> _deleteAllNotifications() async {
     final localizations = AppLocalizations.of(context);
     final notifier = ref.read(appNotificationNotifierProvider.notifier);
+    final colors = Theme.of(context).colorScheme;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -64,8 +65,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(dialogContext).colorScheme.error,
-              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+              backgroundColor: colors.error,
+              foregroundColor: colors.onError,
             ),
             child: Text(localizations.notificationDeleteAll),
           ),
@@ -94,6 +95,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final localizations = AppLocalizations.of(context);
     final notificationsAsync = ref.watch(appNotificationsProvider);
 
@@ -127,10 +130,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                         value: 'delete_all',
                         child: Row(
                           children: [
-                            Icon(
-                              Icons.delete_outline,
-                              color: Theme.of(context).colorScheme.error,
-                            ),
+                            Icon(Icons.delete_outline, color: colors.error),
                             const SizedBox(width: 12),
                             Text(localizations.notificationDeleteAll),
                           ],
@@ -216,8 +216,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       localizations.notificationAllCount(
                         filteredNotifications.length,
                       ),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -239,15 +239,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                   ),
                                   child: Text(
                                     groupTitles[groupKey]!,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleSmall
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.w700,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurface,
-                                        ),
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: colors.onSurface,
+                                    ),
                                   ),
                                 ),
                                 ...groups[groupKey]!.map(
@@ -268,12 +263,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                               child: Center(
                                 child: Text(
                                   localizations.notificationRetentionInfo,
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurfaceVariant,
-                                      ),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  ),
                                 ),
                               ),
                             ),
@@ -353,9 +345,9 @@ class _NotificationListItem extends ConsumerWidget {
       ),
       child: Material(
         color: isUnread ? colors.surfaceContainerLow : colors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           onTap: () {
             notifier.markAsRead(notification.id);
 
@@ -364,8 +356,16 @@ class _NotificationListItem extends ConsumerWidget {
             openSource();
             Navigator.of(context).pop();
           },
-          child: Padding(
+          child: Container(
             padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: isUnread
+                    ? colors.primary.withValues(alpha: 0.18)
+                    : colors.outlineVariant.withValues(alpha: 0.35),
+              ),
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

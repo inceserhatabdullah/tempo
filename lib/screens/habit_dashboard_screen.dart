@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tempo/enums/calendar_day_status.dart';
 import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/habit.dart';
@@ -7,6 +8,8 @@ import 'package:tempo/models/habit_dashboard.dart';
 import 'package:tempo/notifiers/habit_notifiers.dart';
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/services/habit_dashboard_calculator.dart';
+import 'package:tempo/theme/app_theme_extension.dart';
+import 'package:tempo/widgets/calendar_day_cell.dart';
 import 'package:tempo/widgets/habit_template_title.dart';
 import 'package:tempo/widgets/show_app_time_picker.dart';
 
@@ -65,6 +68,10 @@ class _HabitDashboardScreenState extends ConsumerState<HabitDashboardScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
             child: Text(l10n.habitDelete),
           ),
         ],
@@ -88,6 +95,7 @@ class _HabitDashboardScreenState extends ConsumerState<HabitDashboardScreen> {
 
         return StatefulBuilder(
           builder: (context, setDialogState) {
+            final colors = Theme.of(context).colorScheme;
             final years = List.generate(
               today.year - 2020 + 1,
               (index) => 2020 + index,
@@ -145,16 +153,14 @@ class _HabitDashboardScreenState extends ConsumerState<HabitDashboardScreen> {
                                   });
                                 },
                           style: OutlinedButton.styleFrom(
-                            backgroundColor: isSelected
-                                ? const Color(0xFF7935C4)
+                            backgroundColor: isSelected ? colors.primary : null,
+                            foregroundColor: isSelected
+                                ? colors.onPrimary
                                 : null,
-                            foregroundColor: isSelected ? Colors.white : null,
                             side: BorderSide(
                               color: isSelected
-                                  ? const Color(0xFF7935C4)
-                                  : Theme.of(context)
-                                        .colorScheme
-                                        .outlineVariant,
+                                  ? colors.primary
+                                  : colors.outlineVariant,
                             ),
                           ),
                           child: Text('$month'.padLeft(2, '0')),
@@ -296,6 +302,7 @@ class _ProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
     final materialL10n = MaterialLocalizations.of(context);
 
@@ -311,10 +318,13 @@ class _ProgressCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(28),
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF6B35B8), Color(0xFF8E72CC)],
+              colors: [
+                colors.primary,
+                Color.lerp(colors.primary, colors.secondary, 0.45)!,
+              ],
             ),
           ),
           child: Column(
@@ -357,7 +367,7 @@ class _ProgressCard extends StatelessWidget {
                         Icon(
                           Icons.notifications_none_rounded,
                           size: 15,
-                          color: theme.colorScheme.onSurfaceVariant,
+                          color: Colors.white.withValues(alpha: 0.85),
                         ),
                         const SizedBox(width: 5),
                         Text(
@@ -474,18 +484,18 @@ class _ProgressCard extends StatelessWidget {
           top: 8,
           left: 8,
           child: Material(
-            color: Colors.white,
+            color: colors.surface,
             shape: const CircleBorder(),
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: () => Navigator.of(context).pop(),
-              child: const SizedBox(
+              child: SizedBox(
                 width: 36,
                 height: 36,
                 child: Icon(
                   Icons.close_rounded,
                   size: 21,
-                  color: Color(0xFF6B35B8),
+                  color: colors.primary,
                 ),
               ),
             ),
@@ -556,22 +566,14 @@ class _DotCalendar extends StatelessWidget {
       materialL10n.narrowWeekdays.first,
     ];
 
-    const completedColor = Color(0xFF7935C4);
-    const pendingColor = Color(0xFFDCCCF0);
-
-    final createdDate = DateTime(
-      habit.createdAt.year,
-      habit.createdAt.month,
-      habit.createdAt.day,
-    );
+    final createdDate = DateUtils.dateOnly(habit.createdAt);
 
     final archivedDate = habit.archivedAt == null
         ? null
-        : DateTime(
-            habit.archivedAt!.year,
-            habit.archivedAt!.month,
-            habit.archivedAt!.day,
-          );
+        : DateUtils.dateOnly(habit.archivedAt!);
+
+    final appColors = theme.extension<AppThemeExtension>()!;
+    final todayDate = DateUtils.dateOnly(today);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 14, 10, 14),
@@ -616,9 +618,12 @@ class _DotCalendar extends StatelessWidget {
 
               final date = DateTime(start.year, start.month, dayIndex + 1);
 
+              final normalizedDate = DateUtils.dateOnly(date);
+
               final isWithinHabitLifetime =
-                  !date.isBefore(createdDate) &&
-                  (archivedDate == null || date.isBefore(archivedDate));
+                  !normalizedDate.isBefore(createdDate) &&
+                  (archivedDate == null ||
+                      normalizedDate.isBefore(archivedDate));
 
               final isScheduled =
                   isWithinHabitLifetime && habit.isActiveOn(date);
@@ -626,47 +631,24 @@ class _DotCalendar extends StatelessWidget {
               final isCompleted =
                   isScheduled && completedDateKeys.contains(dateKeyof(date));
 
-              final isToday = DateUtils.isSameDay(date, today);
+              final isToday = DateUtils.isSameDay(date, todayDate);
+              final isFuture = normalizedDate.isAfter(todayDate);
 
-              final backgroundColor = isCompleted
-                  ? completedColor
+              final status = isFuture
+                  ? CalendarDayStatus.none
+                  : isCompleted
+                  ? CalendarDayStatus.completed
                   : isScheduled
-                  ? pendingColor
-                  : Colors.transparent;
+                  ? CalendarDayStatus.notStarted
+                  : CalendarDayStatus.none;
 
-              final foregroundColor = isCompleted
-                  ? Colors.white
-                  : isScheduled
-                  ? const Color(0xFF55466A)
-                  : colors.onSurface;
-
-              return Center(
-                child: Tooltip(
-                  message: materialL10n.formatMediumDate(date),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    width: 29,
-                    height: 29,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: backgroundColor,
-                      border: isToday
-                          ? Border.all(
-                              color: const Color(0xFF54218A),
-                              width: 2.5,
-                            )
-                          : null,
-                    ),
-                    child: Text(
-                      '${date.day}',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: foregroundColor,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
+              return CalendarDayCell(
+                date: date,
+                status: status,
+                isToday: isToday,
+                isFuture: isFuture,
+                size: 34,
+                showTooltip: false,
               );
             },
           ),
@@ -675,9 +657,15 @@ class _DotCalendar extends StatelessWidget {
             alignment: WrapAlignment.center,
             spacing: 16,
             runSpacing: 10,
-            children: const [
-              _CalendarLegendItem(color: completedColor, label: 'Completed'),
-              _CalendarLegendItem(color: pendingColor, label: 'Not completed'),
+            children: [
+              _CalendarLegendItem(
+                color: appColors.calendarCompleted,
+                label: 'Completed',
+              ),
+              _CalendarLegendItem(
+                color: appColors.calendarPending,
+                label: 'Not completed',
+              ),
             ],
           ),
         ],

@@ -7,10 +7,10 @@ import 'package:tempo/notifiers/habit_notifiers.dart';
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/screens/habit_dashboard_screen.dart';
 import 'package:tempo/services/streak_calculator.dart';
-import 'package:tempo/widgets/habit_template_title.dart';
-import 'package:tempo/widgets/habit_tile.dart';
 import 'package:tempo/enums/habit_template.dart';
 import 'package:tempo/extensions/habit_template_icon.dart';
+import 'package:tempo/widgets/habit_template_title.dart';
+import 'package:tempo/widgets/habit_tile.dart';
 
 class HabitListItem extends ConsumerWidget {
   const HabitListItem({
@@ -27,10 +27,12 @@ class HabitListItem extends ConsumerWidget {
   final int index;
 
   void _openDashboard(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     showDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierColor: Colors.black.withValues(alpha: 0.48),
+      barrierColor: colorScheme.scrim.withValues(alpha: 0.48),
       builder: (dialogContext) {
         return Dialog(
           insetPadding: const EdgeInsets.symmetric(

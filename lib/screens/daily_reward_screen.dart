@@ -7,6 +7,7 @@ import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/daily_reward.dart';
 import 'package:tempo/notifiers/daily_reward_notifiers.dart';
 import 'package:tempo/providers/daily_reward_providers.dart';
+import 'package:tempo/theme/app_theme_extension.dart';
 import 'package:tempo/widgets/monthly_calendar.dart';
 
 import 'package:tempo/providers/habit_providers.dart' hide dailyRewardsProvider;
@@ -124,6 +125,7 @@ class _TodayProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final appColors = theme.extension<AppThemeExtension>()!;
 
     if (reward == null || reward!.plannedCount == 0) {
       return Card(
@@ -167,7 +169,9 @@ class _TodayProgressCard extends StatelessWidget {
         ? l10n.dailyProgressNotStarted
         : l10n.dailyProgressInProgress;
 
-    final color = isCompleted ? Colors.green : theme.colorScheme.primary;
+    final color = isCompleted
+        ? appColors.calendarCompleted
+        : appColors.calendarPartial;
 
     return Card(
       child: Padding(
@@ -247,6 +251,7 @@ class _WeeklyProgressOverview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final appColors = theme.extension<AppThemeExtension>()!;
 
     final rewardMap = {for (final reward in rewards) reward.dateKey: reward};
 
@@ -282,10 +287,10 @@ class _WeeklyProgressOverview extends StatelessWidget {
                 final hasProgress = hasPlan && reward.completedCount > 0;
 
                 final color = isCompleted
-                    ? Colors.green
+                    ? appColors.calendarCompleted
                     : hasProgress
-                    ? theme.colorScheme.primary
-                    : theme.colorScheme.onSurfaceVariant;
+                    ? appColors.calendarPartial
+                    : appColors.calendarPending;
 
                 final icon = isCompleted
                     ? Icons.check
@@ -355,6 +360,7 @@ class _MonthlyProgressCalendar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final appColors = theme.extension<AppThemeExtension>()!;
 
     final rewardMap = {for (final reward in rewards) reward.dateKey: reward};
 
@@ -414,17 +420,15 @@ class _MonthlyProgressCalendar extends StatelessWidget {
               runSpacing: 10,
               children: [
                 _CalendarLegend(
-                  color: Colors.green,
+                  color: appColors.calendarCompleted,
                   label: l10n.dailyProgressComplete,
                 ),
                 _CalendarLegend(
-                  color: theme.colorScheme.primary,
+                  color: appColors.calendarPartial,
                   label: l10n.dailyProgressInProgress,
                 ),
                 _CalendarLegend(
-                  color: theme.colorScheme.onSurfaceVariant.withValues(
-                    alpha: 0.45,
-                  ),
+                  color: appColors.calendarPending,
                   label: l10n.dailyProgressNotStarted,
                 ),
               ],
@@ -439,7 +443,7 @@ class _MonthlyProgressCalendar extends StatelessWidget {
                 Expanded(
                   child: _MonthlyStat(
                     icon: Icons.check_circle,
-                    color: Colors.green,
+                    color: appColors.calendarCompleted,
                     value: completedDays.toString(),
                     label: l10n.dailyRewardsCompletedDays(completedDays),
                   ),
@@ -448,7 +452,7 @@ class _MonthlyProgressCalendar extends StatelessWidget {
                 Expanded(
                   child: _MonthlyStat(
                     icon: Icons.trending_up,
-                    color: theme.colorScheme.primary,
+                    color: appColors.calendarPartial,
                     value: progressDays.toString(),
                     label: l10n.dailyRewardsProgressDays(progressDays),
                   ),
@@ -551,6 +555,7 @@ class _SelectedDayProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final appColors = theme.extension<AppThemeExtension>()!;
 
     final hasPlan = reward != null && reward!.plannedCount > 0;
 
@@ -571,7 +576,9 @@ class _SelectedDayProgress extends StatelessWidget {
         ? l10n.dailyProgressNotStarted
         : l10n.dailyProgressInProgress;
 
-    final color = isCompleted ? Colors.green : theme.colorScheme.primary;
+    final color = isCompleted
+        ? appColors.calendarCompleted
+        : appColors.calendarPartial;
 
     return Container(
       padding: const EdgeInsets.all(14),

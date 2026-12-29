@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 
 class AddPlanSheet extends ConsumerStatefulWidget {
   const AddPlanSheet({super.key, required this.dateKey, this.initialPlan});
+
   final String dateKey;
   final PlanItem? initialPlan;
 
@@ -18,6 +19,7 @@ class AddPlanSheet extends ConsumerStatefulWidget {
 class _AddPlanSheet extends ConsumerState<AddPlanSheet> {
   final _titleController = TextEditingController();
   final _noteController = TextEditingController();
+
   TimeOfDay? _startTime;
   int _durationMinutes = 30;
   int? _reminderOffsetMinutes;
@@ -38,6 +40,7 @@ class _AddPlanSheet extends ConsumerState<AddPlanSheet> {
 
     _titleController.text = plan.title;
     _noteController.text = plan.note ?? '';
+
     final startMinutes = plan.startMinutes;
     if (startMinutes != null) {
       _startTime = TimeOfDay(
@@ -110,78 +113,90 @@ class _AddPlanSheet extends ConsumerState<AddPlanSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        16,
-        16,
-        16 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          TextField(
-            controller: _titleController,
-            autofocus: true,
-            decoration: InputDecoration(labelText: l10n.planTitleLabel),
-          ),
-          TextField(
-            controller: _noteController,
-            decoration: InputDecoration(labelText: l10n.planNoteLabel),
-          ),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.schedule),
-            label: Text(_startTime?.format(context) ?? l10n.planPickTime),
-            onPressed: _pickTime,
-          ),
-          if (_startTime != null)
-            TextButton(
-              onPressed: () => setState(() {
-                _startTime = null;
-                _reminderOffsetMinutes = null;
-              }),
-              child: Text(l10n.planClearTime),
+    return Material(
+      color: colors.surface,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            TextField(
+              controller: _titleController,
+              autofocus: true,
+              decoration: InputDecoration(labelText: l10n.planTitleLabel),
             ),
-          if (_startTime != null)
-            DropdownButtonFormField<int>(
-              initialValue: _durationMinutes,
-              decoration: InputDecoration(labelText: l10n.planDurationLabel),
-              items: [
-                for (final minutes in const [15, 30, 60, 120])
+            TextField(
+              controller: _noteController,
+              decoration: InputDecoration(labelText: l10n.planNoteLabel),
+            ),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.schedule),
+              label: Text(_startTime?.format(context) ?? l10n.planPickTime),
+              onPressed: _pickTime,
+            ),
+            if (_startTime != null)
+              TextButton(
+                onPressed: () => setState(() {
+                  _startTime = null;
+                  _reminderOffsetMinutes = null;
+                }),
+                child: Text(l10n.planClearTime),
+              ),
+            if (_startTime != null)
+              DropdownButtonFormField<int>(
+                initialValue: _durationMinutes,
+                decoration: InputDecoration(labelText: l10n.planDurationLabel),
+                items: [
+                  for (final minutes in const [15, 30, 60, 120])
+                    DropdownMenuItem(
+                      value: minutes,
+                      child: Text(l10n.planMinutes(minutes)),
+                    ),
+                ],
+                onChanged: (value) {
+                  setState(() {
+                    _durationMinutes = value ?? 30;
+                  });
+                },
+              ),
+            if (_startTime != null)
+              DropdownButtonFormField<int?>(
+                initialValue: _reminderOffsetMinutes,
+                decoration: InputDecoration(labelText: l10n.planReminderLabel),
+                items: [
                   DropdownMenuItem(
-                    value: minutes,
-                    child: Text(l10n.planMinutes(minutes)),
+                    value: null,
+                    child: Text(l10n.planReminderOff),
                   ),
-              ],
-              onChanged: (value) => _durationMinutes = value ?? 30,
-            ),
-
-          if (_startTime != null)
-            DropdownButtonFormField<int?>(
-              initialValue: _reminderOffsetMinutes,
-              decoration: InputDecoration(labelText: l10n.planReminderLabel),
-              items: [
-                DropdownMenuItem(
-                  value: null,
-                  child: Text(l10n.planReminderOff),
-                ),
-                DropdownMenuItem(
-                  value: 0,
-                  child: Text(l10n.planReminderAtStart),
-                ),
-                for (final minutes in const [5, 15, 30])
                   DropdownMenuItem(
-                    value: minutes,
-                    child: Text(l10n.planMinutesBefore(minutes)),
+                    value: 0,
+                    child: Text(l10n.planReminderAtStart),
                   ),
-              ],
-              onChanged: (value) => _reminderOffsetMinutes = value,
-            ),
-          FilledButton(onPressed: _save, child: Text(l10n.planSave)),
-        ],
+                  for (final minutes in const [5, 15, 30])
+                    DropdownMenuItem(
+                      value: minutes,
+                      child: Text(l10n.planMinutesBefore(minutes)),
+                    ),
+                ],
+                onChanged: (value) {
+                  setState(() {
+                    _reminderOffsetMinutes = value;
+                  });
+                },
+              ),
+            FilledButton(onPressed: _save, child: Text(l10n.planSave)),
+          ],
+        ),
       ),
     );
   }

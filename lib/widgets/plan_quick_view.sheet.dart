@@ -4,6 +4,7 @@ import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/plan_item.dart';
 import 'package:tempo/notifiers/plan_notifiers.dart';
 import 'package:tempo/providers/plan_providers.dart';
+import 'package:tempo/theme/app_radius.dart';
 import 'package:tempo/widgets/add_plan_sheet.dart';
 
 class PlanQuickViewSheet extends ConsumerWidget {
@@ -37,6 +38,7 @@ class PlanQuickViewSheet extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context);
     final materialL10n = MaterialLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -50,6 +52,7 @@ class PlanQuickViewSheet extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: colors.error),
             child: Text(l10n.planDelete),
           ),
         ],
@@ -102,146 +105,149 @@ class PlanQuickViewSheet extends ConsumerWidget {
 
     final plansAsync = ref.watch(plansForDateProvider(plan.dateKey));
 
-    return plansAsync.when(
-      loading: () => const SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(40),
-          child: Center(child: CircularProgressIndicator()),
+    return Material(
+      color: colors.surface,
+      child: plansAsync.when(
+        loading: () => const SafeArea(
+          child: Padding(
+            padding: EdgeInsets.all(40),
+            child: Center(child: CircularProgressIndicator()),
+          ),
         ),
-      ),
-      error: (_, _) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Center(child: Text(l10n.errorGeneric)),
+        error: (_, _) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Center(child: Text(l10n.errorGeneric)),
+          ),
         ),
-      ),
-      data: (plans) {
-        final currentPlan = plans
-            .where((item) => item.id == plan.id)
-            .firstOrNull;
+        data: (plans) {
+          final currentPlan = plans
+              .where((item) => item.id == plan.id)
+              .firstOrNull;
 
-        if (currentPlan == null) {
+          if (currentPlan == null) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Center(child: Text(l10n.errorGeneric)),
+              ),
+            );
+          }
+
+          final startMinutes = currentPlan.startMinutes;
+          final reminderOffset = currentPlan.reminderOffsetMinutes;
+          final note = currentPlan.note?.trim();
+          final hasNote = note != null && note.isNotEmpty;
+
           return SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Center(child: Text(l10n.errorGeneric)),
-            ),
-          );
-        }
-
-        final startMinutes = currentPlan.startMinutes;
-        final reminderOffset = currentPlan.reminderOffsetMinutes;
-        final note = currentPlan.note?.trim();
-        final hasNote = note != null && note.isNotEmpty;
-
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: colors.outlineVariant,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            currentPlan.title,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: currentPlan.isDone
-                                  ? colors.onSurfaceVariant
-                                  : colors.onSurface,
-                              decoration: currentPlan.isDone
-                                  ? TextDecoration.lineThrough
-                                  : TextDecoration.none,
-                            ),
-                          ),
-                          if (hasNote) ...[
-                            const SizedBox(height: 6),
-                            Text(
-                              note,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ],
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: colors.outlineVariant,
+                        borderRadius: BorderRadius.circular(AppRadius.full),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      tooltip: l10n.planEdit,
-                      onPressed: () => _openEditSheet(context, currentPlan),
-                      icon: const Icon(Icons.edit_outlined),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              currentPlan.title,
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: currentPlan.isDone
+                                    ? colors.onSurfaceVariant
+                                    : colors.onSurface,
+                              ),
+                            ),
+                            if (hasNote) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                note,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton(
+                        tooltip: l10n.planEdit,
+                        onPressed: () => _openEditSheet(context, currentPlan),
+                        icon: const Icon(Icons.edit_outlined),
+                      ),
+                      IconButton(
+                        tooltip: l10n.planDelete,
+                        onPressed: () => _deletePlan(context, ref, currentPlan),
+                        style: IconButton.styleFrom(
+                          foregroundColor: colors.error,
+                        ),
+                        icon: const Icon(Icons.delete_outline),
+                      ),
+                      IconButton(
+                        tooltip: materialL10n.closeButtonTooltip,
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  _InfoRow(
+                    icon: Icons.calendar_today_outlined,
+                    title: materialL10n.formatFullDate(
+                      DateTime.parse(currentPlan.dateKey),
                     ),
-                    IconButton(
-                      tooltip: l10n.planDelete,
-                      onPressed: () => _deletePlan(context, ref, currentPlan),
-                      icon: const Icon(Icons.delete_outline),
-                    ),
-                    IconButton(
-                      tooltip: materialL10n.closeButtonTooltip,
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  _InfoRow(
+                    icon: Icons.access_time,
+                    title: startMinutes == null
+                        ? l10n.planAllDay
+                        : '${_formatTime(materialL10n, startMinutes)} – '
+                              '${_formatTime(materialL10n, startMinutes + currentPlan.durationMinutes)}',
+                    subtitle: startMinutes == null
+                        ? null
+                        : l10n.planMinutes(currentPlan.durationMinutes),
+                  ),
+
+                  if (startMinutes != null && reminderOffset != null) ...[
+                    const SizedBox(height: 18),
+                    _InfoRow(
+                      icon: Icons.notifications_none,
+                      title: reminderOffset == 0
+                          ? l10n.planReminderAtStart
+                          : l10n.planMinutesBefore(reminderOffset),
                     ),
                   ],
-                ),
 
-                const SizedBox(height: 24),
-
-                _InfoRow(
-                  icon: Icons.calendar_today_outlined,
-                  title: materialL10n.formatFullDate(
-                    DateTime.parse(currentPlan.dateKey),
-                  ),
-                ),
-
-                const SizedBox(height: 18),
-
-                _InfoRow(
-                  icon: Icons.access_time,
-                  title: startMinutes == null
-                      ? l10n.planAllDay
-                      : '${_formatTime(materialL10n, startMinutes)} – '
-                            '${_formatTime(materialL10n, startMinutes + currentPlan.durationMinutes)}',
-                  subtitle: startMinutes == null
-                      ? null
-                      : l10n.planMinutes(currentPlan.durationMinutes),
-                ),
-
-                if (startMinutes != null && reminderOffset != null) ...[
-                  const SizedBox(height: 18),
-                  _InfoRow(
-                    icon: Icons.notifications_none,
-                    title: reminderOffset == 0
-                        ? l10n.planReminderAtStart
-                        : l10n.planMinutesBefore(reminderOffset),
-                  ),
+                  const SizedBox(height: 24),
                 ],
-
-                const SizedBox(height: 24),
-              ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/l10n/app_localizations.dart';
+import 'package:tempo/theme/app_theme_extension.dart';
 
 class DailyRewardCelebrationDialog extends StatelessWidget {
   const DailyRewardCelebrationDialog({super.key, required this.l10n});
@@ -10,6 +11,7 @@ class DailyRewardCelebrationDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final appColors = theme.extension<AppThemeExtension>()!;
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -26,9 +28,7 @@ class DailyRewardCelebrationDialog extends StatelessWidget {
           decoration: BoxDecoration(
             color: colorScheme.surface,
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(
-              color: colorScheme.primary.withValues(alpha: 0.2),
-            ),
+            border: Border.all(color: appColors.success.withValues(alpha: 0.2)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -45,12 +45,12 @@ class DailyRewardCelebrationDialog extends StatelessWidget {
                   height: 104,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: colorScheme.primaryContainer,
+                    color: appColors.success.withValues(alpha: 0.12),
                   ),
                   child: Icon(
                     Icons.celebration_rounded,
                     size: 58,
-                    color: colorScheme.primary,
+                    color: appColors.success,
                   ),
                 ),
               ),
@@ -81,6 +81,8 @@ class DailyRewardCelebrationDialog extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
+                    backgroundColor: appColors.success,
+                    foregroundColor: Colors.white,
                   ),
                   child: Text(l10n.dailyRewardCelebrationButton),
                 ),

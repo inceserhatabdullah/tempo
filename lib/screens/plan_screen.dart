@@ -4,9 +4,9 @@ import 'package:tempo/enums/calendar_day_status.dart';
 import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/plan_item.dart';
+import 'package:tempo/notifiers/plan_notifiers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/providers/plan_providers.dart';
-import 'package:tempo/notifiers/plan_notifiers.dart';
 import 'package:tempo/widgets/add_plan_sheet.dart';
 import 'package:tempo/widgets/monthly_calendar.dart';
 import 'package:tempo/widgets/notification_bell_button.dart';
@@ -18,6 +18,8 @@ class PlanScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
     final materialL10n = MaterialLocalizations.of(context);
 
@@ -29,7 +31,6 @@ class PlanScreen extends ConsumerWidget {
     final plansAsync = ref.watch(plansForDateProvider(selectedDateKey));
 
     final monthStart = DateTime(selectedDate.year, selectedDate.month, 1);
-
     final monthEnd = DateTime(selectedDate.year, selectedDate.month + 1, 0);
 
     final monthPlansAsync = ref.watch(
@@ -53,7 +54,7 @@ class PlanScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(actions: [NotificationBellButton()]),
+      appBar: AppBar(actions: const [NotificationBellButton()]),
       body: Column(
         children: [
           Padding(
@@ -61,11 +62,11 @@ class PlanScreen extends ConsumerWidget {
             child: Card(
               margin: EdgeInsets.zero,
               elevation: 0,
+              color: colors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
                 side: BorderSide(
-                  color: Theme.of(context).colorScheme.outlineVariant
-                      .withValues(alpha: 0.5),
+                  color: colors.outlineVariant.withValues(alpha: 0.5),
                 ),
               ),
               child: Padding(
@@ -86,7 +87,11 @@ class PlanScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const Divider(height: 1),
+
+          Divider(
+            height: 1,
+            color: colors.outlineVariant.withValues(alpha: 0.5),
+          ),
 
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -95,7 +100,10 @@ class PlanScreen extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     materialL10n.formatFullDate(selectedDate),
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: colors.onSurface,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -105,9 +113,14 @@ class PlanScreen extends ConsumerWidget {
           Expanded(
             child: plansAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stackTrace) =>
-                  Center(child: Text(l10n.errorGeneric)),
-
+              error: (error, stackTrace) => Center(
+                child: Text(
+                  l10n.errorGeneric,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.error,
+                  ),
+                ),
+              ),
               data: (plans) {
                 final sortedPlans = plans.asMap().entries.toList()
                   ..sort((a, b) {
@@ -163,9 +176,7 @@ class PlanScreen extends ConsumerWidget {
                             isScrollControlled: true,
                             useSafeArea: true,
                             showDragHandle: false,
-                            backgroundColor: Theme.of(context)
-                                .colorScheme
-                                .surface,
+                            backgroundColor: colors.surface,
                             shape: const RoundedRectangleBorder(
                               borderRadius: BorderRadius.vertical(
                                 top: Radius.circular(24),
@@ -186,6 +197,8 @@ class PlanScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton(
         tooltip: l10n.planAdd,
         heroTag: 'addPlanButton',
+        backgroundColor: colors.primary,
+        foregroundColor: colors.onPrimary,
         onPressed: () => _openPlanSheet(context, dateKey: selectedDateKey),
         child: const Icon(Icons.add),
       ),
@@ -201,6 +214,10 @@ class PlanScreen extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (_) => AddPlanSheet(dateKey: dateKey, initialPlan: initialPlan),
     );
   }

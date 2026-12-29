@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tempo/enums/main_tab.dart';
+import 'package:tempo/enums/calendar_day_status.dart';
 import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/habit.dart';
@@ -9,8 +9,10 @@ import 'package:tempo/providers/daily_reward_providers.dart' as daily;
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/screens/daily_reward_screen.dart';
+import 'package:tempo/screens/settings_screen.dart';
 import 'package:tempo/services/streak_calculator.dart';
 import 'package:tempo/widgets/add_habit_sheet.dart';
+import 'package:tempo/widgets/calendar_day_cell.dart';
 import 'package:tempo/widgets/habit_list_item.dart';
 import 'package:tempo/widgets/notification_bell_button.dart';
 
@@ -26,8 +28,33 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  void _openSettings(WidgetRef ref) {
-    ref.read(selectedMainTabProvider.notifier).select(MainTab.settings);
+  void _openSettings(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierColor: colorScheme.scrim.withValues(alpha: 0.48),
+      builder: (dialogContext) {
+        return Dialog(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 28,
+          ),
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+          ),
+          clipBehavior: Clip.none,
+          child: SizedBox(
+            width: double.maxFinite,
+            height: MediaQuery.sizeOf(dialogContext).height * 0.86,
+            child: const SettingsScreen(),
+          ),
+        );
+      },
+    );
   }
 
   void _openRewards(BuildContext context) {
@@ -41,27 +68,29 @@ class HomeScreen extends ConsumerWidget {
     WidgetRef ref,
     AppLocalizations l10n,
   ) {
+    final colors = Theme.of(context).colorScheme;
+
     return Row(
       children: [
         IconButton(
           tooltip: l10n.navSettings,
           style: IconButton.styleFrom(
-            backgroundColor: const Color(0xFFF0E5FA),
-            foregroundColor: const Color(0xFF332344),
+            backgroundColor: colors.primaryContainer,
+            foregroundColor: colors.onPrimaryContainer,
             fixedSize: const Size(48, 48),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(15),
             ),
           ),
-          onPressed: () => _openSettings(ref),
-          icon: const Icon(Icons.menu_rounded, size: 29),
+          onPressed: () => _openSettings(context),
+          icon: const Icon(Icons.settings_rounded, size: 27),
         ),
         const Spacer(),
         IconButton(
           tooltip: l10n.dailyRewardsTitle,
           style: IconButton.styleFrom(
-            backgroundColor: const Color(0xFFFFE9D8),
-            foregroundColor: const Color(0xFFFFA51E),
+            backgroundColor: colors.tertiaryContainer,
+            foregroundColor: colors.onTertiaryContainer,
             fixedSize: const Size(48, 48),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(15),
@@ -82,6 +111,7 @@ class HomeScreen extends ConsumerWidget {
     AppLocalizations l10n,
   ) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     final greeting = now.hour < 12
         ? l10n.homeGreetingMorning
@@ -95,7 +125,7 @@ class HomeScreen extends ConsumerWidget {
         Text(
           greeting,
           style: theme.textTheme.titleMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+            color: colors.onSurfaceVariant,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -106,7 +136,7 @@ class HomeScreen extends ConsumerWidget {
               TextSpan(
                 text: l10n.homeHeadline.replaceFirst('tempo', ''),
                 style: theme.textTheme.headlineMedium?.copyWith(
-                  color: theme.colorScheme.onSurface,
+                  color: colors.onSurface,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -1,
                 ),
@@ -114,7 +144,7 @@ class HomeScreen extends ConsumerWidget {
               TextSpan(
                 text: 'tempo',
                 style: theme.textTheme.headlineMedium?.copyWith(
-                  color: const Color(0xFF7935C4),
+                  color: colors.primary,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -1,
                 ),
@@ -168,7 +198,7 @@ class HomeScreen extends ConsumerWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF604078).withValues(alpha: 0.045),
+            color: colors.shadow.withValues(alpha: 0.045),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -189,16 +219,14 @@ class HomeScreen extends ConsumerWidget {
                         color: colors.onSurface,
                       ),
                     ),
-                    ...[
-                      const SizedBox(height: 7),
-                      Text(
-                        description,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
-                          height: 1.4,
-                        ),
+                    const SizedBox(height: 7),
+                    Text(
+                      description,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                        height: 1.4,
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ),
@@ -214,14 +242,14 @@ class HomeScreen extends ConsumerWidget {
                         value: progress,
                         strokeWidth: 7,
                         strokeCap: StrokeCap.round,
-                        backgroundColor: const Color(0xFFEDE6F2),
-                        color: const Color(0xFF7935C4),
+                        backgroundColor: colors.surfaceContainerHighest,
+                        color: colors.primary,
                       ),
                     ),
                     Text(
                       '$percentage%',
                       style: theme.textTheme.titleLarge?.copyWith(
-                        color: const Color(0xFF7130B9),
+                        color: colors.primary,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -239,8 +267,8 @@ class HomeScreen extends ConsumerWidget {
                   child: LinearProgressIndicator(
                     value: progress,
                     minHeight: 9,
-                    backgroundColor: const Color(0xFFEDE6F2),
-                    color: const Color(0xFF7935C4),
+                    backgroundColor: colors.surfaceContainerHighest,
+                    color: colors.primary,
                   ),
                 ),
               ),
@@ -319,6 +347,8 @@ class HomeScreen extends ConsumerWidget {
     required int weeklyPercentage,
     required int totalBadges,
   }) {
+    final colors = Theme.of(context).colorScheme;
+
     return Row(
       children: [
         _buildStatItem(
@@ -326,8 +356,8 @@ class HomeScreen extends ConsumerWidget {
           icon: Icons.local_fire_department_rounded,
           label: l10n.homeDayStreak,
           value: '$currentStreak',
-          color: const Color(0xFFF0782E),
-          backgroundColor: const Color(0xFFFFEEE3),
+          color: colors.tertiary,
+          backgroundColor: colors.tertiaryContainer,
         ),
         const SizedBox(width: 8),
         _buildStatItem(
@@ -335,8 +365,8 @@ class HomeScreen extends ConsumerWidget {
           icon: Icons.trending_up_rounded,
           label: l10n.homeThisWeek,
           value: '$weeklyPercentage%',
-          color: const Color(0xFF7935C4),
-          backgroundColor: const Color(0xFFF0E5FA),
+          color: colors.primary,
+          backgroundColor: colors.primaryContainer,
         ),
         const SizedBox(width: 8),
         _buildStatItem(
@@ -344,8 +374,8 @@ class HomeScreen extends ConsumerWidget {
           icon: Icons.workspace_premium_rounded,
           label: l10n.homeTotalBadges,
           value: '$totalBadges',
-          color: const Color(0xFF8B45C8),
-          backgroundColor: const Color(0xFFF0E5FA),
+          color: colors.secondary,
+          backgroundColor: colors.secondaryContainer,
         ),
       ],
     );
@@ -377,89 +407,63 @@ class HomeScreen extends ConsumerWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF604078).withValues(alpha: 0.04),
+            color: colors.shadow.withValues(alpha: 0.04),
             blurRadius: 16,
             offset: const Offset(0, 5),
           ),
         ],
       ),
-      child: Column(
-        children: [
-          Row(
-            children: List.generate(7, (index) {
-              final date = weekStart.add(Duration(days: index));
-              final isSelected = DateUtils.isSameDay(date, selectedDate);
-              final isFuture = date.isAfter(today);
+      child: Row(
+        children: List.generate(7, (index) {
+          final date = weekStart.add(Duration(days: index));
+          final isSelected = DateUtils.isSameDay(date, selectedDate);
+          final isToday = DateUtils.isSameDay(date, today);
+          final isFuture = date.isAfter(today);
 
-              final key = dateKeyof(date);
-              final completed = completedByDate[key] ?? 0;
-              final planned = plannedByDate[key] ?? 0;
+          final key = dateKeyof(date);
+          final completed = completedByDate[key] ?? 0;
+          final planned = plannedByDate[key] ?? 0;
 
-              final isComplete = planned > 0 && completed >= planned;
-              final hasProgress = completed > 0;
+          final CalendarDayStatus status;
 
-              final weekdayLabel =
-                  materialLocalizations.narrowWeekdays[date.weekday % 7];
+          if (planned == 0) {
+            status = CalendarDayStatus.none;
+          } else if (completed >= planned) {
+            status = CalendarDayStatus.completed;
+          } else if (completed > 0) {
+            status = CalendarDayStatus.partial;
+          } else {
+            status = CalendarDayStatus.notStarted;
+          }
 
-              return Expanded(
-                child: InkWell(
-                  onTap: isFuture ? null : () => onDateSelected(date),
-                  borderRadius: BorderRadius.circular(20),
-                  child: Column(
-                    children: [
-                      Text(
-                        weekdayLabel,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        width: 42,
-                        height: 42,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? const Color(0xFF7935C4)
-                              : Colors.transparent,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Text(
-                          '${date.day}',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: isSelected
-                                ? Colors.white
-                                : isFuture
-                                ? colors.onSurface.withValues(alpha: 0.3)
-                                : colors.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 7),
-                      Container(
-                        width: 9,
-                        height: 9,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: isSelected
-                              ? const Color(0xFF7935C4)
-                              : isComplete
-                              ? const Color(0xFF7935C4)
-                              : hasProgress
-                              ? const Color(0xFFE58AB7)
-                              : colors.outlineVariant.withValues(alpha: 0.65),
-                        ),
-                      ),
-                    ],
+          final weekdayLabel =
+              materialLocalizations.narrowWeekdays[date.weekday % 7];
+
+          return Expanded(
+            child: Column(
+              children: [
+                Text(
+                  weekdayLabel,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-              );
-            }),
-          ),
-        ],
+                const SizedBox(height: 12),
+                CalendarDayCell(
+                  date: date,
+                  status: status,
+                  isToday: isToday,
+                  isSelected: isSelected,
+                  isFuture: isFuture,
+                  size: 42,
+                  showTooltip: false,
+                  onTap: isFuture ? null : () => onDateSelected(date),
+                ),
+              ],
+            ),
+          );
+        }),
       ),
     );
   }
@@ -471,6 +475,7 @@ class HomeScreen extends ConsumerWidget {
     required bool isReadOnly,
   }) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Column(
       children: habits.asMap().entries.map((entry) {
@@ -494,11 +499,8 @@ class HomeScreen extends ConsumerWidget {
                         margin: const EdgeInsets.only(top: 23),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: const Color(0xFF7935C4),
-                          border: Border.all(
-                            color: theme.colorScheme.surface,
-                            width: 2,
-                          ),
+                          color: colors.primary,
+                          border: Border.all(color: colors.surface, width: 2),
                         ),
                       ),
                       Expanded(
@@ -506,9 +508,7 @@ class HomeScreen extends ConsumerWidget {
                           width: 2,
                           margin: const EdgeInsets.only(top: 5),
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.outlineVariant.withValues(
-                              alpha: 0.8,
-                            ),
+                            color: colors.outlineVariant.withValues(alpha: 0.8),
                             borderRadius: BorderRadius.circular(5),
                           ),
                         ),
@@ -534,20 +534,17 @@ class HomeScreen extends ConsumerWidget {
 
   Widget _buildMotivationCard(BuildContext context, AppLocalizations l10n) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3E9FA),
+        color: colors.secondaryContainer,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.format_quote_rounded,
-            color: Color(0xFF8A45C7),
-            size: 37,
-          ),
+          Icon(Icons.format_quote_rounded, color: colors.secondary, size: 37),
           const SizedBox(width: 13),
           Expanded(
             child: Column(
@@ -556,7 +553,7 @@ class HomeScreen extends ConsumerWidget {
                 Text(
                   l10n.homeMotivationTitle,
                   style: theme.textTheme.titleSmall?.copyWith(
-                    color: const Color(0xFF30243C),
+                    color: colors.onSecondaryContainer,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -564,7 +561,7 @@ class HomeScreen extends ConsumerWidget {
                 Text(
                   l10n.homeMotivationDescription,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: const Color(0xFF62566D),
+                    color: colors.onSecondaryContainer,
                   ),
                 ),
               ],
@@ -659,11 +656,13 @@ class HomeScreen extends ConsumerWidget {
               final logs = logsByHabitId[habit.id] ?? const <HabitLog>[];
 
               for (final log in logs) {
-                if (!completedByDate.containsKey(log.dateKey)) continue;
+                if (!completedByDate.containsKey(log.dateKey)) {
+                  continue;
+                }
 
-                // Only count logs for dates on which this habit was scheduled.
                 for (var i = 0; i < 7; i++) {
                   final date = selectedWeekStart.add(Duration(days: i));
+
                   if (dateKeyof(date) == log.dateKey &&
                       isPlannedOn(habit, date)) {
                     completedByDate[log.dateKey] =
@@ -679,7 +678,6 @@ class HomeScreen extends ConsumerWidget {
                 .where((reward) => reward.earnedAt != null)
                 .length;
 
-            // Current week's progress, regardless of the selected calendar week.
             final currentWeekStart = today.subtract(
               Duration(days: today.weekday - 1),
             );
@@ -689,6 +687,7 @@ class HomeScreen extends ConsumerWidget {
 
             for (var i = 0; i < 7; i++) {
               final date = currentWeekStart.add(Duration(days: i));
+
               if (date.isAfter(today)) continue;
 
               final plannedHabits = habits
@@ -740,10 +739,8 @@ class HomeScreen extends ConsumerWidget {
                     delegate: SliverChildListDelegate([
                       _buildHeader(context, ref, l10n),
                       const SizedBox(height: 25),
-
                       _buildWelcome(context, now, l10n),
                       const SizedBox(height: 24),
-
                       _buildDailyProgress(
                         context,
                         l10n: l10n,
@@ -751,7 +748,6 @@ class HomeScreen extends ConsumerWidget {
                         totalCount: visibleHabits.length,
                       ),
                       const SizedBox(height: 25),
-
                       _buildStatistics(
                         context,
                         l10n: l10n,
@@ -760,7 +756,6 @@ class HomeScreen extends ConsumerWidget {
                         totalBadges: totalBadges,
                       ),
                       const SizedBox(height: 30),
-
                       _buildWeeklyCalendar(
                         context,
                         selectedDate: selectedDate,
@@ -775,7 +770,6 @@ class HomeScreen extends ConsumerWidget {
                         },
                       ),
                       const SizedBox(height: 30),
-
                       if (logsLoading)
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 30),
@@ -803,9 +797,8 @@ class HomeScreen extends ConsumerWidget {
                           context,
                           habits: visibleHabits,
                           selectedDate: selectedDate,
-                          isReadOnly: !isToday,
+                          isReadOnly: false,
                         ),
-
                       const SizedBox(height: 16),
                       _buildMotivationCard(context, l10n),
                     ]),
@@ -820,8 +813,8 @@ class HomeScreen extends ConsumerWidget {
           ? FloatingActionButton(
               heroTag: 'addHabitButton',
               tooltip: l10n.addHabitTitle,
-              backgroundColor: const Color(0xFF7935C4),
-              foregroundColor: Colors.white,
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: Theme.of(context).colorScheme.onPrimary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(19),
               ),

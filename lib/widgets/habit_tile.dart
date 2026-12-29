@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tempo/theme/app_theme_extension.dart';
+import 'package:tempo/theme/app_radius.dart';
 
 class HabitTile extends StatefulWidget {
   const HabitTile({
@@ -53,23 +55,25 @@ class _HabitTileState extends State<HabitTile> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final appColors = theme.extension<AppThemeExtension>()!;
     final isCompleted = widget.isCompletedToday;
 
     return Material(
       color: colors.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppRadius.xl),
       child: InkWell(
         onTap: widget.onTitleTapped,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppRadius.xl),
             border: Border.all(
               color: isCompleted
-                  ? colors.primary.withValues(alpha: 0.35)
+                  ? appColors.calendarCompleted.withValues(alpha: 0.45)
                   : colors.outlineVariant.withValues(alpha: 0.5),
             ),
           ),
@@ -79,7 +83,7 @@ class _HabitTileState extends State<HabitTile> {
               const SizedBox(width: 14),
               Expanded(child: _buildHabitDetails(colors)),
               const SizedBox(width: 12),
-              _buildCompletionButton(colors),
+              _buildCompletionButton(colors, appColors),
             ],
           ),
         ),
@@ -93,13 +97,15 @@ class _HabitTileState extends State<HabitTile> {
       height: 50,
       decoration: BoxDecoration(
         color: _iconBackground(colors),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Icon(widget.icon, size: 25, color: _iconForeground(colors)),
     );
   }
 
   Widget _buildHabitDetails(ColorScheme colors) {
+    final theme = Theme.of(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -108,8 +114,10 @@ class _HabitTileState extends State<HabitTile> {
           widget.title,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(fontWeight: FontWeight.w600, color: colors.onSurface),
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: colors.onSurface,
+          ),
         ),
         if (widget.reminderTime != null) ...[
           const SizedBox(height: 5),
@@ -123,8 +131,9 @@ class _HabitTileState extends State<HabitTile> {
               const SizedBox(width: 5),
               Text(
                 widget.reminderTime!.format(context),
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: colors.onSurfaceVariant),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -141,7 +150,7 @@ class _HabitTileState extends State<HabitTile> {
               const SizedBox(width: 4),
               Text(
                 '${widget.currentStreak}',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                style: theme.textTheme.labelSmall?.copyWith(
                   color: colors.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
                 ),
@@ -153,8 +162,12 @@ class _HabitTileState extends State<HabitTile> {
     );
   }
 
-  Widget _buildCompletionButton(ColorScheme colors) {
+  Widget _buildCompletionButton(
+    ColorScheme colors,
+    AppThemeExtension appColors,
+  ) {
     final isCompleted = widget.isCompletedToday;
+    final completedColor = appColors.calendarCompleted;
 
     return Semantics(
       button: true,
@@ -173,14 +186,18 @@ class _HabitTileState extends State<HabitTile> {
             height: 29,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isCompleted ? colors.primary : Colors.transparent,
+              color: isCompleted ? completedColor : Colors.transparent,
               border: Border.all(
-                color: isCompleted ? colors.primary : colors.outline,
+                color: isCompleted ? completedColor : colors.outline,
                 width: 1.8,
               ),
             ),
             child: isCompleted
-                ? Icon(Icons.check_rounded, size: 19, color: colors.onPrimary)
+                ? Icon(
+                    Icons.check_rounded,
+                    size: 19,
+                    color: appColors.calendarCompletedForeground,
+                  )
                 : null,
           ),
         ),

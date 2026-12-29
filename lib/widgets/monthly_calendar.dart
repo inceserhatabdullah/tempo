@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/enums/calendar_day_status.dart';
 import 'package:tempo/functions/date_key.dart';
+import 'package:tempo/widgets/calendar_day_cell.dart';
+
+enum MonthlyCalendarStyle { standard, compact }
 
 class MonthlyCalendar extends StatelessWidget {
   const MonthlyCalendar({
@@ -11,6 +14,7 @@ class MonthlyCalendar extends StatelessWidget {
     required this.onMonthChanged,
     this.selectedDate,
     this.allowFutureSelection = true,
+    this.style = MonthlyCalendarStyle.standard,
   });
 
   final DateTime month;
@@ -19,6 +23,9 @@ class MonthlyCalendar extends StatelessWidget {
   final ValueChanged<DateTime> onDateSelected;
   final ValueChanged<DateTime> onMonthChanged;
   final bool allowFutureSelection;
+  final MonthlyCalendarStyle style;
+
+  bool get _isCompact => style == MonthlyCalendarStyle.compact;
 
   @override
   Widget build(BuildContext context) {
@@ -31,46 +38,47 @@ class MonthlyCalendar extends StatelessWidget {
     final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
 
     final leadingDays = firstDay.weekday - 1;
-    final totalCells = ((leadingDays + daysInMonth + 6) ~/ 7) * 7;
+
+    final totalCells = _isCompact
+        ? 42
+        : ((leadingDays + daysInMonth + 6) ~/ 7) * 7;
 
     final weekdays = materialL10n.narrowWeekdays;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Month header
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                materialL10n.formatMonthYear(month),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+        if (!_isCompact) ...[
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  materialL10n.formatMonthYear(month),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            ),
-            IconButton(
-              tooltip: materialL10n.previousMonthTooltip,
-              visualDensity: VisualDensity.compact,
-              onPressed: () {
-                onMonthChanged(DateTime(month.year, month.month - 1));
-              },
-              icon: const Icon(Icons.chevron_left),
-            ),
-            IconButton(
-              tooltip: materialL10n.nextMonthTooltip,
-              visualDensity: VisualDensity.compact,
-              onPressed: () {
-                onMonthChanged(DateTime(month.year, month.month + 1));
-              },
-              icon: const Icon(Icons.chevron_right),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 12),
-
-        // Weekday header
+              IconButton(
+                tooltip: materialL10n.previousMonthTooltip,
+                visualDensity: VisualDensity.compact,
+                onPressed: () {
+                  onMonthChanged(DateTime(month.year, month.month - 1));
+                },
+                icon: const Icon(Icons.chevron_left),
+              ),
+              IconButton(
+                tooltip: materialL10n.nextMonthTooltip,
+                visualDensity: VisualDensity.compact,
+                onPressed: () {
+                  onMonthChanged(DateTime(month.year, month.month + 1));
+                },
+                icon: const Icon(Icons.chevron_right),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
         Row(
           children: List.generate(7, (index) {
             final weekday = weekdays[(index + 1) % 7];
@@ -78,29 +86,38 @@ class MonthlyCalendar extends StatelessWidget {
             return Expanded(
               child: Center(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  padding: EdgeInsets.symmetric(vertical: _isCompact ? 0 : 8),
                   child: Text(
                     weekday,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style:
+                        (_isCompact
+                                ? theme.textTheme.labelSmall
+                                : theme.textTheme.labelMedium)
+                            ?.copyWith(
+                              color: colors.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                            ),
                   ),
                 ),
               ),
             );
           }),
         ),
-
-        // Calendar days
+        SizedBox(height: _isCompact ? 8 : 0),
         GridView.builder(
           shrinkWrap: true,
+          padding: EdgeInsets.zero,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: totalCells,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 7,
-            childAspectRatio: 1.05,
-          ),
+          gridDelegate: _isCompact
+              ? const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 7,
+                  mainAxisExtent: 36,
+                )
+              : const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 7,
+                  childAspectRatio: 1.05,
+                ),
           itemBuilder: (context, index) {
             final dayNumber = index - leadingDays + 1;
 
@@ -111,7 +128,7 @@ class MonthlyCalendar extends StatelessWidget {
             final date = DateTime(month.year, month.month, dayNumber);
             final dateKey = dateKeyof(date);
 
-            final isToday = date == today;
+            final isToday = DateUtils.isSameDay(date, today);
             final isSelected =
                 selectedDate != null && DateUtils.isSameDay(selectedDate, date);
             final isFuture = date.isAfter(today);
@@ -120,70 +137,15 @@ class MonthlyCalendar extends StatelessWidget {
 
             final canSelect = allowFutureSelection || !isFuture;
 
-            final statusColor = switch (status) {
-              CalendarDayStatus.none => Colors.transparent,
-              CalendarDayStatus.notStarted =>
-                colors.onSurfaceVariant.withValues(alpha: 0.45),
-              CalendarDayStatus.partial => colors.primary,
-              CalendarDayStatus.completed => Colors.green,
-            };
-
-            final backgroundColor = isSelected
-                ? colors.primaryContainer
-                : switch (status) {
-                    CalendarDayStatus.completed => Colors.green.withValues(
-                      alpha: 0.09,
-                    ),
-                    CalendarDayStatus.partial => colors.primary.withValues(
-                      alpha: 0.07,
-                    ),
-                    _ => Colors.transparent,
-                  };
-
-            final foregroundColor = isSelected
-                ? colors.onPrimaryContainer
-                : status == CalendarDayStatus.completed
-                ? Colors.green
-                : colors.onSurface;
-
-            return Padding(
-              padding: const EdgeInsets.all(2),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: canSelect ? () => onDateSelected(date) : null,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: backgroundColor,
-                    borderRadius: BorderRadius.circular(12),
-                    border: isToday
-                        ? Border.all(color: colors.primary, width: 1.5)
-                        : null,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        '$dayNumber',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: foregroundColor,
-                          fontWeight: isToday || isSelected
-                              ? FontWeight.w700
-                              : FontWeight.w400,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Container(
-                        width: 5,
-                        height: 5,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: isFuture ? Colors.transparent : statusColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            return CalendarDayCell(
+              date: date,
+              status: status,
+              isToday: isToday,
+              isSelected: isSelected,
+              isFuture: isFuture,
+              size: _isCompact ? 29 : 34,
+              showTooltip: _isCompact,
+              onTap: canSelect ? () => onDateSelected(date) : null,
             );
           },
         ),
