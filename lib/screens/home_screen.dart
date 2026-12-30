@@ -500,7 +500,6 @@ class HomeScreen extends ConsumerWidget {
     final now = DateTime.now();
     final today = DateUtils.dateOnly(now);
 
-    final isToday = pastDate == null;
     final selectedDate = DateUtils.dateOnly(pastDate ?? today);
 
     return Scaffold(
@@ -712,10 +711,14 @@ class HomeScreen extends ConsumerWidget {
                           padding: const EdgeInsets.symmetric(vertical: 40),
                           child: Center(
                             child: Text(
-                              isToday
-                                  ? l10n.homeEmptyMessage
-                                  : l10n.pastDayEmptyMessage,
+                              l10n.homeEmptyMessage,
                               textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  ),
                             ),
                           ),
                         )

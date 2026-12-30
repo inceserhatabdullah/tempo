@@ -291,8 +291,10 @@ class _ProgressCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Habit title and reminder
+
+              // Habit title and reminder
               Padding(
-                padding: const EdgeInsets.fromLTRB(44, 4, 4, 20),
+                padding: const EdgeInsets.fromLTRB(10, 48, 44, 28),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -305,34 +307,19 @@ class _ProgressCard extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 5),
                     Row(
                       children: [
                         Icon(
                           Icons.notifications_none_rounded,
-                          size: 16,
+                          size: 14,
                           color: colors.onSurfaceVariant,
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 5),
                         Text(
                           reminderTime.format(context),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        SizedBox(
-                          width: 30,
-                          height: 30,
-                          child: IconButton(
-                            onPressed: onEditReminder,
-                            padding: EdgeInsets.zero,
-                            tooltip: l10n.habitReminderChannelName,
-                            icon: Icon(
-                              Icons.schedule_rounded,
-                              size: 17,
-                              color: colors.primary,
-                            ),
                           ),
                         ),
                       ],
@@ -453,14 +440,26 @@ class _ProgressCard extends StatelessWidget {
         ),
 
         // Close button: top-left
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 8, top: 8),
-            child: IconButton(
-              onPressed: () => Navigator.of(context).pop(),
-              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-              icon: const Icon(Icons.close_rounded),
+        Positioned(
+          top: 8,
+          left: 8,
+          child: IconButton(
+            onPressed: () => Navigator.of(context).pop(),
+            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+            icon: const Icon(Icons.close_rounded),
+          ),
+        ),
+
+        // Edit reminder: top-right
+        Positioned(
+          top: 8,
+          right: 8,
+          child: IconButton(
+            onPressed: onEditReminder,
+            tooltip: l10n.habitReminderChannelName,
+            icon: Icon(
+              Icons.access_time_rounded,
+              color: colors.onSurfaceVariant,
             ),
           ),
         ),

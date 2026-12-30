@@ -461,6 +461,12 @@ abstract class AppLocalizations {
   /// **'No habits on this day'**
   String get pastDayEmptyMessage;
 
+  /// No description provided for @planEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No plans for today'**
+  String get planEmptyMessage;
+
   /// No description provided for @navSettings.
   ///
   /// In en, this message translates to:

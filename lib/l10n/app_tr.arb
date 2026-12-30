@@ -103,6 +103,7 @@
   "previousDayTooltip": "Önceki gün",
   "nextDayTooltip": "Sonraki gün",
   "pastDayEmptyMessage": "Bu günde alışkanlık yok",
+  "planEmptyMessage": "Bu günde plan yok",
   "navSettings": "Ayarlar",
   "settingsTitle": "Ayarlar",
   "languageLabel": "Dil",

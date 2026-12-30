@@ -207,6 +207,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pastDayEmptyMessage => 'No habits on this day';
 
   @override
+  String get planEmptyMessage => 'No plans for today';
+
+  @override
   String get navSettings => 'Settings';
 
   @override

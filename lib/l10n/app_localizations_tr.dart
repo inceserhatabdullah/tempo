@@ -207,6 +207,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pastDayEmptyMessage => 'Bu günde alışkanlık yok';
 
   @override
+  String get planEmptyMessage => 'Bu günde plan yok';
+
+  @override
   String get navSettings => 'Ayarlar';
 
   @override

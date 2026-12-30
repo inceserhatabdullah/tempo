@@ -103,6 +103,7 @@
   "previousDayTooltip": "Previous day",
   "nextDayTooltip": "Next day",
   "pastDayEmptyMessage": "No habits on this day",
+  "planEmptyMessage": "No plans for today",
   "navSettings": "Settings",
   "settingsTitle": "Settings",
   "languageLabel": "Language",
