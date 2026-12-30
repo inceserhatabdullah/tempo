@@ -11,37 +11,12 @@ import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/services/streak_calculator.dart';
 import 'package:tempo/widgets/habit_list_item.dart';
-import 'package:tempo/widgets/show_app_time_picker.dart';
 import 'package:tempo/widgets/weekly_calendart.dart';
 
 import 'dart:async';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
-
-  Future<void> _editReminderTime(
-    BuildContext context,
-    WidgetRef ref,
-    Habit habit,
-  ) async {
-    final picked = await showAppTimePicker(
-      context: context,
-      initialTime: TimeOfDay(
-        hour: habit.reminderMinutes ~/ 60,
-        minute: habit.reminderMinutes % 60,
-      ),
-    );
-
-    if (picked == null || !context.mounted) return;
-
-    await ref
-        .read(habitProviderNotifier.notifier)
-        .updateHabit(
-          habit,
-          title: habit.title,
-          reminderMinutes: picked.hour * 60 + picked.minute,
-        );
-  }
 
   Future<void> _deleteHabit(
     BuildContext context,
@@ -443,18 +418,8 @@ class HomeScreen extends ConsumerWidget {
                     key: ValueKey(habit.id),
                     endActionPane: ActionPane(
                       motion: const DrawerMotion(),
-                      extentRatio: 0.55,
+                      extentRatio: 0.28,
                       children: [
-                        SlidableAction(
-                          onPressed: (_) {
-                            _editReminderTime(context, ref, habit);
-                          },
-                          backgroundColor: colors.primary,
-                          foregroundColor: colors.onPrimary,
-                          icon: Icons.schedule_rounded,
-                          label: l10n.reminderTimeLabel,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
                         SlidableAction(
                           onPressed: (_) {
                             _deleteHabit(context, ref, habit, l10n);
@@ -462,47 +427,15 @@ class HomeScreen extends ConsumerWidget {
                           backgroundColor: colors.error,
                           foregroundColor: colors.onError,
                           icon: Icons.delete_outline_rounded,
-                          label: l10n.habitDelete,
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ],
                     ),
-                    child: Expanded(
-                      child: Slidable(
-                        key: ValueKey(habit.id),
-                        endActionPane: ActionPane(
-                          motion: const DrawerMotion(),
-                          extentRatio: 0.55,
-                          children: [
-                            SlidableAction(
-                              onPressed: (_) {
-                                _editReminderTime(context, ref, habit);
-                              },
-                              backgroundColor: colors.primary,
-                              foregroundColor: colors.onPrimary,
-                              icon: Icons.schedule_rounded,
-                              label: l10n.reminderTimeLabel,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            SlidableAction(
-                              onPressed: (_) {
-                                _deleteHabit(context, ref, habit, l10n);
-                              },
-                              backgroundColor: colors.error,
-                              foregroundColor: colors.onError,
-                              icon: Icons.delete_outline_rounded,
-                              label: l10n.habitDelete,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ],
-                        ),
-                        child: HabitListItem(
-                          habit: habit,
-                          date: selectedDate,
-                          isReadOnly: false,
-                          index: index,
-                        ),
-                      ),
+                    child: HabitListItem(
+                      habit: habit,
+                      date: selectedDate,
+                      isReadOnly: false,
+                      index: index,
                     ),
                   ),
                 ),

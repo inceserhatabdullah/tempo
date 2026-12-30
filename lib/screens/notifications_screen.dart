@@ -542,9 +542,7 @@ class _NotificationListItem extends ConsumerWidget {
             icon: isUnread
                 ? Icons.mark_email_read_outlined
                 : Icons.mark_email_unread_outlined,
-            label: isUnread
-                ? localizations.notificationMarkAsRead
-                : localizations.notificationMarkAsUnread,
+
             borderRadius: BorderRadius.circular(14),
           ),
           SlidableAction(
@@ -567,7 +565,6 @@ class _NotificationListItem extends ConsumerWidget {
             backgroundColor: colors.error,
             foregroundColor: colors.onError,
             icon: Icons.delete_outline_rounded,
-            label: localizations.notificationDelete,
             borderRadius: BorderRadius.circular(14),
           ),
         ],

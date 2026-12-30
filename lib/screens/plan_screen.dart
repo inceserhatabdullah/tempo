@@ -431,7 +431,6 @@ class _SlidablePlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
 
     return Slidable(
       key: ValueKey(plan.id),
@@ -444,7 +443,6 @@ class _SlidablePlanCard extends StatelessWidget {
             backgroundColor: colors.error,
             foregroundColor: colors.onError,
             icon: Icons.delete_outline_rounded,
-            label: l10n.planDelete,
             borderRadius: BorderRadius.circular(14),
           ),
         ],

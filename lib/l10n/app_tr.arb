@@ -35,6 +35,44 @@
       }
     }
   },
+  "planDurationCustom": "Özel",
+  "planReminderCustom": "Özel",
+  "durationHoursMinutes": "{hours} sa {minutes} dk",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursOnly": "{hours} sa",
+  "@durationHoursOnly": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutesOnly": "{minutes} dk",
+  "@durationMinutesOnly": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationApply": "Uygula",
+  "durationBefore": "{duration} önce",
+  "@durationBefore": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "planMinutes": "{minutes} dk",
   "@planMinutes": {
     "placeholders": {

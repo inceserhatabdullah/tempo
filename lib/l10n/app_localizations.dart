@@ -209,6 +209,48 @@ abstract class AppLocalizations {
   /// **'Complete by'**
   String get reminderTimeLabel;
 
+  /// No description provided for @planDurationCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get planDurationCustom;
+
+  /// No description provided for @planReminderCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get planReminderCustom;
+
+  /// No description provided for @durationHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hr {minutes} min'**
+  String durationHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @durationHoursOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hr'**
+  String durationHoursOnly(int hours);
+
+  /// No description provided for @durationMinutesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String durationMinutesOnly(int minutes);
+
+  /// No description provided for @durationApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get durationApply;
+
+  /// No description provided for @durationBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} before'**
+  String durationBefore(String duration);
+
   /// No description provided for @planAllDay.
   ///
   /// In en, this message translates to:

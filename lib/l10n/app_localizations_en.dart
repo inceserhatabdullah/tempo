@@ -67,6 +67,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderTimeLabel => 'Complete by';
 
   @override
+  String get planDurationCustom => 'Custom';
+
+  @override
+  String get planReminderCustom => 'Custom';
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours hr $minutes min';
+  }
+
+  @override
+  String durationHoursOnly(int hours) {
+    return '$hours hr';
+  }
+
+  @override
+  String durationMinutesOnly(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get durationApply => 'Apply';
+
+  @override
+  String durationBefore(String duration) {
+    return '$duration before';
+  }
+
+  @override
   String get planAllDay => 'All day';
 
   @override

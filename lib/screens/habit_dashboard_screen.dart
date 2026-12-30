@@ -5,11 +5,13 @@ import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/habit.dart';
 import 'package:tempo/models/habit_dashboard.dart';
+import 'package:tempo/notifiers/habit_notifiers.dart';
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/services/habit_dashboard_calculator.dart';
 import 'package:tempo/theme/app_theme_extension.dart';
 import 'package:tempo/widgets/calendar_day_cell.dart';
 import 'package:tempo/widgets/habit_template_title.dart';
+import 'package:tempo/widgets/show_app_time_picker.dart';
 
 class HabitDashboardScreen extends ConsumerStatefulWidget {
   const HabitDashboardScreen({super.key, required this.habit});
@@ -23,6 +25,26 @@ class HabitDashboardScreen extends ConsumerStatefulWidget {
 
 class _HabitDashboardScreenState extends ConsumerState<HabitDashboardScreen> {
   late DateTime _selectedMonth;
+
+  Future<void> _editReminderTime(Habit habit) async {
+    final picked = await showAppTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: habit.reminderMinutes ~/ 60,
+        minute: habit.reminderMinutes % 60,
+      ),
+    );
+
+    if (picked == null || !mounted) return;
+
+    await ref
+        .read(habitProviderNotifier.notifier)
+        .updateHabit(
+          habit,
+          title: habit.title,
+          reminderMinutes: picked.hour * 60 + picked.minute,
+        );
+  }
 
   @override
   void initState() {
@@ -201,6 +223,7 @@ class _HabitDashboardScreenState extends ConsumerState<HabitDashboardScreen> {
                 today: today,
                 selectedMonth: _selectedMonth,
                 onPickMonth: () => _pickMonth(today),
+                onEditReminder: () => _editReminderTime(currentHabit),
               ),
             ],
           );
@@ -229,6 +252,7 @@ class _ProgressCard extends StatelessWidget {
     required this.today,
     required this.selectedMonth,
     required this.onPickMonth,
+    required this.onEditReminder,
   });
 
   final Habit habit;
@@ -237,6 +261,7 @@ class _ProgressCard extends StatelessWidget {
   final DateTime today;
   final DateTime selectedMonth;
   final VoidCallback onPickMonth;
+  final VoidCallback onEditReminder;
 
   @override
   Widget build(BuildContext context) {
@@ -293,6 +318,21 @@ class _ProgressCard extends StatelessWidget {
                           reminderTime.format(context),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        SizedBox(
+                          width: 30,
+                          height: 30,
+                          child: IconButton(
+                            onPressed: onEditReminder,
+                            padding: EdgeInsets.zero,
+                            tooltip: l10n.habitReminderChannelName,
+                            icon: Icon(
+                              Icons.schedule_rounded,
+                              size: 17,
+                              color: colors.primary,
+                            ),
                           ),
                         ),
                       ],

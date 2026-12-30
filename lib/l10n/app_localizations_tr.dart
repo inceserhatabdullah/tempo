@@ -67,6 +67,35 @@ class AppLocalizationsTr extends AppLocalizations {
   String get reminderTimeLabel => 'Son tamamlama saati';
 
   @override
+  String get planDurationCustom => 'Özel';
+
+  @override
+  String get planReminderCustom => 'Özel';
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours sa $minutes dk';
+  }
+
+  @override
+  String durationHoursOnly(int hours) {
+    return '$hours sa';
+  }
+
+  @override
+  String durationMinutesOnly(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String get durationApply => 'Uygula';
+
+  @override
+  String durationBefore(String duration) {
+    return '$duration önce';
+  }
+
+  @override
   String get planAllDay => 'Tüm gün';
 
   @override

@@ -20,6 +20,44 @@
   "templateLimitScreenTime": "Limit screen time",
   "templateBalancedNutrition": "Eat a balanced diet",
   "reminderTimeLabel": "Complete by",
+   "planDurationCustom": "Custom",
+  "planReminderCustom": "Custom",
+  "durationHoursMinutes": "{hours} hr {minutes} min",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursOnly": "{hours} hr",
+  "@durationHoursOnly": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutesOnly": "{minutes} min",
+  "@durationMinutesOnly": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationApply": "Apply",
+  "durationBefore": "{duration} before",
+  "@durationBefore": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "planAllDay": "All day",
   "planAdd": "Add plan",
   "planTitleLabel": "Title",
