@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/plan_item.dart';
-import 'package:tempo/theme/app_radius.dart';
 
 class PlanCard extends StatelessWidget {
   const PlanCard({
@@ -9,158 +8,97 @@ class PlanCard extends StatelessWidget {
     required this.plan,
     required this.onToggleDone,
     required this.onEdit,
+    this.highlighted = false,
+    this.isAllDay = false,
   });
 
   final PlanItem plan;
   final VoidCallback onToggleDone;
   final VoidCallback onEdit;
+  final bool highlighted;
+  final bool isAllDay;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final materialL10n = MaterialLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
 
     final isDone = plan.isDone;
-    final startMinutes = plan.startMinutes;
-    final reminderOffset = plan.reminderOffsetMinutes;
 
-    String formatMinutes(int minutes) {
-      return materialL10n.formatTimeOfDay(
-        TimeOfDay(hour: (minutes ~/ 60) % 24, minute: minutes % 60),
-      );
-    }
-
-    final note = plan.note?.trim();
-    final hasNote = note != null && note.isNotEmpty;
-
-    final scheduleLabel = startMinutes == null
-        ? l10n.planAllDay
-        : '${formatMinutes(startMinutes)} – '
-              '${formatMinutes(startMinutes + plan.durationMinutes)}';
-
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      color: colors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.5)),
-      ),
-      clipBehavior: Clip.antiAlias,
+    return Material(
+      color: isAllDay ? colors.primaryContainer : colors.surface,
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onEdit,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: 0.45),
+            ),
+          ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Completion action
-              IconButton(
-                tooltip: isDone ? l10n.planMarkUndone : l10n.planMarkDone,
-                visualDensity: VisualDensity.compact,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                onPressed: onToggleDone,
-                icon: Icon(isDone ? Icons.check_circle : Icons.circle_outlined),
-                color: isDone ? colors.primary : colors.onSurfaceVariant,
-              ),
-
-              const SizedBox(width: 10),
-
-              // Plan information
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       plan.title,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: isDone
-                            ? colors.onSurfaceVariant
-                            : colors.onSurface,
+                        color: colors.onSurface,
+                        fontWeight: FontWeight.w700,
+                        decoration: TextDecoration.none,
                       ),
                     ),
 
-                    if (hasNote) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        note,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                    if (plan.startMinutes != null) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.timelapse_rounded,
+                            size: 14,
+                            color: colors.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            l10n.planMinutes(plan.durationMinutes),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
-
-                    const SizedBox(height: 8),
-
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        _PlanInfo(
-                          icon: startMinutes == null
-                              ? Icons.wb_sunny_outlined
-                              : Icons.access_time,
-                          label: scheduleLabel,
-                        ),
-
-                        if (startMinutes != null)
-                          _PlanInfo(
-                            icon: Icons.timelapse,
-                            label: l10n.planMinutes(plan.durationMinutes),
-                          ),
-
-                        if (startMinutes != null && reminderOffset != null)
-                          _PlanInfo(
-                            icon: Icons.notifications_none,
-                            label: reminderOffset == 0
-                                ? l10n.planReminderAtStart
-                                : l10n.planMinutesBefore(reminderOffset),
-                          ),
-                      ],
-                    ),
                   ],
                 ),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                tooltip: isDone ? l10n.planMarkUndone : l10n.planMarkDone,
+                onPressed: onToggleDone,
+                icon: Icon(
+                  isDone ? Icons.check_circle_rounded : Icons.circle_outlined,
+                  size: 23,
+                ),
+                color: colors.primary,
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-class _PlanInfo extends StatelessWidget {
-  const _PlanInfo({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 14, color: colors.onSurfaceVariant),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: colors.onSurfaceVariant,
-          ),
-        ),
-      ],
     );
   }
 }

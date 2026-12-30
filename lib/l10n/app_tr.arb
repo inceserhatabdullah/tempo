@@ -187,6 +187,8 @@
       }
     }
   },
+   "moreHabits": "Daha fazla alışkanlık",
+  "addPlanTitle": "Yeni plan",
   "dailyProgressComplete": "Günlük hedef tamamlandı!",
   "dailyProgressNotStarted": "Henüz başlanmadı",
   "dailyProgressInProgress": "İyi ilerleme",

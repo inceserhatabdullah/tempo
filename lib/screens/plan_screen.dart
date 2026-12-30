@@ -8,23 +8,100 @@ import 'package:tempo/notifiers/plan_notifiers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/providers/plan_providers.dart';
 import 'package:tempo/widgets/add_plan_sheet.dart';
-import 'package:tempo/widgets/monthly_calendar.dart';
 import 'package:tempo/widgets/plan_card.dart';
-import 'package:tempo/widgets/plan_quick_view.sheet.dart';
+import 'package:tempo/widgets/weekly_calendart.dart';
+
+import 'dart:async';
+
+import 'package:flutter_slidable/flutter_slidable.dart';
 
 class PlanScreen extends ConsumerWidget {
   const PlanScreen({super.key});
+
+  void _showTimedUndoSnackBar({
+    required BuildContext context,
+    required String message,
+    required String undoLabel,
+    required VoidCallback onUndo,
+  }) {
+    final messenger = ScaffoldMessenger.of(context);
+
+    messenger.clearSnackBars();
+
+    final controller = messenger.showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 2),
+        action: SnackBarAction(label: undoLabel, onPressed: onUndo),
+      ),
+    );
+
+    Timer(const Duration(seconds: 2), () {
+      controller.close();
+    });
+  }
+
+  Future<void> _deletePlan(
+    BuildContext context,
+    WidgetRef ref,
+    PlanItem currentPlan,
+    AppLocalizations l10n,
+  ) async {
+    final materialL10n = MaterialLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.planDelete),
+        content: Text(l10n.planDeleteConfirmMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(materialL10n.cancelButtonLabel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: colors.error),
+            child: Text(l10n.planDelete),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    final notifier = ref.read(planProviderNotifier.notifier);
+
+    try {
+      await notifier.removePlan(currentPlan.id);
+
+      if (!context.mounted) return;
+
+      _showTimedUndoSnackBar(
+        context: context,
+        message: l10n.planDeleted,
+        undoLabel: l10n.planUndo,
+        onUndo: () {
+          unawaited(notifier.restorePlan(currentPlan));
+        },
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
-    final materialL10n = MaterialLocalizations.of(context);
 
     final selectedDate = ref.watch(selectedPlanDateProvider);
     final dateNotifier = ref.read(selectedPlanDateProvider.notifier);
-
     final selectedDateKey = dateKeyof(selectedDate);
 
     final plansAsync = ref.watch(plansForDateProvider(selectedDateKey));
@@ -39,15 +116,15 @@ class PlanScreen extends ConsumerWidget {
       )),
     );
 
-    final monthPlans = monthPlansAsync.value ?? const [];
+    final monthPlans = monthPlansAsync.value ?? const <PlanItem>[];
 
-    final planStatusByDate = <String, CalendarDayStatus>{};
+    final statusByDate = <String, CalendarDayStatus>{};
 
     for (final plan in monthPlans) {
       final hasIncompletePlan =
-          planStatusByDate[plan.dateKey] == CalendarDayStatus.partial;
+          statusByDate[plan.dateKey] == CalendarDayStatus.partial;
 
-      planStatusByDate[plan.dateKey] = !plan.isDone || hasIncompletePlan
+      statusByDate[plan.dateKey] = !plan.isDone || hasIncompletePlan
           ? CalendarDayStatus.partial
           : CalendarDayStatus.completed;
     }
@@ -56,58 +133,43 @@ class PlanScreen extends ConsumerWidget {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Card(
-              margin: EdgeInsets.zero,
-              elevation: 0,
-              color: colors.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-                side: BorderSide(
-                  color: colors.outlineVariant.withValues(alpha: 0.5),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(12, 17, 12, 15),
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: colors.outlineVariant.withValues(alpha: 0.35),
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: colors.shadow.withValues(alpha: 0.04),
+                    blurRadius: 16,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: MonthlyCalendar(
-                  month: selectedDate,
-                  selectedDate: selectedDate,
-                  statusByDate: planStatusByDate,
-                  onDateSelected: dateNotifier.select,
-                  onMonthChanged: (month) {
-                    dateNotifier.shiftMonths(
-                      (month.year - selectedDate.year) * 12 +
-                          month.month -
-                          selectedDate.month,
-                    );
-                  },
-                ),
+
+              child: WeeklyCalendar(
+                selectedDate: selectedDate,
+                statusByDate: statusByDate,
+                showWeekNavigation: true,
+                allowFutureSelection: true,
+                onDateSelected: dateNotifier.select,
+                onWeekChanged: (offset) {
+                  dateNotifier.select(
+                    selectedDate.add(Duration(days: offset * 7)),
+                  );
+                },
               ),
             ),
           ),
-
           Divider(
             height: 1,
             color: colors.outlineVariant.withValues(alpha: 0.5),
           ),
-
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    materialL10n.formatFullDate(selectedDate),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: colors.onSurface,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
           Expanded(
             child: plansAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -119,7 +181,12 @@ class PlanScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+
               data: (plans) {
+                if (plans.isEmpty) {
+                  return _buildEmptyState(context, l10n);
+                }
+
                 final sortedPlans = plans.asMap().entries.toList()
                   ..sort((a, b) {
                     final aStart = a.value.startMinutes;
@@ -130,7 +197,6 @@ class PlanScreen extends ConsumerWidget {
 
                     if (aStart != null && bStart != null) {
                       final comparison = aStart.compareTo(bStart);
-
                       if (comparison != 0) return comparison;
                     }
 
@@ -141,82 +207,254 @@ class PlanScreen extends ConsumerWidget {
                     .map((entry) => entry.value)
                     .toList();
 
-                return ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
-                  itemCount: orderedPlans.length,
-                  itemBuilder: (context, index) {
-                    final plan = orderedPlans[index];
+                final allDayPlans = orderedPlans
+                    .where((plan) => plan.startMinutes == null)
+                    .toList();
 
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: PlanCard(
-                        plan: plan,
-                        onToggleDone: () async {
-                          try {
-                            await ref
-                                .read(planProviderNotifier.notifier)
-                                .setDone(
-                                  plan.id,
-                                  isDone: !plan.isDone,
-                                  updatedAt: DateTime.now(),
-                                );
-                          } catch (error) {
-                            if (!context.mounted) return;
+                final timedPlans = orderedPlans
+                    .where((plan) => plan.startMinutes != null)
+                    .toList();
 
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(l10n.errorGeneric)),
-                            );
-                          }
-                        },
-                        onEdit: () {
-                          showModalBottomSheet<void>(
-                            context: context,
-                            isScrollControlled: true,
-                            useSafeArea: true,
-                            showDragHandle: false,
-                            backgroundColor: colors.surface,
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.vertical(
-                                top: Radius.circular(24),
-                              ),
-                            ),
-                            builder: (_) => PlanQuickViewSheet(plan: plan),
-                          );
-                        },
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
+                  children: [
+                    // All-day plans
+                    for (
+                      int index = 0;
+                      index < allDayPlans.length;
+                      index++
+                    ) ...[
+                      _SlidablePlanCard(
+                        plan: allDayPlans[index],
+                        isAllDay: true,
+                        onToggleDone: () =>
+                            _togglePlan(context, ref, allDayPlans[index], l10n),
+                        onEdit: () =>
+                            _openEditDialog(context, allDayPlans[index]),
+                        onDelete: () =>
+                            _deletePlan(context, ref, allDayPlans[index], l10n),
                       ),
-                    );
-                  },
+                      if (index != allDayPlans.length - 1 ||
+                          timedPlans.isNotEmpty)
+                        const SizedBox(height: 12),
+                    ],
+
+                    // Timed plans
+                    for (int index = 0; index < timedPlans.length; index++)
+                      _buildTimelineItem(
+                        context,
+                        ref,
+                        plan: timedPlans[index],
+                        isLast: index == timedPlans.length - 1,
+                        l10n: l10n,
+                      ),
+                  ],
                 );
               },
             ),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: l10n.planAdd,
-        heroTag: 'addPlanButton',
-        backgroundColor: colors.primary,
-        foregroundColor: colors.onPrimary,
-        onPressed: () => _openPlanSheet(context, dateKey: selectedDateKey),
-        child: const Icon(Icons.add),
+    );
+  }
+
+  Widget _buildTimelineItem(
+    BuildContext context,
+    WidgetRef ref, {
+    required PlanItem plan,
+    required bool isLast,
+    required AppLocalizations l10n,
+  }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final materialL10n = MaterialLocalizations.of(context);
+
+    final startMinutes = plan.startMinutes!;
+
+    final time = materialL10n.formatTimeOfDay(
+      TimeOfDay(hour: (startMinutes ~/ 60) % 24, minute: startMinutes % 60),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 62,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: FittedBox(
+                alignment: Alignment.centerLeft,
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  time,
+                  maxLines: 1,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 20,
+            child: SizedBox(
+              height: 44,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  if (!isLast)
+                    Positioned(
+                      left: 8,
+                      top: 21,
+                      bottom: -14,
+                      child: Container(
+                        width: 2,
+                        color: colors.outlineVariant.withValues(alpha: 0.7),
+                      ),
+                    ),
+                  Positioned(
+                    left: 3,
+                    top: 15,
+                    child: Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: colors.primary,
+                        border: Border.all(color: colors.surface, width: 2),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            child: _SlidablePlanCard(
+              plan: plan,
+              onToggleDone: () => _togglePlan(context, ref, plan, l10n),
+              onEdit: () => _openEditDialog(context, plan),
+              onDelete: () => _deletePlan(context, ref, plan, l10n),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  void _openPlanSheet(
-    BuildContext context, {
-    required String dateKey,
-    PlanItem? initialPlan,
-  }) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+  Widget _buildEmptyState(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.event_note_rounded,
+            size: 42,
+            color: colors.onSurfaceVariant.withValues(alpha: 0.55),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            l10n.planAdd,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
       ),
-      builder: (_) => AddPlanSheet(dateKey: dateKey, initialPlan: initialPlan),
+    );
+  }
+
+  Future<void> _togglePlan(
+    BuildContext context,
+    WidgetRef ref,
+    PlanItem plan,
+    AppLocalizations l10n,
+  ) async {
+    try {
+      await ref
+          .read(planProviderNotifier.notifier)
+          .setDone(plan.id, isDone: !plan.isDone, updatedAt: DateTime.now());
+    } catch (error) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
+    }
+  }
+
+  void _openEditDialog(BuildContext context, PlanItem plan) {
+    final screenSize = MediaQuery.sizeOf(context);
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 24,
+          ),
+          child: SizedBox(
+            width: 440,
+            height: screenSize.height * 0.78,
+            child: AddPlanSheet(dateKey: plan.dateKey, initialPlan: plan),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _SlidablePlanCard extends StatelessWidget {
+  const _SlidablePlanCard({
+    required this.plan,
+    required this.onToggleDone,
+    required this.onEdit,
+    required this.onDelete,
+    this.isAllDay = false,
+  });
+
+  final PlanItem plan;
+  final VoidCallback onToggleDone;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+  final bool isAllDay;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
+
+    return Slidable(
+      key: ValueKey(plan.id),
+      endActionPane: ActionPane(
+        motion: const DrawerMotion(),
+        extentRatio: 0.30,
+        children: [
+          SlidableAction(
+            onPressed: (_) => onDelete(),
+            backgroundColor: colors.error,
+            foregroundColor: colors.onError,
+            icon: Icons.delete_outline_rounded,
+            label: l10n.planDelete,
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ],
+      ),
+      child: PlanCard(
+        plan: plan,
+        isAllDay: isAllDay,
+        onToggleDone: onToggleDone,
+        onEdit: onEdit,
+      ),
     );
   }
 }

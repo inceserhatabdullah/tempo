@@ -16,7 +16,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get homeEmptyMessage => 'Bugün için alışkanlık yok';
 
   @override
+  String get moreHabits => 'Daha fazla alışkanlık';
+
+  @override
   String get addHabitTitle => 'Yeni alışkanlık';
+
+  @override
+  String get addPlanTitle => 'Yeni plan';
 
   @override
   String get habitNameLabel => 'Alışkanlık adı';

@@ -107,11 +107,23 @@ abstract class AppLocalizations {
   /// **'No habits for today'**
   String get homeEmptyMessage;
 
+  /// No description provided for @moreHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'More habits'**
+  String get moreHabits;
+
   /// No description provided for @addHabitTitle.
   ///
   /// In en, this message translates to:
   /// **'New habit'**
   String get addHabitTitle;
+
+  /// No description provided for @addPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New plan'**
+  String get addPlanTitle;
 
   /// No description provided for @habitNameLabel.
   ///

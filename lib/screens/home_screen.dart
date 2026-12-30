@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tempo/enums/calendar_day_status.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/habit.dart';
@@ -9,21 +8,11 @@ import 'package:tempo/providers/daily_reward_providers.dart' as daily;
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/services/streak_calculator.dart';
-import 'package:tempo/widgets/add_habit_sheet.dart';
-import 'package:tempo/widgets/calendar_day_cell.dart';
 import 'package:tempo/widgets/habit_list_item.dart';
+import 'package:tempo/widgets/weekly_calendart.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
-
-  void _openAddSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => const AddHabitSheet(),
-    );
-  }
 
   Widget _buildWelcome(
     BuildContext context,
@@ -301,101 +290,12 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildWeeklyCalendar(
-    BuildContext context, {
-    required DateTime selectedDate,
-    required DateTime today,
-    required Map<String, int> completedByDate,
-    required Map<String, int> plannedByDate,
-    required ValueChanged<DateTime> onDateSelected,
-  }) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final materialLocalizations = MaterialLocalizations.of(context);
-
-    final weekStart = selectedDate.subtract(
-      Duration(days: selectedDate.weekday - 1),
-    );
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 17, 12, 15),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: 0.35),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: colors.shadow.withValues(alpha: 0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Row(
-        children: List.generate(7, (index) {
-          final date = weekStart.add(Duration(days: index));
-          final isSelected = DateUtils.isSameDay(date, selectedDate);
-          final isToday = DateUtils.isSameDay(date, today);
-          final isFuture = date.isAfter(today);
-
-          final key = dateKeyof(date);
-          final completed = completedByDate[key] ?? 0;
-          final planned = plannedByDate[key] ?? 0;
-
-          final CalendarDayStatus status;
-
-          if (planned == 0) {
-            status = CalendarDayStatus.none;
-          } else if (completed >= planned) {
-            status = CalendarDayStatus.completed;
-          } else if (completed > 0) {
-            status = CalendarDayStatus.partial;
-          } else {
-            status = CalendarDayStatus.notStarted;
-          }
-
-          final weekdayLabel =
-              materialLocalizations.narrowWeekdays[date.weekday % 7];
-
-          return Expanded(
-            child: Column(
-              children: [
-                Text(
-                  weekdayLabel,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                CalendarDayCell(
-                  date: date,
-                  status: status,
-                  isToday: isToday,
-                  isSelected: isSelected,
-                  isFuture: isFuture,
-                  size: 42,
-                  showTooltip: false,
-                  onTap: isFuture ? null : () => onDateSelected(date),
-                ),
-              ],
-            ),
-          );
-        }),
-      ),
-    );
-  }
-
   Widget _buildHabitTimeline(
     BuildContext context, {
     required List<Habit> habits,
     required DateTime selectedDate,
-    required bool isReadOnly,
   }) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = Theme.of(context).colorScheme;
 
     return Column(
       children: habits.asMap().entries.map((entry) {
@@ -440,7 +340,7 @@ class HomeScreen extends ConsumerWidget {
                   child: HabitListItem(
                     habit: habit,
                     date: selectedDate,
-                    isReadOnly: isReadOnly,
+                    isReadOnly: false,
                     index: index,
                   ),
                 ),
@@ -562,13 +462,13 @@ class HomeScreen extends ConsumerWidget {
               completedByDate[key] = 0;
             }
 
+            final selectedDateKey = dateKeyof(selectedDate);
             var completedCount = 0;
 
             for (final habit in visibleHabits) {
               final logs = logsByHabitId[habit.id] ?? const <HabitLog>[];
-              final key = dateKeyof(selectedDate);
 
-              if (logs.any((log) => log.dateKey == key)) {
+              if (logs.any((log) => log.dateKey == selectedDateKey)) {
                 completedCount++;
               }
             }
@@ -577,20 +477,13 @@ class HomeScreen extends ConsumerWidget {
               final logs = logsByHabitId[habit.id] ?? const <HabitLog>[];
 
               for (final log in logs) {
-                if (!completedByDate.containsKey(log.dateKey)) {
+                if (!completedByDate.containsKey(log.dateKey)) continue;
+                if (!isPlannedOn(habit, DateTime.parse(log.dateKey))) {
                   continue;
                 }
 
-                for (var i = 0; i < 7; i++) {
-                  final date = selectedWeekStart.add(Duration(days: i));
-
-                  if (dateKeyof(date) == log.dateKey &&
-                      isPlannedOn(habit, date)) {
-                    completedByDate[log.dateKey] =
-                        (completedByDate[log.dateKey] ?? 0) + 1;
-                    break;
-                  }
-                }
+                completedByDate[log.dateKey] =
+                    (completedByDate[log.dateKey] ?? 0) + 1;
               }
             }
 
@@ -611,9 +504,9 @@ class HomeScreen extends ConsumerWidget {
 
               if (date.isAfter(today)) continue;
 
-              final plannedHabits = habits
-                  .where((habit) => isPlannedOn(habit, date))
-                  .toList();
+              final plannedHabits = habits.where(
+                (habit) => isPlannedOn(habit, date),
+              );
 
               weeklyPlanned += plannedHabits.length;
 
@@ -675,18 +568,38 @@ class HomeScreen extends ConsumerWidget {
                         totalBadges: totalBadges,
                       ),
                       const SizedBox(height: 30),
-                      _buildWeeklyCalendar(
-                        context,
-                        selectedDate: selectedDate,
-                        today: today,
-                        completedByDate: completedByDate,
-                        plannedByDate: plannedByDate,
-                        onDateSelected: (date) {
-                          final difference = date
-                              .difference(selectedDate)
-                              .inDays;
-                          dateNotifier.shiftDays(difference);
-                        },
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(12, 17, 12, 15),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surface,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: Theme.of(context).colorScheme.outlineVariant
+                                .withValues(alpha: 0.35),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Theme.of(context).colorScheme.shadow
+                                  .withValues(alpha: 0.04),
+                              blurRadius: 16,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
+                        ),
+
+                        child: WeeklyCalendar(
+                          selectedDate: selectedDate,
+                          completedByDate: completedByDate,
+                          plannedByDate: plannedByDate,
+                          showWeekNavigation: false,
+                          allowFutureSelection: false,
+                          onDateSelected: (date) {
+                            final difference = date
+                                .difference(selectedDate)
+                                .inDays;
+                            dateNotifier.shiftDays(difference);
+                          },
+                        ),
                       ),
                       const SizedBox(height: 30),
                       if (logsLoading)
@@ -716,7 +629,6 @@ class HomeScreen extends ConsumerWidget {
                           context,
                           habits: visibleHabits,
                           selectedDate: selectedDate,
-                          isReadOnly: false,
                         ),
                       const SizedBox(height: 16),
                       _buildMotivationCard(context, l10n),
@@ -728,20 +640,6 @@ class HomeScreen extends ConsumerWidget {
           },
         ),
       ),
-      floatingActionButton: isToday
-          ? FloatingActionButton(
-              heroTag: 'addHabitButton',
-              tooltip: l10n.addHabitTitle,
-              backgroundColor: Theme.of(context).colorScheme.primary,
-              foregroundColor: Theme.of(context).colorScheme.onPrimary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(19),
-              ),
-              onPressed: () => _openAddSheet(context),
-              child: const Icon(Icons.add_rounded, size: 34),
-            )
-          : null,
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 }

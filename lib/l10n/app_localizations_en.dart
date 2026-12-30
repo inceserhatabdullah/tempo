@@ -16,7 +16,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeEmptyMessage => 'No habits for today';
 
   @override
+  String get moreHabits => 'More habits';
+
+  @override
   String get addHabitTitle => 'New habit';
+
+  @override
+  String get addPlanTitle => 'New plan';
 
   @override
   String get habitNameLabel => 'Habit name';
