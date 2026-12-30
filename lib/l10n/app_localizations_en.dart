@@ -122,6 +122,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planDeleted => 'Plan deleted';
 
   @override
+  String get habitDeleted => 'Habit deleted';
+
+  @override
+  String get habitUndo => 'Undo';
+
+  @override
   String get planUndo => 'Undo';
 
   @override

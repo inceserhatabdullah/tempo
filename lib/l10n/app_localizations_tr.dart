@@ -122,6 +122,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get planDeleted => 'Plan silindi';
 
   @override
+  String get habitDeleted => 'Alışkanlık silindi';
+
+  @override
+  String get habitUndo => 'Geri al';
+
+  @override
   String get planUndo => 'Geri al';
 
   @override

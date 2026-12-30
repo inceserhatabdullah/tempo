@@ -1,18 +1,118 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/habit.dart';
 import 'package:tempo/models/habit_log.dart';
+import 'package:tempo/notifiers/habit_notifiers.dart';
 import 'package:tempo/providers/daily_reward_providers.dart' as daily;
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/services/streak_calculator.dart';
 import 'package:tempo/widgets/habit_list_item.dart';
+import 'package:tempo/widgets/show_app_time_picker.dart';
 import 'package:tempo/widgets/weekly_calendart.dart';
+
+import 'dart:async';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
+
+  Future<void> _editReminderTime(
+    BuildContext context,
+    WidgetRef ref,
+    Habit habit,
+  ) async {
+    final picked = await showAppTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: habit.reminderMinutes ~/ 60,
+        minute: habit.reminderMinutes % 60,
+      ),
+    );
+
+    if (picked == null || !context.mounted) return;
+
+    await ref
+        .read(habitProviderNotifier.notifier)
+        .updateHabit(
+          habit,
+          title: habit.title,
+          reminderMinutes: picked.hour * 60 + picked.minute,
+        );
+  }
+
+  Future<void> _deleteHabit(
+    BuildContext context,
+    WidgetRef ref,
+    Habit habit,
+    AppLocalizations l10n,
+  ) async {
+    final colors = Theme.of(context).colorScheme;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.habitDeleteConfirmTitle),
+        content: Text(l10n.habitDeleteConfirmMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancelButton),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: colors.error),
+            child: Text(l10n.habitDelete),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    final notifier = ref.read(habitProviderNotifier.notifier);
+
+    try {
+      final deletedHabit = await notifier.deleteHabit(habit.id);
+      if (!context.mounted) return;
+
+      _showHabitUndoSnackBar(
+        context: context,
+        message: l10n.habitDeleted,
+        undoLabel: l10n.habitUndo,
+        onUndo: () {
+          unawaited(notifier.restoreHabit(deletedHabit));
+        },
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
+    }
+  }
+
+  void _showHabitUndoSnackBar({
+    required BuildContext context,
+    required String message,
+    required String undoLabel,
+    required VoidCallback onUndo,
+  }) {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.clearSnackBars();
+
+    final controller = messenger.showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 2),
+        action: SnackBarAction(label: undoLabel, onPressed: onUndo),
+      ),
+    );
+
+    Timer(const Duration(seconds: 2), controller.close);
+  }
 
   Widget _buildWelcome(
     BuildContext context,
@@ -294,8 +394,10 @@ class HomeScreen extends ConsumerWidget {
     BuildContext context, {
     required List<Habit> habits,
     required DateTime selectedDate,
+    required WidgetRef ref,
   }) {
     final colors = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
 
     return Column(
       children: habits.asMap().entries.map((entry) {
@@ -337,11 +439,71 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
                 Expanded(
-                  child: HabitListItem(
-                    habit: habit,
-                    date: selectedDate,
-                    isReadOnly: false,
-                    index: index,
+                  child: Slidable(
+                    key: ValueKey(habit.id),
+                    endActionPane: ActionPane(
+                      motion: const DrawerMotion(),
+                      extentRatio: 0.55,
+                      children: [
+                        SlidableAction(
+                          onPressed: (_) {
+                            _editReminderTime(context, ref, habit);
+                          },
+                          backgroundColor: colors.primary,
+                          foregroundColor: colors.onPrimary,
+                          icon: Icons.schedule_rounded,
+                          label: l10n.reminderTimeLabel,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        SlidableAction(
+                          onPressed: (_) {
+                            _deleteHabit(context, ref, habit, l10n);
+                          },
+                          backgroundColor: colors.error,
+                          foregroundColor: colors.onError,
+                          icon: Icons.delete_outline_rounded,
+                          label: l10n.habitDelete,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ],
+                    ),
+                    child: Expanded(
+                      child: Slidable(
+                        key: ValueKey(habit.id),
+                        endActionPane: ActionPane(
+                          motion: const DrawerMotion(),
+                          extentRatio: 0.55,
+                          children: [
+                            SlidableAction(
+                              onPressed: (_) {
+                                _editReminderTime(context, ref, habit);
+                              },
+                              backgroundColor: colors.primary,
+                              foregroundColor: colors.onPrimary,
+                              icon: Icons.schedule_rounded,
+                              label: l10n.reminderTimeLabel,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            SlidableAction(
+                              onPressed: (_) {
+                                _deleteHabit(context, ref, habit, l10n);
+                              },
+                              backgroundColor: colors.error,
+                              foregroundColor: colors.onError,
+                              icon: Icons.delete_outline_rounded,
+                              label: l10n.habitDelete,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ],
+                        ),
+                        child: HabitListItem(
+                          habit: habit,
+                          date: selectedDate,
+                          isReadOnly: false,
+                          index: index,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -629,6 +791,7 @@ class HomeScreen extends ConsumerWidget {
                           context,
                           habits: visibleHabits,
                           selectedDate: selectedDate,
+                          ref: ref,
                         ),
                       const SizedBox(height: 16),
                       _buildMotivationCard(context, l10n),

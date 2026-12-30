@@ -311,6 +311,18 @@ abstract class AppLocalizations {
   /// **'Plan deleted'**
   String get planDeleted;
 
+  /// No description provided for @habitDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit deleted'**
+  String get habitDeleted;
+
+  /// No description provided for @habitUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get habitUndo;
+
   /// No description provided for @planUndo.
   ///
   /// In en, this message translates to:

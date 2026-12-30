@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tempo/database/app_database.dart';
 import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/models/habit.dart';
 import 'package:tempo/models/habit_log.dart';
@@ -8,6 +9,8 @@ import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/providers/notification_providers.dart';
 import 'package:uuid/uuid.dart';
 import 'package:flutter/foundation.dart';
+
+typedef DeletedHabit = ({Habit habit, List<HabitLog> logs});
 
 final habitProviderNotifier = NotifierProvider<HabitNotifier, void>(
   HabitNotifier.new,
@@ -109,8 +112,26 @@ class HabitNotifier extends Notifier<void> {
         .refreshForDate(DateTime.now());
   }
 
-  Future<void> deleteHabit(String habitId) async {
-    await ref.read(habitRepositoryProvider).deleteHabit(habitId);
+  Future<({HabitRow habit, List<HabitLog> logs})> deleteHabit(
+    String habitId,
+  ) async {
+    final repository = ref.read(habitRepositoryProvider);
+
+    final deletedHabit = await repository.deleteHabit(habitId);
+
+    await ref
+        .read(dailyRewardNotifierProvider.notifier)
+        .refreshForDate(DateTime.now());
+
+    return deletedHabit;
+  }
+
+  Future<void> restoreHabit(
+    ({HabitRow habit, List<HabitLog> logs}) deletedHabit,
+  ) async {
+    final repository = ref.read(habitRepositoryProvider);
+
+    await repository.restoreHabit(deletedHabit.habit, deletedHabit.logs);
 
     await ref
         .read(dailyRewardNotifierProvider.notifier)

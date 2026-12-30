@@ -50,10 +50,38 @@ class HabitRepository {
     );
   }
 
-  Future<void> deleteHabit(String habitId) async {
+  Future<({HabitRow habit, List<HabitLog> logs})> deleteHabit(
+    String habitId,
+  ) async {
+    final habit = await (_database.select(
+      _database.habitsTable,
+    )..where((table) => table.id.equals(habitId))).getSingleOrNull();
+
+    if (habit == null) {
+      throw StateError('Habit not found: $habitId');
+    }
+
+    final logs = await watchLogsForHabit(habitId).first;
+
     await (_database.delete(
       _database.habitsTable,
     )..where((table) => table.id.equals(habitId))).go();
+
+    return (habit: habit, logs: logs);
+  }
+
+  Future<void> restoreHabit(HabitRow habit, List<HabitLog> logs) async {
+    await _database.transaction(() async {
+      await _database
+          .into(_database.habitsTable)
+          .insert(habit.toCompanion(true));
+
+      for (final log in logs) {
+        await _database
+            .into(_database.habitLogsTable)
+            .insert(log.toCompanion());
+      }
+    });
   }
 
   Stream<List<HabitLog>> watchLogsForDate(String dateKey) {

@@ -110,6 +110,9 @@
   "notificationEarlier": "Daha önce",
   "notificationDelete": "Sil",
   "notificationUndo": "Geri al",
+  "habitDeleted": "Alışkanlık silindi",
+"habitUndo": "Geri al",
+
   "notificationDeleted": "Bildirim silindi",
   "notificationAllDeleted": "Tüm bildirimler silindi",
   "notificationMarkedAllAsRead": "Tüm bildirimler okundu olarak işaretlendi",

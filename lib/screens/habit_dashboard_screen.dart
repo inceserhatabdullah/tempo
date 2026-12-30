@@ -5,13 +5,11 @@ import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/habit.dart';
 import 'package:tempo/models/habit_dashboard.dart';
-import 'package:tempo/notifiers/habit_notifiers.dart';
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/services/habit_dashboard_calculator.dart';
 import 'package:tempo/theme/app_theme_extension.dart';
 import 'package:tempo/widgets/calendar_day_cell.dart';
 import 'package:tempo/widgets/habit_template_title.dart';
-import 'package:tempo/widgets/show_app_time_picker.dart';
 
 class HabitDashboardScreen extends ConsumerStatefulWidget {
   const HabitDashboardScreen({super.key, required this.habit});
@@ -31,59 +29,6 @@ class _HabitDashboardScreenState extends ConsumerState<HabitDashboardScreen> {
     super.initState();
     final now = DateTime.now();
     _selectedMonth = DateTime(now.year, now.month, 1);
-  }
-
-  Future<void> _editReminderTime(Habit habit) async {
-    final picked = await showAppTimePicker(
-      context: context,
-      initialTime: TimeOfDay(
-        hour: habit.reminderMinutes ~/ 60,
-        minute: habit.reminderMinutes % 60,
-      ),
-    );
-
-    if (picked == null || !mounted) return;
-
-    await ref
-        .read(habitProviderNotifier.notifier)
-        .updateHabit(
-          habit,
-          title: habit.title,
-          reminderMinutes: picked.hour * 60 + picked.minute,
-        );
-  }
-
-  Future<void> _deleteHabit() async {
-    final l10n = AppLocalizations.of(context);
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.habitDeleteConfirmTitle),
-        content: Text(l10n.habitDeleteConfirmMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancelButton),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-              foregroundColor: Theme.of(context).colorScheme.onError,
-            ),
-            child: Text(l10n.habitDelete),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
-
-    await ref.read(habitProviderNotifier.notifier).deleteHabit(widget.habit.id);
-
-    if (!mounted) return;
-    Navigator.of(context).pop();
   }
 
   Future<void> _pickMonth(DateTime today) async {
@@ -256,8 +201,6 @@ class _HabitDashboardScreenState extends ConsumerState<HabitDashboardScreen> {
                 today: today,
                 selectedMonth: _selectedMonth,
                 onPickMonth: () => _pickMonth(today),
-                onEditReminder: () => _editReminderTime(currentHabit),
-                onDelete: _deleteHabit,
               ),
             ],
           );
@@ -286,8 +229,6 @@ class _ProgressCard extends StatelessWidget {
     required this.today,
     required this.selectedMonth,
     required this.onPickMonth,
-    required this.onEditReminder,
-    required this.onDelete,
   });
 
   final Habit habit;
@@ -296,8 +237,6 @@ class _ProgressCard extends StatelessWidget {
   final DateTime today;
   final DateTime selectedMonth;
   final VoidCallback onPickMonth;
-  final VoidCallback onEditReminder;
-  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -315,40 +254,20 @@ class _ProgressCard extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                colors.primary,
-                Color.lerp(colors.primary, colors.secondary, 0.45)!,
-              ],
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: 0.4),
             ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  const Spacer(),
-                  IconButton(
-                    onPressed: onEditReminder,
-                    tooltip: l10n.reminderTimeLabel,
-                    color: Colors.white,
-                    icon: const Icon(Icons.schedule_rounded),
-                  ),
-                  IconButton(
-                    onPressed: onDelete,
-                    tooltip: l10n.habitDelete,
-                    color: Colors.white,
-                    icon: const Icon(Icons.delete_outline_rounded),
-                  ),
-                ],
-              ),
+              // Habit title and reminder
               Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+                padding: const EdgeInsets.fromLTRB(44, 4, 4, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -357,23 +276,23 @@ class _ProgressCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.headlineSmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
+                        color: colors.onSurface,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
                     Row(
                       children: [
                         Icon(
                           Icons.notifications_none_rounded,
-                          size: 15,
-                          color: Colors.white.withValues(alpha: 0.85),
+                          size: 16,
+                          color: colors.onSurfaceVariant,
                         ),
-                        const SizedBox(width: 5),
+                        const SizedBox(width: 6),
                         Text(
                           reminderTime.format(context),
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: Colors.white70,
+                            color: colors.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -381,41 +300,51 @@ class _ProgressCard extends StatelessWidget {
                   ],
                 ),
               ),
+
+              // Month selector
               Padding(
-                padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+                padding: const EdgeInsets.only(bottom: 20),
                 child: TextButton.icon(
                   onPressed: onPickMonth,
                   style: TextButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    foregroundColor: colors.onSurface,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
+                    backgroundColor: colors.surfaceContainerLow,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   iconAlignment: IconAlignment.end,
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                  icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
                   label: Text(
                     materialL10n.formatMonthYear(selectedMonth),
                     style: theme.textTheme.titleSmall?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
               ),
+
+              // Statistics
               Row(
                 children: [
                   Expanded(
                     child: Column(
                       children: [
                         SizedBox.square(
-                          dimension: 130,
+                          dimension: 116,
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
                               CircularProgressIndicator(
                                 value: (rate ?? 0).clamp(0.0, 1.0),
-                                strokeWidth: 10,
+                                strokeWidth: 9,
                                 strokeCap: StrokeCap.round,
-                                color: Colors.white,
-                                backgroundColor: Colors.white24,
+                                color: colors.primary,
+                                backgroundColor: colors.surfaceContainerHighest,
                               ),
                               Center(
                                 child: Text(
@@ -424,20 +353,20 @@ class _ProgressCard extends StatelessWidget {
                                       : '${(rate! * 100).round()}%',
                                   style: theme.textTheme.headlineMedium
                                       ?.copyWith(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w800,
+                                        color: colors.onSurface,
+                                        fontWeight: FontWeight.w700,
                                       ),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 10),
                         Text(
                           l10n.dashboardCompletionRate,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: Colors.white,
+                            color: colors.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -465,7 +394,9 @@ class _ProgressCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+
+              const SizedBox(height: 24),
+
               _DotCalendar(
                 habit: habit,
                 completedDateKeys: dashboard.completedDateKeys,
@@ -480,24 +411,16 @@ class _ProgressCard extends StatelessWidget {
             ],
           ),
         ),
-        Positioned(
-          top: 8,
-          left: 8,
-          child: Material(
-            color: colors.surface,
-            shape: const CircleBorder(),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () => Navigator.of(context).pop(),
-              child: SizedBox(
-                width: 36,
-                height: 36,
-                child: Icon(
-                  Icons.close_rounded,
-                  size: 21,
-                  color: colors.primary,
-                ),
-              ),
+
+        // Close button: top-left
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 8, top: 8),
+            child: IconButton(
+              onPressed: () => Navigator.of(context).pop(),
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              icon: const Icon(Icons.close_rounded),
             ),
           ),
         ),
@@ -514,7 +437,8 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -523,14 +447,16 @@ class _Stat extends StatelessWidget {
         children: [
           Text(
             value,
-            style: textTheme.titleLarge?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
+            style: theme.textTheme.titleLarge?.copyWith(
+              color: colors.onSurface,
+              fontWeight: FontWeight.w700,
             ),
           ),
           Text(
             label,
-            style: textTheme.labelMedium?.copyWith(color: Colors.white70),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -558,6 +484,7 @@ class _DotCalendar extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final materialL10n = MaterialLocalizations.of(context);
+    final localizations = AppLocalizations.of(context);
 
     final offset = start.weekday - 1;
 
@@ -578,8 +505,18 @@ class _DotCalendar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 14, 10, 14),
       decoration: BoxDecoration(
-        color: colors.surface,
+        color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: colors.outlineVariant.withValues(alpha: 0.35),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: colors.shadow.withValues(alpha: 0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         children: [
@@ -655,16 +592,15 @@ class _DotCalendar extends StatelessWidget {
           const SizedBox(height: 16),
           Wrap(
             alignment: WrapAlignment.center,
-            spacing: 16,
-            runSpacing: 10,
+            spacing: 10,
             children: [
               _CalendarLegendItem(
                 color: appColors.calendarCompleted,
-                label: 'Completed',
+                label: localizations.habitCompleted,
               ),
               _CalendarLegendItem(
                 color: appColors.calendarPending,
-                label: 'Not completed',
+                label: localizations.habitNotCompleted,
               ),
             ],
           ),
@@ -686,8 +622,8 @@ class _CalendarLegendItem extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 12,
-          height: 12,
+          width: 10,
+          height: 10,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 6),

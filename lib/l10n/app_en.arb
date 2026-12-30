@@ -47,6 +47,8 @@
   "planEdit": "Edit plan",
   "planDelete": "Delete",
   "planDeleted": "Plan deleted",
+  "habitDeleted": "Habit deleted",
+"habitUndo": "Undo",
   "planUndo": "Undo",
   "planClearTime": "Remove time",
   "errorGeneric": "Something went wrong",
