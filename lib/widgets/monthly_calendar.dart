@@ -10,19 +10,14 @@ class MonthlyCalendar extends StatelessWidget {
     super.key,
     required this.month,
     required this.statusByDate,
-    required this.onDateSelected,
     required this.onMonthChanged,
-    this.selectedDate,
-    this.allowFutureSelection = true,
     this.style = MonthlyCalendarStyle.standard,
   });
 
   final DateTime month;
-  final DateTime? selectedDate;
+ 
   final Map<String, CalendarDayStatus> statusByDate;
-  final ValueChanged<DateTime> onDateSelected;
   final ValueChanged<DateTime> onMonthChanged;
-  final bool allowFutureSelection;
   final MonthlyCalendarStyle style;
 
   bool get _isCompact => style == MonthlyCalendarStyle.compact;
@@ -129,23 +124,21 @@ class MonthlyCalendar extends StatelessWidget {
             final dateKey = dateKeyof(date);
 
             final isToday = DateUtils.isSameDay(date, today);
-            final isSelected =
-                selectedDate != null && DateUtils.isSameDay(selectedDate, date);
+            
             final isFuture = date.isAfter(today);
 
             final status = statusByDate[dateKey] ?? CalendarDayStatus.none;
 
-            final canSelect = allowFutureSelection || !isFuture;
 
-            return CalendarDayCell(
+           return CalendarDayCell(
               date: date,
               status: status,
               isToday: isToday,
-              isSelected: isSelected,
+              isSelected: false,
               isFuture: isFuture,
               size: _isCompact ? 29 : 34,
               showTooltip: _isCompact,
-              onTap: canSelect ? () => onDateSelected(date) : null,
+              onTap: null,
             );
           },
         ),

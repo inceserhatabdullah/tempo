@@ -104,6 +104,29 @@
   "nextDayTooltip": "Sonraki gün",
   "pastDayEmptyMessage": "Bu günde alışkanlık yok",
   "planEmptyMessage": "Bu günde plan yok",
+  "dailyRewardsAchievementStarting": "Yolculuğun başlıyor",
+  "dailyRewardsAchievementStartingDescription": "İlk başarını kazanmak için habitlerini tamamla.",
+  "dailyRewardsAchievementUnlocked": "{days} tam tamamlanan gün ile kazanıldı",
+  "@dailyRewardsAchievementUnlocked": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRewardsAchievementFirstStep": "İlk Adım",
+  "dailyRewardsAchievementConsistency": "İstikrar",
+  "dailyRewardsAchievementDedicated": "Kararlılık",
+  "dailyRewardsAchievementUnstoppable": "Durdurulamaz",
+  "dailyRewardsAchievementCentury": "Yüzler Kulübü",
+  "dailyRewardsAllAchievementsUnlocked": "Tüm başarılar kazanıldı!",
+  "dailyRewardsOverallPerformance": "Genel performans",
+  "dailyRewardsCompletedHabits": "Tamamlanan habit",
+  "dailyRewardsSuccessRate": "Başarı oranı",
+  "dailyRewardsCurrentStreak": "Mevcut seri",
+  "dailyRewardsFullyCompletedDays": "Tamamlanan gün",
+  "dailyRewardsMonthlyHistory": "Aylık geçmiş",
+  "dailyRewardsAchievementHint": "Bir başarı kazanmak için o gün planladığın tüm alışkanlıkları tamamla. Tamamladığın gün sayısı arttıkça yeni başarımlar açılır.",
   "navSettings": "Ayarlar",
   "settingsTitle": "Ayarlar",
   "languageLabel": "Dil",

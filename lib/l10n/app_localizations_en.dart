@@ -210,6 +210,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planEmptyMessage => 'No plans for today';
 
   @override
+  String get dailyRewardsAchievementStarting => 'Your journey begins';
+
+  @override
+  String get dailyRewardsAchievementStartingDescription =>
+      'Complete your habits to earn your first achievement.';
+
+  @override
+  String dailyRewardsAchievementUnlocked(int days) {
+    return 'Unlocked after $days fully completed days';
+  }
+
+  @override
+  String get dailyRewardsAchievementHint =>
+      'Complete all your planned habits in a day to unlock achievements. The more fully completed days you collect, the more achievements you unlock.';
+
+  @override
+  String get dailyRewardsAchievementFirstStep => 'First Step';
+
+  @override
+  String get dailyRewardsAchievementConsistency => 'Consistency';
+
+  @override
+  String get dailyRewardsAchievementDedicated => 'Dedicated';
+
+  @override
+  String get dailyRewardsAchievementUnstoppable => 'Unstoppable';
+
+  @override
+  String get dailyRewardsAchievementCentury => 'Century Club';
+
+  @override
+  String get dailyRewardsAllAchievementsUnlocked =>
+      'All achievements unlocked!';
+
+  @override
+  String get dailyRewardsOverallPerformance => 'Overall performance';
+
+  @override
+  String get dailyRewardsCompletedHabits => 'Completed habits';
+
+  @override
+  String get dailyRewardsSuccessRate => 'Success rate';
+
+  @override
+  String get dailyRewardsCurrentStreak => 'Current streak';
+
+  @override
+  String get dailyRewardsFullyCompletedDays => 'Fully completed days';
+
+  @override
+  String get dailyRewardsMonthlyHistory => 'Monthly history';
+
+  @override
   String get navSettings => 'Settings';
 
   @override

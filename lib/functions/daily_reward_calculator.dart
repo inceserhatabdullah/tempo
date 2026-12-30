@@ -1,4 +1,5 @@
 import 'package:tempo/functions/date_key.dart';
+import 'package:tempo/models/daily_reward.dart';
 import 'package:tempo/models/daily_reward_result.dart';
 import 'package:tempo/models/habit.dart';
 import 'package:tempo/models/habit_log.dart';
@@ -54,5 +55,36 @@ abstract final class DailyRewardCalculator {
       plannedCount: plannedCount,
       completedCount: completedHabitIds.length,
     );
+  }
+
+  static int calculateCurrentStreak({
+    required Iterable<DailyReward> rewards,
+    required DateTime today,
+  }) {
+    final rewardMap = {for (final reward in rewards) reward.dateKey: reward};
+
+    var cursor = DateTime(today.year, today.month, today.day);
+    var streak = 0;
+
+    final todayReward = rewardMap[dateKeyof(cursor)];
+
+    if (todayReward == null ||
+        todayReward.plannedCount == 0 ||
+        !todayReward.isCompleted) {
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+
+    while (true) {
+      final reward = rewardMap[dateKeyof(cursor)];
+
+      if (reward == null || reward.plannedCount == 0 || !reward.isCompleted) {
+        break;
+      }
+
+      streak++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+
+    return streak;
   }
 }

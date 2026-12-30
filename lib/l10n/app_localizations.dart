@@ -467,6 +467,102 @@ abstract class AppLocalizations {
   /// **'No plans for today'**
   String get planEmptyMessage;
 
+  /// No description provided for @dailyRewardsAchievementStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Your journey begins'**
+  String get dailyRewardsAchievementStarting;
+
+  /// No description provided for @dailyRewardsAchievementStartingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your habits to earn your first achievement.'**
+  String get dailyRewardsAchievementStartingDescription;
+
+  /// No description provided for @dailyRewardsAchievementUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked after {days} fully completed days'**
+  String dailyRewardsAchievementUnlocked(int days);
+
+  /// No description provided for @dailyRewardsAchievementHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete all your planned habits in a day to unlock achievements. The more fully completed days you collect, the more achievements you unlock.'**
+  String get dailyRewardsAchievementHint;
+
+  /// No description provided for @dailyRewardsAchievementFirstStep.
+  ///
+  /// In en, this message translates to:
+  /// **'First Step'**
+  String get dailyRewardsAchievementFirstStep;
+
+  /// No description provided for @dailyRewardsAchievementConsistency.
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency'**
+  String get dailyRewardsAchievementConsistency;
+
+  /// No description provided for @dailyRewardsAchievementDedicated.
+  ///
+  /// In en, this message translates to:
+  /// **'Dedicated'**
+  String get dailyRewardsAchievementDedicated;
+
+  /// No description provided for @dailyRewardsAchievementUnstoppable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unstoppable'**
+  String get dailyRewardsAchievementUnstoppable;
+
+  /// No description provided for @dailyRewardsAchievementCentury.
+  ///
+  /// In en, this message translates to:
+  /// **'Century Club'**
+  String get dailyRewardsAchievementCentury;
+
+  /// No description provided for @dailyRewardsAllAchievementsUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'All achievements unlocked!'**
+  String get dailyRewardsAllAchievementsUnlocked;
+
+  /// No description provided for @dailyRewardsOverallPerformance.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall performance'**
+  String get dailyRewardsOverallPerformance;
+
+  /// No description provided for @dailyRewardsCompletedHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed habits'**
+  String get dailyRewardsCompletedHabits;
+
+  /// No description provided for @dailyRewardsSuccessRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Success rate'**
+  String get dailyRewardsSuccessRate;
+
+  /// No description provided for @dailyRewardsCurrentStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak'**
+  String get dailyRewardsCurrentStreak;
+
+  /// No description provided for @dailyRewardsFullyCompletedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully completed days'**
+  String get dailyRewardsFullyCompletedDays;
+
+  /// No description provided for @dailyRewardsMonthlyHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly history'**
+  String get dailyRewardsMonthlyHistory;
+
   /// No description provided for @navSettings.
   ///
   /// In en, this message translates to:

@@ -213,33 +213,34 @@ class _HabitDashboardScreenState extends ConsumerState<HabitDashboardScreen> {
             year: _selectedMonth.year,
           );
 
-          return ListView(
+          return Padding(
             padding: const EdgeInsets.all(12),
-            children: [
-              _ProgressCard(
-                habit: currentHabit,
-                dashboard: dashboard,
-                rate: rate,
-                today: today,
-                selectedMonth: _selectedMonth,
-                onPickMonth: () => _pickMonth(today),
-                onEditReminder: () => _editReminderTime(currentHabit),
-              ),
-            ],
+            child: _ProgressCard(
+              habit: currentHabit,
+              dashboard: dashboard,
+              rate: rate,
+              today: today,
+              selectedMonth: _selectedMonth,
+              onPickMonth: () => _pickMonth(today),
+              onEditReminder: () => _editReminderTime(currentHabit),
+            ),
           );
         },
       );
     }
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        toolbarHeight: 0,
-        elevation: 0,
-        scrolledUnderElevation: 0,
+    return SizedBox(
+      width: 520,
+      height: MediaQuery.sizeOf(context).height * 0.88,
+      child: Scaffold(
         backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          toolbarHeight: 0,
+          elevation: 0,
+          backgroundColor: Colors.transparent,
+        ),
+        body: SafeArea(child: body),
       ),
-      body: SafeArea(child: body),
     );
   }
 }
@@ -290,11 +291,9 @@ class _ProgressCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Habit title and reminder
-
-              // Habit title and reminder
+              // Sabit başlık alanı
               Padding(
-                padding: const EdgeInsets.fromLTRB(10, 48, 44, 28),
+                padding: const EdgeInsets.fromLTRB(10, 48, 44, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -328,112 +327,124 @@ class _ProgressCard extends StatelessWidget {
                 ),
               ),
 
-              // Month selector
-              Padding(
-                padding: const EdgeInsets.only(bottom: 20),
-                child: TextButton.icon(
-                  onPressed: onPickMonth,
-                  style: TextButton.styleFrom(
-                    foregroundColor: colors.onSurface,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
+              // Kaydırılabilir içerik
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.zero,
+                  children: [
+                    // Month selector
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 20),
+                      child: TextButton.icon(
+                        onPressed: onPickMonth,
+                        style: TextButton.styleFrom(
+                          foregroundColor: colors.onSurface,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
+                          backgroundColor: colors.surfaceContainerLow,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        iconAlignment: IconAlignment.end,
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 20,
+                        ),
+                        label: Text(
+                          materialL10n.formatMonthYear(selectedMonth),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
                     ),
-                    backgroundColor: colors.surfaceContainerLow,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  iconAlignment: IconAlignment.end,
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
-                  label: Text(
-                    materialL10n.formatMonthYear(selectedMonth),
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
 
-              // Statistics
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
+                    // Statistics
+                    Row(
                       children: [
-                        SizedBox.square(
-                          dimension: 116,
-                          child: Stack(
-                            fit: StackFit.expand,
+                        Expanded(
+                          child: Column(
                             children: [
-                              CircularProgressIndicator(
-                                value: (rate ?? 0).clamp(0.0, 1.0),
-                                strokeWidth: 9,
-                                strokeCap: StrokeCap.round,
-                                color: colors.primary,
-                                backgroundColor: colors.surfaceContainerHighest,
-                              ),
-                              Center(
-                                child: Text(
-                                  rate == null
-                                      ? '—'
-                                      : '${(rate! * 100).round()}%',
-                                  style: theme.textTheme.headlineMedium
-                                      ?.copyWith(
-                                        color: colors.onSurface,
-                                        fontWeight: FontWeight.w700,
+                              SizedBox.square(
+                                dimension: 116,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    CircularProgressIndicator(
+                                      value: (rate ?? 0).clamp(0.0, 1.0),
+                                      strokeWidth: 9,
+                                      strokeCap: StrokeCap.round,
+                                      color: colors.primary,
+                                      backgroundColor:
+                                          colors.surfaceContainerHighest,
+                                    ),
+                                    Center(
+                                      child: Text(
+                                        rate == null
+                                            ? '—'
+                                            : '${(rate! * 100).round()}%',
+                                        style: theme.textTheme.headlineMedium
+                                            ?.copyWith(
+                                              color: colors.onSurface,
+                                              fontWeight: FontWeight.w700,
+                                            ),
                                       ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                l10n.dashboardCompletionRate,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.onSurfaceVariant,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        Text(
-                          l10n.dashboardCompletionRate,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _Stat(
+                                value: '${dashboard.totalCompletedDays}',
+                                label: l10n.dashboardCompletedDays,
+                              ),
+                              _Stat(
+                                value: '${dashboard.currentStreak}',
+                                label: l10n.dashboardCurrentStreak,
+                              ),
+                              _Stat(
+                                value: '${dashboard.longestStreak}',
+                                label: l10n.dashboardLongestStreak,
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _Stat(
-                          value: '${dashboard.totalCompletedDays}',
-                          label: l10n.dashboardCompletedDays,
-                        ),
-                        _Stat(
-                          value: '${dashboard.currentStreak}',
-                          label: l10n.dashboardCurrentStreak,
-                        ),
-                        _Stat(
-                          value: '${dashboard.longestStreak}',
-                          label: l10n.dashboardLongestStreak,
-                        ),
-                      ],
+
+                    const SizedBox(height: 24),
+
+                    _DotCalendar(
+                      habit: habit,
+                      completedDateKeys: dashboard.completedDateKeys,
+                      today: today,
+                      start: selectedMonth,
+                      dayCount: DateTime(
+                        selectedMonth.year,
+                        selectedMonth.month + 1,
+                        0,
+                      ).day,
                     ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 24),
-
-              _DotCalendar(
-                habit: habit,
-                completedDateKeys: dashboard.completedDateKeys,
-                today: today,
-                start: selectedMonth,
-                dayCount: DateTime(
-                  selectedMonth.year,
-                  selectedMonth.month + 1,
-                  0,
-                ).day,
+                  ],
+                ),
               ),
             ],
           ),
@@ -542,7 +553,7 @@ class _DotCalendar extends StatelessWidget {
     final todayDate = DateUtils.dateOnly(today);
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(10, 14, 10, 14),
+      padding: const EdgeInsets.fromLTRB(10, 14, 10, 10),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),

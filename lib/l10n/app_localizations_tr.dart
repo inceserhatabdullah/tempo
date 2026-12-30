@@ -210,6 +210,58 @@ class AppLocalizationsTr extends AppLocalizations {
   String get planEmptyMessage => 'Bu günde plan yok';
 
   @override
+  String get dailyRewardsAchievementStarting => 'Yolculuğun başlıyor';
+
+  @override
+  String get dailyRewardsAchievementStartingDescription =>
+      'İlk başarını kazanmak için habitlerini tamamla.';
+
+  @override
+  String dailyRewardsAchievementUnlocked(int days) {
+    return '$days tam tamamlanan gün ile kazanıldı';
+  }
+
+  @override
+  String get dailyRewardsAchievementHint =>
+      'Bir başarı kazanmak için o gün planladığın tüm alışkanlıkları tamamla. Tamamladığın gün sayısı arttıkça yeni başarımlar açılır.';
+
+  @override
+  String get dailyRewardsAchievementFirstStep => 'İlk Adım';
+
+  @override
+  String get dailyRewardsAchievementConsistency => 'İstikrar';
+
+  @override
+  String get dailyRewardsAchievementDedicated => 'Kararlılık';
+
+  @override
+  String get dailyRewardsAchievementUnstoppable => 'Durdurulamaz';
+
+  @override
+  String get dailyRewardsAchievementCentury => 'Yüzler Kulübü';
+
+  @override
+  String get dailyRewardsAllAchievementsUnlocked => 'Tüm başarılar kazanıldı!';
+
+  @override
+  String get dailyRewardsOverallPerformance => 'Genel performans';
+
+  @override
+  String get dailyRewardsCompletedHabits => 'Tamamlanan habit';
+
+  @override
+  String get dailyRewardsSuccessRate => 'Başarı oranı';
+
+  @override
+  String get dailyRewardsCurrentStreak => 'Mevcut seri';
+
+  @override
+  String get dailyRewardsFullyCompletedDays => 'Tamamlanan gün';
+
+  @override
+  String get dailyRewardsMonthlyHistory => 'Aylık geçmiş';
+
+  @override
   String get navSettings => 'Ayarlar';
 
   @override

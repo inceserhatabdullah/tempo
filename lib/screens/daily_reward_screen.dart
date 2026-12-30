@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:tempo/enums/calendar_day_status.dart';
+import 'package:tempo/functions/daily_reward_calculator.dart';
 import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/daily_reward.dart';
@@ -9,8 +10,6 @@ import 'package:tempo/notifiers/daily_reward_notifiers.dart';
 import 'package:tempo/providers/daily_reward_providers.dart';
 import 'package:tempo/theme/app_theme_extension.dart';
 import 'package:tempo/widgets/monthly_calendar.dart';
-
-import 'package:tempo/providers/habit_providers.dart' hide dailyRewardsProvider;
 
 class DailyRewardsScreen extends ConsumerStatefulWidget {
   const DailyRewardsScreen({super.key});
@@ -40,194 +39,115 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen> {
   @override
   Widget build(BuildContext context) {
     ref.watch(historicalDailyRewardSyncProvider);
-    final l10n = AppLocalizations.of(context);
 
+    final l10n = AppLocalizations.of(context);
     final rewardsAsync = ref.watch(dailyRewardsProvider);
 
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final todayKey = dateKeyof(today);
 
-    final todayRewardAsync = ref.watch(dailyRewardForDateProvider(todayKey));
-
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.dailyRewardsTitle)),
-      body: rewardsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) =>
-            Center(child: Text(l10n.dailyRewardsLoadError)),
-        data: (rewards) {
-          final sortedRewards = [...rewards]
-            ..sort((a, b) => b.dateKey.compareTo(a.dateKey));
-
-          final weeklyRewards = sortedRewards.where((reward) {
-            final date = DateTime.parse(reward.dateKey);
-            final difference = today.difference(date).inDays;
-
-            return difference >= 0 && difference < 7;
-          }).toList();
-
-          final monthlyRewards = sortedRewards.where((reward) {
-            final date = DateTime.parse(reward.dateKey);
-
-            return date.year == _visibleMonth.year &&
-                date.month == _visibleMonth.month;
-          }).toList();
-
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              todayRewardAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, stackTrace) => Text(l10n.dailyRewardsLoadError),
-                data: (todayReward) =>
-                    _TodayProgressCard(reward: todayReward, l10n: l10n),
-              ),
-              const SizedBox(height: 24),
-              _WeeklyProgressOverview(
-                rewards: weeklyRewards,
-                today: today,
-                l10n: l10n,
-              ),
-              const SizedBox(height: 24),
-              _MonthlyProgressCalendar(
-                rewards: monthlyRewards,
-                month: _visibleMonth,
-                selectedDate: _selectedDate,
-                onDateSelected: (date) {
-                  setState(() {
-                    _selectedDate = date;
-                  });
-                },
-                onMonthChanged: (month) {
-                  setState(() {
-                    _visibleMonth = DateTime(month.year, month.month);
-                    _selectedDate = null;
-                  });
-                },
-                l10n: l10n,
-              ),
-              const SizedBox(height: 24),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _TodayProgressCard extends StatelessWidget {
-  const _TodayProgressCard({required this.reward, required this.l10n});
-
-  final DailyReward? reward;
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppThemeExtension>()!;
-
-    if (reward == null || reward!.plannedCount == 0) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              Icon(
-                Icons.event_available_outlined,
-                size: 44,
-                color: theme.colorScheme.primary,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.dailyRewardsNoPlan,
-                style: theme.textTheme.titleMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.dailyRewardsNoPlanDescription,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    final currentReward = reward!;
-    final progress = currentReward.completionRate.clamp(0.0, 1.0).toDouble();
-
-    final isCompleted = currentReward.isCompleted;
-
-    final status = isCompleted
-        ? l10n.dailyProgressComplete
-        : currentReward.completedCount == 0
-        ? l10n.dailyProgressNotStarted
-        : l10n.dailyProgressInProgress;
-
-    final color = isCompleted
-        ? appColors.calendarCompleted
-        : appColors.calendarPartial;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
+    return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        width: 520,
+        height: MediaQuery.sizeOf(context).height * 0.88,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.dailyRewardsToday, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Icon(
-                  isCompleted ? Icons.check_circle : Icons.trending_up,
-                  size: 34,
-                  color: color,
+            Padding(
+              padding: const EdgeInsets.only(left: 8, top: 4),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  icon: const Icon(Icons.close_rounded),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    status,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-            const SizedBox(height: 20),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l10n.dailyRewardsCompletion(
-                      currentReward.completedCount,
-                      currentReward.plannedCount,
-                    ),
-                    textAlign: TextAlign.end,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 10,
-                color: color,
-                backgroundColor: color.withValues(alpha: 0.15),
+
+            Expanded(
+              child: rewardsAsync.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, stackTrace) =>
+                    Center(child: Text(l10n.dailyRewardsLoadError)),
+                data: (rewards) {
+                  final sortedRewards = [...rewards]
+                    ..sort((a, b) => b.dateKey.compareTo(a.dateKey));
+
+                  final totalPlanned = sortedRewards.fold<int>(
+                    0,
+                    (sum, reward) => sum + reward.plannedCount,
+                  );
+
+                  final totalCompleted = sortedRewards.fold<int>(
+                    0,
+                    (sum, reward) => sum + reward.completedCount,
+                  );
+
+                  final completedDays = sortedRewards
+                      .where(
+                        (reward) =>
+                            reward.plannedCount > 0 && reward.isCompleted,
+                      )
+                      .length;
+
+                  final successRate = totalPlanned == 0
+                      ? 0.0
+                      : totalCompleted / totalPlanned;
+
+                  final currentStreak =
+                      DailyRewardCalculator.calculateCurrentStreak(
+                        rewards: sortedRewards,
+                        today: today,
+                      );
+
+                  final monthlyRewards = sortedRewards.where((reward) {
+                    final date = DateTime.parse(reward.dateKey);
+
+                    return date.year == _visibleMonth.year &&
+                        date.month == _visibleMonth.month;
+                  }).toList();
+
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                    children: [
+                      _AchievementCard(
+                        completedDays: completedDays,
+                        l10n: l10n,
+                      ),
+                      const SizedBox(height: 20),
+
+                      _OverallStatistics(
+                        totalCompleted: totalCompleted,
+                        successRate: successRate,
+                        currentStreak: currentStreak,
+                        completedDays: completedDays,
+                        l10n: l10n,
+                      ),
+                      const SizedBox(height: 24),
+
+                      _MonthlyProgressCalendar(
+                        rewards: monthlyRewards,
+                        month: _visibleMonth,
+                        selectedDate: _selectedDate,
+                        onDateSelected: (date) {
+                          setState(() {
+                            _selectedDate = date;
+                          });
+                        },
+                        onMonthChanged: (month) {
+                          setState(() {
+                            _visibleMonth = DateTime(month.year, month.month);
+                            _selectedDate = null;
+                          });
+                        },
+                        l10n: l10n,
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ],
@@ -237,105 +157,315 @@ class _TodayProgressCard extends StatelessWidget {
   }
 }
 
-class _WeeklyProgressOverview extends StatelessWidget {
-  const _WeeklyProgressOverview({
-    required this.rewards,
-    required this.today,
+class _AchievementCard extends StatelessWidget {
+  const _AchievementCard({required this.completedDays, required this.l10n});
+
+  final int completedDays;
+  final AppLocalizations l10n;
+
+  static const _milestones = [1, 7, 30, 100, 500];
+
+  static const _icons = [
+    Icons.star_rounded,
+    Icons.local_fire_department_rounded,
+    Icons.military_tech_rounded,
+    Icons.workspace_premium_rounded,
+    Icons.emoji_events_rounded,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final appColors = theme.extension<AppThemeExtension>()!;
+
+    final rewardColors = [
+      appColors.rewardNewBeginning,
+      appColors.rewardBronze,
+      appColors.rewardSilver,
+      appColors.rewardGold,
+      appColors.rewardPlatinum,
+    ];
+
+    var achievedIndex = -1;
+
+    for (var i = 0; i < _milestones.length; i++) {
+      if (completedDays >= _milestones[i]) {
+        achievedIndex = i;
+      }
+    }
+
+    final nextIndex = achievedIndex + 1;
+    final hasNext = nextIndex < _milestones.length;
+
+    final currentMilestone = achievedIndex >= 0
+        ? _milestones[achievedIndex]
+        : 0;
+
+    final nextMilestone = hasNext ? _milestones[nextIndex] : _milestones.last;
+
+    final progress = hasNext
+        ? ((completedDays - currentMilestone) /
+                  (nextMilestone - currentMilestone))
+              .clamp(0.0, 1.0)
+        : 1.0;
+
+    final badgeColor = achievedIndex >= 0
+        ? rewardColors[achievedIndex]
+        : colors.onSurfaceVariant;
+
+    final title = achievedIndex >= 0
+        ? _achievementTitle(l10n, achievedIndex)
+        : l10n.dailyRewardsAchievementStarting;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+
+      child: Column(
+        children: [
+          Container(
+            width: 104,
+            height: 104,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: badgeColor.withValues(alpha: 0.12),
+              border: Border.all(
+                color: badgeColor.withValues(alpha: 0.4),
+                width: 2,
+              ),
+            ),
+            child: Icon(
+              achievedIndex >= 0
+                  ? _icons[achievedIndex]
+                  : Icons.emoji_events_outlined,
+              size: 58,
+              color: badgeColor,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            achievedIndex >= 0
+                ? l10n.dailyRewardsAchievementUnlocked(
+                    _milestones[achievedIndex],
+                  )
+                : l10n.dailyRewardsAchievementStartingDescription,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+          if (hasNext) ...[
+            const SizedBox(height: 22),
+            Row(
+              children: [
+                Icon(
+                  _icons[nextIndex],
+                  color: rewardColors[nextIndex],
+                  size: 26,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _achievementTitle(l10n, nextIndex),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Text(
+                  '$completedDays / $nextMilestone',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 7,
+                color: rewardColors[nextIndex],
+                backgroundColor: rewardColors[nextIndex].withValues(
+                  alpha: 0.15,
+                ),
+              ),
+            ),
+          ] else ...[
+            const SizedBox(height: 16),
+            Text(
+              l10n.dailyRewardsAllAchievementsUnlocked,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 18),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.lightbulb_outline_rounded,
+                size: 17,
+                color: colors.onSurfaceVariant,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.dailyRewardsAchievementHint,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _achievementTitle(AppLocalizations l10n, int index) {
+    switch (index) {
+      case 0:
+        return l10n.dailyRewardsAchievementFirstStep;
+      case 1:
+        return l10n.dailyRewardsAchievementConsistency;
+      case 2:
+        return l10n.dailyRewardsAchievementDedicated;
+      case 3:
+        return l10n.dailyRewardsAchievementUnstoppable;
+      default:
+        return l10n.dailyRewardsAchievementCentury;
+    }
+  }
+}
+
+class _OverallStatistics extends StatelessWidget {
+  const _OverallStatistics({
+    required this.totalCompleted,
+    required this.successRate,
+    required this.currentStreak,
+    required this.completedDays,
     required this.l10n,
   });
 
-  final List<DailyReward> rewards;
-  final DateTime today;
+  final int totalCompleted;
+  final double successRate;
+  final int currentStreak;
+  final int completedDays;
   final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final appColors = theme.extension<AppThemeExtension>()!;
-
-    final rewardMap = {for (final reward in rewards) reward.dateKey: reward};
-
-    final normalizedToday = DateTime(today.year, today.month, today.day);
-
-    final days = List.generate(
-      7,
-      (index) => normalizedToday.subtract(Duration(days: 6 - index)),
-    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.dailyRewardsWeeklyOverview,
-          style: theme.textTheme.titleMedium,
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: days.map((date) {
-                final key = dateKeyof(date);
-                final reward = rewardMap[key];
-
-                final isToday = date == normalizedToday;
-                final hasPlan = reward != null && reward.plannedCount > 0;
-
-                final isCompleted = hasPlan && reward.isCompleted;
-
-                final hasProgress = hasPlan && reward.completedCount > 0;
-
-                final color = isCompleted
-                    ? appColors.calendarCompleted
-                    : hasProgress
-                    ? appColors.calendarPartial
-                    : appColors.calendarPending;
-
-                final icon = isCompleted
-                    ? Icons.check
-                    : hasProgress
-                    ? Icons.more_horiz
-                    : Icons.remove;
-
-                return Column(
-                  children: [
-                    Text(
-                      DateFormat('EEE', l10n.localeName).format(date),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.15),
-                        shape: BoxShape.circle,
-                        border: isToday
-                            ? Border.all(
-                                color: theme.colorScheme.primary,
-                                width: 2,
-                              )
-                            : null,
-                      ),
-                      child: Icon(icon, size: 19, color: color),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${date.day}',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: isToday
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                      ),
-                    ),
-                  ],
-                );
-              }).toList(),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisSpacing: 10,
+          mainAxisSpacing: 10,
+          childAspectRatio: 1.45,
+          children: [
+            _RewardStatTile(
+              icon: Icons.check_circle_outline_rounded,
+              color: appColors.calendarCompleted,
+              value: totalCompleted.toString(),
+              label: l10n.dailyRewardsCompletedHabits,
             ),
-          ),
+            _RewardStatTile(
+              icon: Icons.track_changes_rounded,
+              color: colors.primary,
+              value: '${(successRate * 100).round()}%',
+              label: l10n.dailyRewardsSuccessRate,
+            ),
+            _RewardStatTile(
+              icon: Icons.local_fire_department_rounded,
+              color: appColors.rewardBronze,
+              value: currentStreak.toString(),
+              label: l10n.dailyRewardsCurrentStreak,
+            ),
+
+            _RewardStatTile(
+              icon: Icons.calendar_month_rounded,
+              color: colors.tertiary,
+              value: completedDays.toString(),
+              label: l10n.dailyRewardsFullyCompletedDays,
+            ),
+          ],
         ),
       ],
+    );
+  }
+}
+
+class _RewardStatTile extends StatelessWidget {
+  const _RewardStatTile({
+    required this.icon,
+    required this.color,
+    required this.value,
+    required this.label,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: color, size: 24),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -376,19 +506,6 @@ class _MonthlyProgressCalendar extends StatelessWidget {
           : CalendarDayStatus.notStarted;
     }
 
-    final completedDays = rewards
-        .where((reward) => reward.isCompleted && reward.plannedCount > 0)
-        .length;
-
-    final progressDays = rewards
-        .where(
-          (reward) =>
-              reward.plannedCount > 0 &&
-              reward.completedCount > 0 &&
-              !reward.isCompleted,
-        )
-        .length;
-
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -397,13 +514,9 @@ class _MonthlyProgressCalendar extends StatelessWidget {
           children: [
             MonthlyCalendar(
               month: month,
-              selectedDate: selectedDate,
               statusByDate: statusByDate,
-              allowFutureSelection: false,
-              onDateSelected: onDateSelected,
               onMonthChanged: onMonthChanged,
             ),
-
             if (selectedDate != null) ...[
               const SizedBox(height: 16),
               _SelectedDayProgress(
@@ -412,9 +525,7 @@ class _MonthlyProgressCalendar extends StatelessWidget {
                 l10n: l10n,
               ),
             ],
-
-            const SizedBox(height: 16),
-
+            const SizedBox(height: 18),
             Wrap(
               spacing: 16,
               runSpacing: 10,
@@ -430,32 +541,6 @@ class _MonthlyProgressCalendar extends StatelessWidget {
                 _CalendarLegend(
                   color: appColors.calendarPending,
                   label: l10n.dailyProgressNotStarted,
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 20),
-            Divider(color: theme.colorScheme.outlineVariant),
-            const SizedBox(height: 12),
-
-            Row(
-              children: [
-                Expanded(
-                  child: _MonthlyStat(
-                    icon: Icons.check_circle,
-                    color: appColors.calendarCompleted,
-                    value: completedDays.toString(),
-                    label: l10n.dailyRewardsCompletedDays(completedDays),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _MonthlyStat(
-                    icon: Icons.trending_up,
-                    color: appColors.calendarPartial,
-                    value: progressDays.toString(),
-                    label: l10n.dailyRewardsProgressDays(progressDays),
-                  ),
                 ),
               ],
             ),
@@ -489,54 +574,6 @@ class _CalendarLegend extends StatelessWidget {
               ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ],
-    );
-  }
-}
-
-class _MonthlyStat extends StatelessWidget {
-  const _MonthlyStat({
-    required this.icon,
-    required this.color,
-    required this.value,
-    required this.label,
-  });
-
-  final IconData icon;
-  final Color color;
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: color, size: 22),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  value,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
-                ),
-                Text(label, style: theme.textTheme.bodySmall),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

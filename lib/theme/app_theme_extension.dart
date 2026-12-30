@@ -15,6 +15,11 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     required this.calendarPending,
     required this.calendarPendingForeground,
     required this.calendarToday,
+    required this.rewardNewBeginning,
+    required this.rewardBronze,
+    required this.rewardSilver,
+    required this.rewardGold,
+    required this.rewardPlatinum,
   });
 
   final Color success;
@@ -26,14 +31,17 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
 
   final Color calendarCompleted;
   final Color calendarCompletedForeground;
-
   final Color calendarPartial;
   final Color calendarPartialForeground;
-
   final Color calendarPending;
   final Color calendarPendingForeground;
-
   final Color calendarToday;
+
+  final Color rewardNewBeginning;
+  final Color rewardBronze;
+  final Color rewardSilver;
+  final Color rewardGold;
+  final Color rewardPlatinum;
 
   @override
   AppThemeExtension copyWith({
@@ -49,6 +57,11 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     Color? calendarPending,
     Color? calendarPendingForeground,
     Color? calendarToday,
+    Color? rewardNewBeginning,
+    Color? rewardBronze,
+    Color? rewardSilver,
+    Color? rewardGold,
+    Color? rewardPlatinum,
   }) {
     return AppThemeExtension(
       success: success ?? this.success,
@@ -66,6 +79,11 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
       calendarPendingForeground:
           calendarPendingForeground ?? this.calendarPendingForeground,
       calendarToday: calendarToday ?? this.calendarToday,
+      rewardNewBeginning: rewardNewBeginning ?? this.rewardNewBeginning,
+      rewardBronze: rewardBronze ?? this.rewardBronze,
+      rewardSilver: rewardSilver ?? this.rewardSilver,
+      rewardGold: rewardGold ?? this.rewardGold,
+      rewardPlatinum: rewardPlatinum ?? this.rewardPlatinum,
     );
   }
 
@@ -102,6 +120,15 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
         t,
       )!,
       calendarToday: Color.lerp(calendarToday, other.calendarToday, t)!,
+      rewardNewBeginning: Color.lerp(
+        rewardNewBeginning,
+        other.rewardNewBeginning,
+        t,
+      )!,
+      rewardBronze: Color.lerp(rewardBronze, other.rewardBronze, t)!,
+      rewardSilver: Color.lerp(rewardSilver, other.rewardSilver, t)!,
+      rewardGold: Color.lerp(rewardGold, other.rewardGold, t)!,
+      rewardPlatinum: Color.lerp(rewardPlatinum, other.rewardPlatinum, t)!,
     );
   }
 }

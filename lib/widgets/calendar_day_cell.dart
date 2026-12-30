@@ -31,37 +31,28 @@ class CalendarDayCell extends StatelessWidget {
     final appColors = theme.extension<AppThemeExtension>()!;
 
     final effectiveStatus = isFuture ? CalendarDayStatus.none : status;
-
     final Color? borderColor;
 
     if (isFuture) {
       borderColor = null;
     } else if (isToday) {
-      // Bugün her zaman yeşil/turkuaz.
       borderColor = appColors.calendarToday;
     } else if (isSelected) {
       borderColor = colors.primary;
     } else {
       borderColor = switch (effectiveStatus) {
         CalendarDayStatus.none => null,
-
-        // Tamamlanmayan ve kısmen tamamlanan günler aynı gri.
-        CalendarDayStatus.notStarted ||
-        CalendarDayStatus.partial => appColors.calendarPending,
-
-        // Tamamlanan günler mor.
+        CalendarDayStatus.notStarted => appColors.calendarPending,
+        CalendarDayStatus.partial => appColors.calendarPartial,
         CalendarDayStatus.completed => appColors.calendarCompleted,
       };
     }
 
     final borderWidth = borderColor == null
         ? 0.0
-        : isToday
+        : isToday || isSelected
         ? 2.0
-        : isSelected
-        ? 2.5
-        : 1.5;
-
+        : 2.0;
     final foregroundColor = isFuture
         ? appColors.disabledText
         : colors.onSurface;

@@ -59,6 +59,11 @@ abstract final class AppTheme {
     calendarPending: AppColors.lightCalendarPending,
     calendarPendingForeground: AppColors.lightCalendarPendingForeground,
     calendarToday: AppColors.lightCalendarToday,
+    rewardNewBeginning: AppColors.rewardNewBeginning,
+    rewardBronze: AppColors.rewardBronze,
+    rewardSilver: AppColors.rewardSilver,
+    rewardGold: AppColors.rewardGold,
+    rewardPlatinum: AppColors.rewardPlatinum,
   );
 
   static final dark = _build(
@@ -117,6 +122,11 @@ abstract final class AppTheme {
     calendarPending: AppColors.darkCalendarPending,
     calendarPendingForeground: AppColors.darkCalendarPendingForeground,
     calendarToday: AppColors.darkCalendarToday,
+    rewardNewBeginning: AppColors.rewardNewBeginning,
+    rewardBronze: AppColors.rewardBronze,
+    rewardSilver: AppColors.rewardSilver,
+    rewardGold: AppColors.rewardGold,
+    rewardPlatinum: AppColors.rewardPlatinum,
   );
 
   static ThemeData _build({
@@ -140,6 +150,11 @@ abstract final class AppTheme {
     required Color calendarPending,
     required Color calendarPendingForeground,
     required Color calendarToday,
+    required Color rewardNewBeginning,
+    required Color rewardBronze,
+    required Color rewardSilver,
+    required Color rewardGold,
+    required Color rewardPlatinum,
   }) {
     final isDark = brightness == Brightness.dark;
 
@@ -156,6 +171,11 @@ abstract final class AppTheme {
       calendarPending: calendarPending,
       calendarPendingForeground: calendarPendingForeground,
       calendarToday: calendarToday,
+      rewardNewBeginning: rewardNewBeginning,
+      rewardBronze: rewardBronze,
+      rewardSilver: rewardSilver,
+      rewardGold: rewardGold,
+      rewardPlatinum: rewardPlatinum,
     );
 
     final baseTextTheme = ThemeData(

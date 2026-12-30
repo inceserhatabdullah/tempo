@@ -53,26 +53,35 @@ abstract final class AppColors {
   static const darkInfo = Color(0xFF9CC7D8);
 
   // Habit calendar - Light
-  static const lightCalendarCompleted = primaryGreen;
   static const lightCalendarCompletedForeground = Color(0xFFFFFFFF);
 
-  static const lightCalendarPending = Color(0xFFE1E8E1);
   static const lightCalendarPendingForeground = Color(0xFF35423B);
 
-  static const lightCalendarPartial = lightCalendarPending;
-  static const lightCalendarPartialForeground = lightCalendarPendingForeground;
+  static const lightCalendarPartialForeground = Color(0xFF594626);
 
   static const lightCalendarToday = primaryGreen;
 
+  static const lightCalendarPending = Color(0xFF9E9E9E);
+  static const lightCalendarPartial = Color(0xFFD69A38);
+  static const lightCalendarCompleted = Color(0xFF65A982);
+
   // Habit calendar - Dark
-  static const darkCalendarCompleted = Color(0xFF91B5A5);
   static const darkCalendarCompletedForeground = Color(0xFF192421);
 
-  static const darkCalendarPending = Color(0xFF465B52);
   static const darkCalendarPendingForeground = Color(0xFFE8EFEB);
 
-  static const darkCalendarPartial = darkCalendarPending;
-  static const darkCalendarPartialForeground = darkCalendarPendingForeground;
+  static const darkCalendarPartialForeground = Color(0xFFF2E5C9);
 
   static const darkCalendarToday = Color(0xFFD9B77E);
+
+  static const darkCalendarPending = Color(0xFF858585);
+  static const darkCalendarPartial = Color(0xFFE0AD55);
+  static const darkCalendarCompleted = Color(0xFF75C497);
+
+  // Reward colors
+  static const rewardNewBeginning = Color(0xFF9E9E9E);
+  static const rewardBronze = Color(0xFFCD9A45);
+  static const rewardSilver = Color(0xFF9B9B9B);
+  static const rewardGold = Color(0xFFD6A849);
+  static const rewardPlatinum = Color(0xFFB68AE0);
 }

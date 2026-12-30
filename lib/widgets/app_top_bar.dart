@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/l10n/app_localizations.dart';
-import 'package:tempo/screens/daily_reward_screen.dart';
 import 'package:tempo/screens/settings_screen.dart';
+import 'package:tempo/widgets/daily_rewards_dialog.dart';
 import 'package:tempo/widgets/notification_bell_button.dart';
 
 class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
@@ -37,12 +37,6 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
         );
       },
     );
-  }
-
-  void _openDailyRewards(BuildContext context) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const DailyRewardsScreen()));
   }
 
   @override
@@ -81,7 +75,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
               borderRadius: BorderRadius.circular(15),
             ),
           ),
-          onPressed: () => _openDailyRewards(context),
+          onPressed: () => showDailyRewardsDialog(context),
           icon: const Icon(Icons.star_rounded, size: 24),
         ),
         const SizedBox(width: 8),

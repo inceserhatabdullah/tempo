@@ -104,6 +104,29 @@
   "nextDayTooltip": "Next day",
   "pastDayEmptyMessage": "No habits on this day",
   "planEmptyMessage": "No plans for today",
+  "dailyRewardsAchievementStarting": "Your journey begins",
+  "dailyRewardsAchievementStartingDescription": "Complete your habits to earn your first achievement.",
+  "dailyRewardsAchievementUnlocked": "Unlocked after {days} fully completed days",
+  "@dailyRewardsAchievementUnlocked": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRewardsAchievementHint": "Complete all your planned habits in a day to unlock achievements. The more fully completed days you collect, the more achievements you unlock.",
+  "dailyRewardsAchievementFirstStep": "First Step",
+  "dailyRewardsAchievementConsistency": "Consistency",
+  "dailyRewardsAchievementDedicated": "Dedicated",
+  "dailyRewardsAchievementUnstoppable": "Unstoppable",
+  "dailyRewardsAchievementCentury": "Century Club",
+  "dailyRewardsAllAchievementsUnlocked": "All achievements unlocked!",
+  "dailyRewardsOverallPerformance": "Overall performance",
+  "dailyRewardsCompletedHabits": "Completed habits",
+  "dailyRewardsSuccessRate": "Success rate",
+  "dailyRewardsCurrentStreak": "Current streak",
+  "dailyRewardsFullyCompletedDays": "Fully completed days",
+  "dailyRewardsMonthlyHistory": "Monthly history",
   "navSettings": "Settings",
   "settingsTitle": "Settings",
   "languageLabel": "Language",
