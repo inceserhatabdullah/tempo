@@ -173,7 +173,8 @@ abstract final class HabitDashboardCalculator {
       if (!habit.isActiveOn(date)) continue;
 
       final isCompleted = dashboard.completedDateKeys.contains(dateKeyof(date));
-      if (date == normalizedToday && !isCompleted) continue;
+      final isToday = dateKeyof(date) == dateKeyof(normalizedToday);
+      if (isToday && !isCompleted) continue;
 
       plannedCount++;
       if (isCompleted) completedCount++;

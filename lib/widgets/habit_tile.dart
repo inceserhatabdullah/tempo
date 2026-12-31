@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/theme/app_theme_extension.dart';
 import 'package:tempo/theme/app_radius.dart';
+import 'package:tempo/theme/app_spacing.dart';
 
 class HabitTile extends StatefulWidget {
   const HabitTile({
@@ -68,7 +69,10 @@ class _HabitTileState extends State<HabitTile> {
         borderRadius: BorderRadius.circular(AppRadius.xl),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: 14,
+          ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.xl),
             border: Border.all(
@@ -82,7 +86,7 @@ class _HabitTileState extends State<HabitTile> {
               _buildHabitIcon(colors),
               const SizedBox(width: 14),
               Expanded(child: _buildHabitDetails(colors)),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.md),
               _buildCompletionButton(colors, appColors),
             ],
           ),
@@ -169,37 +173,32 @@ class _HabitTileState extends State<HabitTile> {
     final isCompleted = widget.isCompletedToday;
     final completedColor = appColors.calendarCompleted;
 
-    return Semantics(
-      button: true,
-      label: isCompleted ? 'Completed' : 'Mark as completed',
-      child: IconButton(
-        onPressed: widget.isReadOnly ? null : widget.onCompletionToggled,
-        tooltip: isCompleted ? 'Completed' : 'Mark as completed',
-        icon: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 200),
-          transitionBuilder: (child, animation) {
-            return ScaleTransition(scale: animation, child: child);
-          },
-          child: Container(
-            key: ValueKey(isCompleted),
-            width: 29,
-            height: 29,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isCompleted ? completedColor : Colors.transparent,
-              border: Border.all(
-                color: isCompleted ? completedColor : colors.outline,
-                width: 1.8,
-              ),
+    return IconButton(
+      onPressed: widget.isReadOnly ? null : widget.onCompletionToggled,
+      icon: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        transitionBuilder: (child, animation) {
+          return ScaleTransition(scale: animation, child: child);
+        },
+        child: Container(
+          key: ValueKey(isCompleted),
+          width: 29,
+          height: 29,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: isCompleted ? completedColor : Colors.transparent,
+            border: Border.all(
+              color: isCompleted ? completedColor : colors.outline,
+              width: 1.8,
             ),
-            child: isCompleted
-                ? Icon(
-                    Icons.check_rounded,
-                    size: 19,
-                    color: appColors.calendarCompletedForeground,
-                  )
-                : null,
           ),
+          child: isCompleted
+              ? Icon(
+                  Icons.check_rounded,
+                  size: 19,
+                  color: appColors.calendarCompletedForeground,
+                )
+              : null,
         ),
       ),
     );

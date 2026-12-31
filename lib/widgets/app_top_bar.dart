@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/screens/settings_screen.dart';
+import 'package:tempo/theme/app_radius.dart';
+import 'package:tempo/theme/app_spacing.dart';
 import 'package:tempo/widgets/daily_rewards_dialog.dart';
 import 'package:tempo/widgets/notification_bell_button.dart';
 
@@ -20,13 +22,13 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
       builder: (dialogContext) {
         return Dialog(
           insetPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
+            horizontal: AppSpacing.lg,
             vertical: 28,
           ),
           backgroundColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(AppRadius.xl),
           ),
           clipBehavior: Clip.none,
           child: SizedBox(
@@ -41,11 +43,12 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
 
     return AppBar(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: theme.scaffoldBackgroundColor,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -64,7 +67,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
           onPressed: () => _openSettings(context),
           icon: const Icon(Icons.settings_rounded, size: 24),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpacing.sm),
         IconButton(
           tooltip: l10n.dailyRewardsTitle,
           style: IconButton.styleFrom(
@@ -78,9 +81,9 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
           onPressed: () => showDailyRewardsDialog(context),
           icon: const Icon(Icons.star_rounded, size: 24),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpacing.sm),
         const NotificationBellButton(),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpacing.sm),
       ],
     );
   }

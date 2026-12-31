@@ -9,6 +9,8 @@ import 'package:tempo/models/app_notification.dart';
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/providers/notification_providers.dart';
 import 'package:tempo/providers/plan_providers.dart';
+import 'package:tempo/theme/app_radius.dart';
+import 'package:tempo/theme/app_spacing.dart';
 import 'package:tempo/widgets/habit_template_title.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
@@ -81,7 +83,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       ),
     );
 
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
 
     final deletedNotifications = await notifier.deleteAllNotifications();
 
@@ -107,7 +109,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       margin: EdgeInsets.zero,
       elevation: 0,
       color: colors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.xl + AppSpacing.xs * 2),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
@@ -147,7 +151,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     ColorScheme colors,
   ) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm + AppSpacing.xs / 2,
+      ),
       child: Row(
         children: [
           IconButton(
@@ -158,7 +165,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               foregroundColor: colors.onSurface,
               fixedSize: const Size(44, 44),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(
+                  AppRadius.md + AppSpacing.xs / 2,
+                ),
               ),
             ),
             icon: const Icon(Icons.close_rounded),
@@ -186,12 +195,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                         foregroundColor: colors.onPrimaryContainer,
                         fixedSize: const Size(44, 44),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(
+                            AppRadius.md + AppSpacing.xs / 2,
+                          ),
                         ),
                       ),
                       icon: const Icon(Icons.done_all_rounded, size: 21),
                     ),
-                  if (hasUnread) const SizedBox(width: 8),
+                  if (hasUnread) const SizedBox(width: AppSpacing.sm),
                   PopupMenuButton<String>(
                     tooltip: localizations.notificationDeleteAll,
                     icon: const Icon(Icons.more_horiz_rounded),
@@ -200,7 +211,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       foregroundColor: colors.onSurface,
                       fixedSize: const Size(44, 44),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(
+                          AppRadius.md + AppSpacing.xs / 2,
+                        ),
                       ),
                     ),
                     onSelected: (value) {
@@ -218,7 +231,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                               color: colors.error,
                               size: 21,
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppSpacing.md),
                             Text(localizations.notificationDeleteAll),
                           ],
                         ),
@@ -264,9 +277,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     for (final notification in filteredNotifications) {
       final date = DateUtils.dateOnly(notification.createdAt);
 
-      if (date == today) {
+      if (date.isAtSameMomentAs(today)) {
         groups['today']!.add(notification);
-      } else if (date == yesterday) {
+      } else if (date.isAtSameMomentAs(yesterday)) {
         groups['yesterday']!.add(notification);
       } else {
         groups['earlier']!.add(notification);
@@ -282,7 +295,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md + AppSpacing.xs / 2,
+            AppSpacing.lg,
+            AppSpacing.sm + AppSpacing.xs / 2,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -296,7 +314,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   colors: colors,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: _buildFilter(
                   label:
@@ -313,7 +331,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 0, 18, 4),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg + AppSpacing.xs / 2,
+            0,
+            AppSpacing.lg + AppSpacing.xs / 2,
+            AppSpacing.xs,
+          ),
           child: Row(
             children: [
               Text(
@@ -338,15 +361,20 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 )
               : SlidableAutoCloseBehavior(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.xs,
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                    ),
                     children: [
                       for (final groupKey in groups.keys)
                         if (groups[groupKey]!.isNotEmpty) ...[
                           Padding(
                             padding: const EdgeInsets.only(
-                              top: 16,
-                              bottom: 10,
-                              left: 2,
+                              top: AppSpacing.lg,
+                              bottom: AppSpacing.sm + AppSpacing.xs / 2,
+                              left: AppSpacing.xs / 2,
                             ),
                             child: Row(
                               children: [
@@ -357,7 +385,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                     color: colors.onSurface,
                                   ),
                                 ),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: AppSpacing.sm),
                                 Expanded(
                                   child: Divider(
                                     color: colors.outlineVariant.withValues(
@@ -370,7 +398,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                           ),
                           ...groups[groupKey]!.map(
                             (notification) => Padding(
-                              padding: const EdgeInsets.only(bottom: 9),
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.sm + AppSpacing.xs / 4,
+                              ),
                               child: _NotificationListItem(
                                 key: ValueKey(notification.id),
                                 notification: notification,
@@ -379,7 +409,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                           ),
                         ],
                       Padding(
-                        padding: const EdgeInsets.only(top: 18, bottom: 8),
+                        padding: const EdgeInsets.only(
+                          top: AppSpacing.lg + AppSpacing.xs / 2,
+                          bottom: AppSpacing.sm,
+                        ),
                         child: Center(
                           child: Text(
                             localizations.notificationRetentionInfo,
@@ -407,15 +440,20 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }) {
     return Material(
       color: selected ? colors.primaryContainer : colors.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.md + AppSpacing.xs / 2),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md + AppSpacing.xs / 2),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm + AppSpacing.xs / 2,
+            vertical: AppSpacing.sm + AppSpacing.xs - 1,
+          ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(
+              AppRadius.md + AppSpacing.xs / 2,
+            ),
             border: Border.all(
               color: selected
                   ? colors.primary.withValues(alpha: 0.25)
@@ -432,7 +470,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     ? colors.onPrimaryContainer
                     : colors.onSurfaceVariant,
               ),
-              const SizedBox(width: 7),
+              const SizedBox(width: AppSpacing.xs + AppSpacing.xs * 0.75),
               Flexible(
                 child: Text(
                   label,
@@ -464,7 +502,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -483,7 +521,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 color: colors.onPrimaryContainer,
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: AppSpacing.lg + AppSpacing.xs / 2),
             Text(
               localizations.notificationsEmpty,
               textAlign: TextAlign.center,
@@ -542,8 +580,9 @@ class _NotificationListItem extends ConsumerWidget {
             icon: isUnread
                 ? Icons.mark_email_read_outlined
                 : Icons.mark_email_unread_outlined,
-
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(
+              AppRadius.md + AppSpacing.xs / 2,
+            ),
           ),
           SlidableAction(
             onPressed: (_) async {
@@ -565,7 +604,9 @@ class _NotificationListItem extends ConsumerWidget {
             backgroundColor: colors.error,
             foregroundColor: colors.onError,
             icon: Icons.delete_outline_rounded,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(
+              AppRadius.md + AppSpacing.xs / 2,
+            ),
           ),
         ],
       ),
@@ -573,11 +614,13 @@ class _NotificationListItem extends ConsumerWidget {
         color: isUnread
             ? colors.primaryContainer.withValues(alpha: 0.38)
             : colors.surfaceContainerLow.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(AppRadius.lg + AppSpacing.xs / 4),
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(AppSpacing.md + AppSpacing.xs / 2),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(17),
+            borderRadius: BorderRadius.circular(
+              AppRadius.lg + AppSpacing.xs / 4,
+            ),
             border: Border.all(
               color: isUnread
                   ? colors.primary.withValues(alpha: 0.25)
@@ -592,7 +635,9 @@ class _NotificationListItem extends ConsumerWidget {
                 height: 46,
                 decoration: BoxDecoration(
                   color: iconColor.withValues(alpha: 0.13),
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(
+                    AppRadius.md + AppSpacing.xs * 0.75,
+                  ),
                 ),
                 child: Icon(
                   isHabit
@@ -602,7 +647,7 @@ class _NotificationListItem extends ConsumerWidget {
                   color: iconColor,
                 ),
               ),
-              const SizedBox(width: 13),
+              const SizedBox(width: AppSpacing.md + AppSpacing.xs / 4),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -617,7 +662,7 @@ class _NotificationListItem extends ConsumerWidget {
                         color: colors.onSurface,
                       ),
                     ),
-                    const SizedBox(height: 9),
+                    const SizedBox(height: AppSpacing.sm + AppSpacing.xs / 4),
                     Row(
                       children: [
                         Icon(
@@ -625,7 +670,7 @@ class _NotificationListItem extends ConsumerWidget {
                           size: 14,
                           color: colors.onSurfaceVariant,
                         ),
-                        const SizedBox(width: 5),
+                        const SizedBox(width: AppSpacing.xs + 1),
                         Flexible(
                           child: Text(
                             '${materialLocalizations.formatShortDate(createdAt)} · $timeLabel',
@@ -643,7 +688,7 @@ class _NotificationListItem extends ConsumerWidget {
                 ),
               ),
               if (isUnread) ...[
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpacing.sm + AppSpacing.xs / 2),
                 Container(
                   width: 9,
                   height: 9,

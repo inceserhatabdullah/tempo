@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/l10n/app_localizations.dart';
+import 'package:tempo/theme/app_radius.dart';
+import 'package:tempo/theme/app_spacing.dart';
 import 'package:tempo/theme/app_theme_extension.dart';
 
 class DailyRewardCelebrationDialog extends StatelessWidget {
@@ -15,7 +17,7 @@ class DailyRewardCelebrationDialog extends StatelessWidget {
 
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0.75, end: 1),
         duration: const Duration(milliseconds: 450),
@@ -24,10 +26,15 @@ class DailyRewardCelebrationDialog extends StatelessWidget {
           return Transform.scale(scale: scale, child: child);
         },
         child: Container(
-          padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.xxl,
+            AppSpacing.xl,
+            AppSpacing.xl,
+          ),
           decoration: BoxDecoration(
             color: colorScheme.surface,
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(AppRadius.xl),
             border: Border.all(color: appColors.success.withValues(alpha: 0.2)),
           ),
           child: Column(
@@ -54,15 +61,16 @@ class DailyRewardCelebrationDialog extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: AppSpacing.xl),
               Text(
                 l10n.dailyRewardCelebrationTitle,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
+                  color: colorScheme.onSurface,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
               Text(
                 l10n.dailyRewardCelebrationMessage,
                 textAlign: TextAlign.center,
@@ -71,7 +79,7 @@ class DailyRewardCelebrationDialog extends StatelessWidget {
                   height: 1.5,
                 ),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: AppSpacing.xl),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
@@ -79,7 +87,7 @@ class DailyRewardCelebrationDialog extends StatelessWidget {
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 15),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     backgroundColor: appColors.success,
                     foregroundColor: Colors.white,

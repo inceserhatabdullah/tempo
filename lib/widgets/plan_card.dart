@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/plan_item.dart';
+import 'package:tempo/theme/app_radius.dart';
+import 'package:tempo/theme/app_spacing.dart';
 
 class PlanCard extends StatelessWidget {
   const PlanCard({
@@ -28,15 +30,15 @@ class PlanCard extends StatelessWidget {
 
     return Material(
       color: isAllDay ? colors.primaryContainer : colors.surface,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       child: InkWell(
         onTap: onEdit,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 14, 10, 14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(
               color: colors.outlineVariant.withValues(alpha: 0.45),
             ),
@@ -59,9 +61,8 @@ class PlanCard extends StatelessWidget {
                         decoration: TextDecoration.none,
                       ),
                     ),
-
                     if (plan.startMinutes != null) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -83,7 +84,7 @@ class PlanCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               IconButton(
                 visualDensity: VisualDensity.compact,
                 constraints: const BoxConstraints(minWidth: 40, minHeight: 40),

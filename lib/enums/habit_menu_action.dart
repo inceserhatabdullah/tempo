@@ -1,1 +1,0 @@
-enum HabitMenuAction { delete, edit }

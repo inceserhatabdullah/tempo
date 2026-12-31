@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tempo/enums/app_theme_mode.dart';
 import 'package:tempo/models/app_settings.dart';
+import 'package:tempo/providers/notification_providers.dart';
 import 'package:tempo/providers/settings_providers.dart';
 
 class SettingsNotifier extends Notifier<AppSettings> {

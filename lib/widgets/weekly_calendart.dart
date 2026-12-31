@@ -1,7 +1,9 @@
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tempo/enums/calendar_day_status.dart';
 import 'package:tempo/functions/date_key.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:tempo/theme/app_radius.dart';
+import 'package:tempo/theme/app_spacing.dart';
 
 class WeeklyCalendar extends StatelessWidget {
   const WeeklyCalendar({
@@ -92,7 +94,7 @@ class WeeklyCalendar extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.sm),
         ],
         Row(
           children: [
@@ -102,6 +104,7 @@ class WeeklyCalendar extends StatelessWidget {
                   date: date,
                   selected: DateUtils.isSameDay(date, selectedDate),
                   isToday: DateUtils.isSameDay(date, today),
+                  isFuture: date.isAfter(today),
                   status: _getStatus(dateKeyof(date)),
                   allowSelection: allowFutureSelection || !date.isAfter(today),
                   onTap: () => onDateSelected(date),
@@ -119,6 +122,7 @@ class _DayItem extends StatelessWidget {
     required this.date,
     required this.selected,
     required this.isToday,
+    required this.isFuture,
     required this.status,
     required this.allowSelection,
     required this.onTap,
@@ -127,6 +131,7 @@ class _DayItem extends StatelessWidget {
   final DateTime date;
   final bool selected;
   final bool isToday;
+  final bool isFuture;
   final CalendarDayStatus status;
   final bool allowSelection;
   final VoidCallback onTap;
@@ -139,7 +144,11 @@ class _DayItem extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final weekdayLabel = DateFormat.E(locale).format(date);
 
-    final foregroundColor = selected ? colors.onPrimary : colors.onSurface;
+    final foregroundColor = selected
+        ? colors.onPrimary
+        : isFuture && !allowSelection
+        ? colors.onSurface.withValues(alpha: 0.38)
+        : colors.onSurface;
 
     Color? statusColor;
 
@@ -155,10 +164,10 @@ class _DayItem extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: Material(
         color: selected ? colors.primary : Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: InkWell(
           onTap: allowSelection ? onTap : null,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
             child: Column(
@@ -169,6 +178,8 @@ class _DayItem extends StatelessWidget {
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: selected
                         ? foregroundColor.withValues(alpha: 0.85)
+                        : isFuture && !allowSelection
+                        ? colors.onSurfaceVariant.withValues(alpha: 0.5)
                         : colors.onSurfaceVariant,
                     fontWeight: FontWeight.w500,
                   ),

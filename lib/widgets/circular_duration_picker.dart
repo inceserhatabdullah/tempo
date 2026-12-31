@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/l10n/app_localizations.dart';
+import 'package:tempo/theme/app_radius.dart';
+import 'package:tempo/theme/app_spacing.dart';
 
 class CircularDurationPicker extends StatefulWidget {
   const CircularDurationPicker({
@@ -11,7 +13,9 @@ class CircularDurationPicker extends StatefulWidget {
     required this.minimumMinutes,
     this.maximumMinutes = 1440,
     this.stepMinutes = 5,
-  });
+  }) : assert(minimumMinutes >= 0),
+       assert(maximumMinutes > minimumMinutes),
+       assert(stepMinutes > 0);
 
   final int initialMinutes;
   final String title;
@@ -25,20 +29,28 @@ class CircularDurationPicker extends StatefulWidget {
     required String title,
     required int minimumMinutes,
     int maximumMinutes = 1440,
+    int stepMinutes = 5,
   }) {
     return showDialog<int>(
       context: context,
-      builder: (_) => Dialog(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        child: CircularDurationPicker(
-          initialMinutes: initialMinutes,
-          title: title,
-          minimumMinutes: minimumMinutes,
-          maximumMinutes: maximumMinutes,
-        ),
-      ),
+      builder: (dialogContext) {
+        final colors = Theme.of(dialogContext).colorScheme;
+
+        return Dialog(
+          backgroundColor: colors.surface,
+          insetPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+          ),
+          child: CircularDurationPicker(
+            initialMinutes: initialMinutes,
+            title: title,
+            minimumMinutes: minimumMinutes,
+            maximumMinutes: maximumMinutes,
+            stepMinutes: stepMinutes,
+          ),
+        );
+      },
     );
   }
 
@@ -58,7 +70,13 @@ class _CircularDurationPickerState extends State<CircularDurationPicker> {
   int _snap(int value) {
     final clamped = value.clamp(widget.minimumMinutes, widget.maximumMinutes);
 
-    return (clamped / widget.stepMinutes).round() * widget.stepMinutes;
+    final steps = ((clamped - widget.minimumMinutes) / widget.stepMinutes)
+        .round();
+
+    return (widget.minimumMinutes + steps * widget.stepMinutes).clamp(
+      widget.minimumMinutes,
+      widget.maximumMinutes,
+    );
   }
 
   void _updateFromPosition(Offset localPosition, Size size) {
@@ -68,12 +86,11 @@ class _CircularDurationPickerState extends State<CircularDurationPicker> {
     final distance = delta.distance;
     final radius = math.min(size.width, size.height) / 2;
 
-    // Ignore touches near the center of the dial.
     if (distance < radius * 0.48) return;
 
-    // Angle starts at the top and moves clockwise.
     var angle = math.atan2(delta.dy, delta.dx) + math.pi / 2;
     angle %= math.pi * 2;
+
     if (angle < 0) angle += math.pi * 2;
 
     final progress = angle / (math.pi * 2);
@@ -81,6 +98,14 @@ class _CircularDurationPickerState extends State<CircularDurationPicker> {
 
     final rawValue = widget.minimumMinutes + progress * range;
     final nextValue = _snap(rawValue.round());
+
+    if (nextValue != _minutes) {
+      setState(() => _minutes = nextValue);
+    }
+  }
+
+  void _adjustDuration(int direction) {
+    final nextValue = _snap(_minutes + direction * widget.stepMinutes);
 
     if (nextValue != _minutes) {
       setState(() => _minutes = nextValue);
@@ -111,8 +136,15 @@ class _CircularDurationPickerState extends State<CircularDurationPicker> {
     final range = widget.maximumMinutes - widget.minimumMinutes;
     final progress = (_minutes - widget.minimumMinutes) / range;
 
+    final formattedDuration = _formatDuration(l10n, _minutes);
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.xl,
+        AppSpacing.xl,
+        20,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -127,62 +159,82 @@ class _CircularDurationPickerState extends State<CircularDurationPicker> {
             ),
           ),
           const SizedBox(height: 28),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final diameter = math.min(constraints.maxWidth, 260.0);
+          Semantics(
+            slider: true,
+            label: widget.title,
+            value: formattedDuration,
+            increasedValue: _formatDuration(
+              l10n,
+              _snap(_minutes + widget.stepMinutes),
+            ),
+            decreasedValue: _formatDuration(
+              l10n,
+              _snap(_minutes - widget.stepMinutes),
+            ),
+            onIncrease: () => _adjustDuration(1),
+            onDecrease: () => _adjustDuration(-1),
+            child: ExcludeSemantics(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final diameter = math.min(constraints.maxWidth, 260.0);
 
-              return SizedBox(
-                width: diameter,
-                height: diameter,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onPanStart: (details) => _updateFromPosition(
-                    details.localPosition,
-                    Size(diameter, diameter),
-                  ),
-                  onPanUpdate: (details) => _updateFromPosition(
-                    details.localPosition,
-                    Size(diameter, diameter),
-                  ),
-                  onTapDown: (details) => _updateFromPosition(
-                    details.localPosition,
-                    Size(diameter, diameter),
-                  ),
-                  child: CustomPaint(
-                    painter: _CircularDurationPainter(
-                      progress: progress,
-                      primaryColor: colors.primary,
-                      trackColor: colors.outlineVariant.withValues(alpha: 0.65),
-                      thumbColor: colors.primary,
-                      faceColor: colors.surfaceContainerLow,
-                      textColor: colors.onSurfaceVariant,
-                    ),
-                    child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.access_time_rounded,
-                            size: 27,
-                            color: colors.primary,
+                  return SizedBox(
+                    width: diameter,
+                    height: diameter,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onPanStart: (details) => _updateFromPosition(
+                        details.localPosition,
+                        Size(diameter, diameter),
+                      ),
+                      onPanUpdate: (details) => _updateFromPosition(
+                        details.localPosition,
+                        Size(diameter, diameter),
+                      ),
+                      onTapDown: (details) => _updateFromPosition(
+                        details.localPosition,
+                        Size(diameter, diameter),
+                      ),
+                      child: CustomPaint(
+                        painter: _CircularDurationPainter(
+                          progress: progress,
+                          primaryColor: colors.primary,
+                          trackColor: colors.outlineVariant.withValues(
+                            alpha: 0.65,
                           ),
-                          const SizedBox(height: 12),
-                          Text(
-                            _formatDuration(l10n, _minutes),
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: colors.onSurface,
-                              letterSpacing: -0.6,
-                            ),
+                          thumbColor: colors.primary,
+                          thumbCenterColor: colors.onPrimary,
+                          faceColor: colors.surfaceContainerLow,
+                          textColor: colors.onSurfaceVariant,
+                        ),
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.access_time_rounded,
+                                size: 27,
+                                color: colors.primary,
+                              ),
+                              const SizedBox(height: AppSpacing.sm + 4),
+                              Text(
+                                formattedDuration,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: colors.onSurface,
+                                  letterSpacing: -0.6,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              );
-            },
+                  );
+                },
+              ),
+            ),
           ),
           const SizedBox(height: 28),
           Row(
@@ -202,7 +254,7 @@ class _CircularDurationPickerState extends State<CircularDurationPicker> {
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xl),
           Row(
             children: [
               Expanded(
@@ -211,7 +263,7 @@ class _CircularDurationPickerState extends State<CircularDurationPicker> {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                   ),
                   child: Text(
@@ -219,14 +271,14 @@ class _CircularDurationPickerState extends State<CircularDurationPicker> {
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: FilledButton(
                   onPressed: () => Navigator.of(context).pop(_minutes),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                   ),
                   child: Text(l10n.durationApply),
@@ -246,6 +298,7 @@ class _CircularDurationPainter extends CustomPainter {
     required this.primaryColor,
     required this.trackColor,
     required this.thumbColor,
+    required this.thumbCenterColor,
     required this.faceColor,
     required this.textColor,
   });
@@ -254,6 +307,7 @@ class _CircularDurationPainter extends CustomPainter {
   final Color primaryColor;
   final Color trackColor;
   final Color thumbColor;
+  final Color thumbCenterColor;
   final Color faceColor;
   final Color textColor;
 
@@ -267,10 +321,8 @@ class _CircularDurationPainter extends CustomPainter {
 
     final sweepAngle = math.pi * 2 * progress;
 
-    // Clock face background.
     canvas.drawCircle(center, radius - 13, Paint()..color = faceColor);
 
-    // Outer decorative border.
     canvas.drawCircle(
       center,
       radius + 8,
@@ -280,7 +332,6 @@ class _CircularDurationPainter extends CustomPainter {
         ..strokeWidth = 1.2,
     );
 
-    // Clock track.
     final trackPaint = Paint()
       ..color = trackColor
       ..style = PaintingStyle.stroke
@@ -289,7 +340,6 @@ class _CircularDurationPainter extends CustomPainter {
 
     canvas.drawCircle(center, radius, trackPaint);
 
-    // Active duration arc.
     final progressPaint = Paint()
       ..color = primaryColor
       ..style = PaintingStyle.stroke
@@ -304,7 +354,6 @@ class _CircularDurationPainter extends CustomPainter {
       progressPaint,
     );
 
-    // Clock ticks.
     for (int i = 0; i < 60; i++) {
       final angle = startAngle + (math.pi * 2 * i / 60);
       final isMajor = i % 5 == 0;
@@ -332,7 +381,6 @@ class _CircularDurationPainter extends CustomPainter {
       );
     }
 
-    // Draggable handle.
     final thumbAngle = startAngle + sweepAngle;
 
     final thumbPosition = Offset(
@@ -354,7 +402,7 @@ class _CircularDurationPainter extends CustomPainter {
         ..style = PaintingStyle.fill,
     );
 
-    canvas.drawCircle(thumbPosition, 5, Paint()..color = Colors.white);
+    canvas.drawCircle(thumbPosition, 5, Paint()..color = thumbCenterColor);
   }
 
   @override
@@ -363,6 +411,7 @@ class _CircularDurationPainter extends CustomPainter {
         oldDelegate.primaryColor != primaryColor ||
         oldDelegate.trackColor != trackColor ||
         oldDelegate.thumbColor != thumbColor ||
+        oldDelegate.thumbCenterColor != thumbCenterColor ||
         oldDelegate.faceColor != faceColor ||
         oldDelegate.textColor != textColor;
   }

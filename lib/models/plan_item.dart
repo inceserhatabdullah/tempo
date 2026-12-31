@@ -11,6 +11,10 @@ class PlanItem {
     this.reminderOffsetMinutes,
     this.isDone = false,
   }) : assert(durationMinutes > 0),
+       assert(
+         startMinutes == null || (startMinutes >= 0 && startMinutes < 1440),
+       ),
+       assert(reminderOffsetMinutes == null || reminderOffsetMinutes >= 0),
        assert(startMinutes != null || reminderOffsetMinutes == null);
 
   final String id;

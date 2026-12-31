@@ -6,7 +6,10 @@ class IntListConverter extends TypeConverter<List<int>, String> {
   @override
   List<int> fromSql(String fromDb) {
     if (fromDb.isEmpty) return <int>[];
-    return fromDb.split(',').map(int.parse).toList();
+
+    return fromDb.split(',').map((value) {
+      return int.parse(value);
+    }).toList();
   }
 
   @override

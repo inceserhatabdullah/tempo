@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:tempo/theme/app_theme_extension.dart';
 import 'package:tempo/theme/app_colors.dart';
+import 'package:tempo/theme/app_radius.dart';
+import 'package:tempo/theme/app_spacing.dart';
+import 'package:tempo/theme/app_theme_extension.dart';
 
 abstract final class AppTheme {
   static final light = _build(
@@ -10,34 +12,27 @@ abstract final class AppTheme {
       onPrimary: Colors.white,
       primaryContainer: AppColors.softGreen,
       onPrimaryContainer: AppColors.deepGreen,
-
       secondary: AppColors.deepGreen,
       onSecondary: Colors.white,
       secondaryContainer: const Color(0xFFDCE5DF),
       onSecondaryContainer: AppColors.deepGreen,
-
       tertiary: AppColors.accentGold,
       onTertiary: const Color(0xFF352C1D),
       tertiaryContainer: const Color(0xFFF2E8D5),
       onTertiaryContainer: const Color(0xFF594626),
-
       error: AppColors.lightError,
       onError: Colors.white,
       errorContainer: const Color(0xFFF9DEDC),
       onErrorContainer: const Color(0xFF410E0B),
-
       surface: AppColors.lightSurface,
       onSurface: AppColors.lightText,
       onSurfaceVariant: AppColors.lightSubtleText,
-
       surfaceContainerLowest: Colors.white,
       surfaceContainerLow: AppColors.lightCard,
       surfaceContainer: AppColors.lightSurfaceContainer,
       surfaceContainerHigh: AppColors.lightSurfaceElevated,
-
       outline: AppColors.lightStrongBorder,
       outlineVariant: AppColors.lightBorder,
-
       shadow: Colors.black,
       scrim: Colors.black,
     ),
@@ -73,34 +68,27 @@ abstract final class AppTheme {
       onPrimary: const Color(0xFF26352C),
       primaryContainer: const Color(0xFF536E59),
       onPrimaryContainer: const Color(0xFFEAF1E6),
-
       secondary: const Color(0xFFC0CEB9),
       onSecondary: const Color(0xFF303B34),
       secondaryContainer: const Color(0xFF566B58),
       onSecondaryContainer: const Color(0xFFE5EDE1),
-
       tertiary: AppColors.accentGold,
       onTertiary: const Color(0xFF352C1D),
       tertiaryContainer: const Color(0xFF665638),
       onTertiaryContainer: const Color(0xFFF2E5C9),
-
       error: AppColors.darkError,
       onError: const Color(0xFF410E0B),
       errorContainer: const Color(0xFF6F2927),
       onErrorContainer: const Color(0xFFFFDAD6),
-
       surface: AppColors.darkSurface,
       onSurface: AppColors.darkText,
       onSurfaceVariant: AppColors.darkSubtleText,
-
       surfaceContainerLowest: AppColors.darkBackground,
       surfaceContainerLow: AppColors.darkCard,
       surfaceContainer: AppColors.darkSurfaceContainer,
       surfaceContainerHigh: AppColors.darkSurfaceElevated,
-
       outline: AppColors.darkStrongBorder,
       outlineVariant: AppColors.darkBorder,
-
       shadow: Colors.black,
       scrim: Colors.black,
     ),
@@ -190,11 +178,8 @@ abstract final class AppTheme {
       brightness: brightness,
       colorScheme: colorScheme,
       extensions: [extension],
-
       scaffoldBackgroundColor: background,
-
       textTheme: textTheme,
-
       iconTheme: IconThemeData(color: colorScheme.onSurfaceVariant),
 
       appBarTheme: AppBarTheme(
@@ -217,7 +202,7 @@ abstract final class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           side: BorderSide(color: border, width: 0.8),
         ),
       ),
@@ -230,7 +215,9 @@ abstract final class AppTheme {
           fontWeight: FontWeight.w700,
         ),
         contentTextStyle: textTheme.bodyMedium?.copyWith(color: subtleText),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+        ),
       ),
 
       inputDecorationTheme: InputDecorationTheme(
@@ -240,27 +227,27 @@ abstract final class AppTheme {
         labelStyle: TextStyle(color: subtleText),
         errorStyle: TextStyle(color: colorScheme.error),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide(color: border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide(color: border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide(color: colorScheme.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide(color: colorScheme.error, width: 1.5),
         ),
       ),
@@ -274,7 +261,7 @@ abstract final class AppTheme {
           ),
           disabledForegroundColor: disabledText,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
         ),
       ),
@@ -285,7 +272,7 @@ abstract final class AppTheme {
           foregroundColor: colorScheme.primary,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
         ),
       ),
@@ -295,7 +282,7 @@ abstract final class AppTheme {
           foregroundColor: colorScheme.primary,
           side: BorderSide(color: border),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
         ),
       ),
@@ -359,7 +346,9 @@ abstract final class AppTheme {
         backgroundColor: card,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.xl),
+          ),
         ),
       ),
 
@@ -369,7 +358,9 @@ abstract final class AppTheme {
             : AppColors.deepGreen,
         contentTextStyle: const TextStyle(color: Colors.white),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
       ),
     );
   }

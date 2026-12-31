@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tempo/enums/habit_template.dart';
+import 'package:tempo/extensions/habit_template_icon.dart';
 import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/habit.dart';
@@ -7,8 +9,8 @@ import 'package:tempo/notifiers/habit_notifiers.dart';
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/screens/habit_dashboard_screen.dart';
 import 'package:tempo/services/streak_calculator.dart';
-import 'package:tempo/enums/habit_template.dart';
-import 'package:tempo/extensions/habit_template_icon.dart';
+import 'package:tempo/theme/app_radius.dart';
+import 'package:tempo/theme/app_spacing.dart';
 import 'package:tempo/widgets/habit_template_title.dart';
 import 'package:tempo/widgets/habit_tile.dart';
 
@@ -36,13 +38,13 @@ class HabitListItem extends ConsumerWidget {
       builder: (dialogContext) {
         return Dialog(
           insetPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
+            horizontal: AppSpacing.lg,
             vertical: 28,
           ),
           backgroundColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(AppRadius.xl),
           ),
           clipBehavior: Clip.none,
           child: SizedBox(
@@ -75,6 +77,12 @@ class HabitListItem extends ConsumerWidget {
       today: DateTime.now(),
     );
 
+    final template = habit.templateKey == null
+        ? null
+        : HabitTemplate.values
+              .where((item) => item.name == habit.templateKey)
+              .firstOrNull;
+
     return HabitTile(
       title: localizedTitle,
       index: index,
@@ -85,9 +93,7 @@ class HabitListItem extends ConsumerWidget {
         hour: habit.reminderMinutes ~/ 60,
         minute: habit.reminderMinutes % 60,
       ),
-      icon: habit.templateKey != null
-          ? HabitTemplate.values.byName(habit.templateKey!).icon
-          : Icons.check_circle_outline_rounded,
+      icon: template?.icon ?? Icons.check_circle_outline_rounded,
       onCompletionToggled: () => ref
           .read(habitProviderNotifier.notifier)
           .setCompleted(

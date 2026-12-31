@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/enums/calendar_day_status.dart';
 import 'package:tempo/functions/date_key.dart';
+import 'package:tempo/theme/app_spacing.dart';
 import 'package:tempo/widgets/calendar_day_cell.dart';
 
 enum MonthlyCalendarStyle { standard, compact }
@@ -15,7 +16,6 @@ class MonthlyCalendar extends StatelessWidget {
   });
 
   final DateTime month;
- 
   final Map<String, CalendarDayStatus> statusByDate;
   final ValueChanged<DateTime> onMonthChanged;
   final MonthlyCalendarStyle style;
@@ -72,7 +72,7 @@ class MonthlyCalendar extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
         ],
         Row(
           children: List.generate(7, (index) {
@@ -81,7 +81,9 @@ class MonthlyCalendar extends StatelessWidget {
             return Expanded(
               child: Center(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: _isCompact ? 0 : 8),
+                  padding: EdgeInsets.symmetric(
+                    vertical: _isCompact ? 0 : AppSpacing.sm,
+                  ),
                   child: Text(
                     weekday,
                     style:
@@ -98,7 +100,7 @@ class MonthlyCalendar extends StatelessWidget {
             );
           }),
         ),
-        SizedBox(height: _isCompact ? 8 : 0),
+        if (_isCompact) const SizedBox(height: AppSpacing.sm),
         GridView.builder(
           shrinkWrap: true,
           padding: EdgeInsets.zero,
@@ -124,13 +126,11 @@ class MonthlyCalendar extends StatelessWidget {
             final dateKey = dateKeyof(date);
 
             final isToday = DateUtils.isSameDay(date, today);
-            
             final isFuture = date.isAfter(today);
 
             final status = statusByDate[dateKey] ?? CalendarDayStatus.none;
 
-
-           return CalendarDayCell(
+            return CalendarDayCell(
               date: date,
               status: status,
               isToday: isToday,

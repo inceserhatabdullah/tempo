@@ -1,1 +1,1 @@
-enum MainTab { habit, plan, settings }
+enum MainTab { habit, plan }

@@ -8,7 +8,6 @@ import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/notifiers/daily_reward_notifiers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/providers/notification_providers.dart';
-import 'package:tempo/providers/settings_providers.dart';
 import 'package:tempo/screens/home_screen.dart';
 import 'package:tempo/screens/plan_screen.dart';
 import 'package:tempo/services/notification_service.dart';

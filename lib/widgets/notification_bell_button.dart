@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/providers/notification_providers.dart';
 import 'package:tempo/screens/notifications_screen.dart';
+import 'package:tempo/theme/app_radius.dart';
+import 'package:tempo/theme/app_spacing.dart';
 
 Future<void> showNotificationsDialog(BuildContext context) async {
   final colorScheme = Theme.of(context).colorScheme;
@@ -13,10 +15,15 @@ Future<void> showNotificationsDialog(BuildContext context) async {
     barrierColor: colorScheme.scrim.withValues(alpha: 0.48),
     builder: (dialogContext) {
       return Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 28),
+        insetPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: 28,
+        ),
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+        ),
         clipBehavior: Clip.none,
         child: SizedBox(
           width: double.maxFinite,
@@ -42,9 +49,7 @@ class NotificationBellButton extends ConsumerWidget {
         label: Text('$unreadCount'),
         child: const Icon(Icons.notifications_outlined),
       ),
-      onPressed: () {
-        showNotificationsDialog(context);
-      },
+      onPressed: () => showNotificationsDialog(context),
     );
   }
 }

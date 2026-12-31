@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tempo/enums/app_theme_mode.dart';
@@ -6,17 +7,15 @@ import 'package:tempo/providers/notification_providers.dart';
 import 'package:tempo/providers/reminder_providers.dart';
 import 'package:tempo/providers/settings_providers.dart';
 import 'package:tempo/screens/main_screen.dart';
+import 'package:tempo/services/notification_service.dart';
 import 'package:tempo/services/settings_preferences.dart';
 
-import 'theme/app_theme.dart';
 import 'l10n/app_localizations.dart';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tempo/services/notification_service.dart';
+import 'theme/app_theme.dart';
 
 Future<void> main() async {
-  // Required before using plugins ahead of runApp.
   WidgetsFlutterBinding.ensureInitialized();
+
   final preferences = await SharedPreferences.getInstance();
   final notificationService = NotificationService();
   await notificationService.initialize();
@@ -37,7 +36,6 @@ Future<void> main() async {
 class TempoApp extends ConsumerWidget {
   const TempoApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
@@ -46,6 +44,7 @@ class TempoApp extends ConsumerWidget {
     // Keeps scheduled reminders in sync while the app is running.
     ref.watch(habitReminderSyncProvider);
     ref.watch(planReminderSyncProvider);
+
     // Creates missing historical daily reward records.
     ref.listen(historicalDailyRewardSyncProvider, (_, next) {
       if (next.hasError) {
@@ -81,11 +80,17 @@ class TempoApp extends ConsumerWidget {
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      // Use `tr` if the system language is Turkish, otherwise fall back to `en`.
-      localeListResolutionCallback: (locales, supportedLocales) =>
-          locales?.firstOrNull?.languageCode == 'tr'
-          ? const Locale('tr')
-          : const Locale('en'),
+      localeListResolutionCallback: (locales, supportedLocales) {
+        for (final locale in locales ?? const <Locale>[]) {
+          for (final supportedLocale in supportedLocales) {
+            if (locale.languageCode == supportedLocale.languageCode) {
+              return supportedLocale;
+            }
+          }
+        }
+
+        return const Locale('en');
+      },
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       locale: localeCode == null ? null : Locale(localeCode),

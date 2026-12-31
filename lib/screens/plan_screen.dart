@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo/enums/calendar_day_status.dart';
 import 'package:tempo/functions/date_key.dart';
@@ -7,13 +10,11 @@ import 'package:tempo/models/plan_item.dart';
 import 'package:tempo/notifiers/plan_notifiers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/providers/plan_providers.dart';
+import 'package:tempo/theme/app_radius.dart';
+import 'package:tempo/theme/app_spacing.dart';
 import 'package:tempo/widgets/add_plan_sheet.dart';
 import 'package:tempo/widgets/plan_card.dart';
 import 'package:tempo/widgets/weekly_calendart.dart';
-
-import 'dart:async';
-
-import 'package:flutter_slidable/flutter_slidable.dart';
 
 class PlanScreen extends ConsumerWidget {
   const PlanScreen({super.key});
@@ -133,13 +134,23 @@ class PlanScreen extends ConsumerWidget {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.sm + AppSpacing.xs,
+              AppSpacing.xl,
+              AppSpacing.lg + AppSpacing.xs / 2,
+            ),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(12, 17, 12, 15),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.sm + AppSpacing.xs,
+                AppSpacing.lg + AppSpacing.xs,
+                AppSpacing.sm + AppSpacing.xs,
+                AppSpacing.md + AppSpacing.xs - 1,
+              ),
               decoration: BoxDecoration(
                 color: colors.surface,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(AppRadius.xl),
                 border: Border.all(
                   color: colors.outlineVariant.withValues(alpha: 0.35),
                 ),
@@ -151,7 +162,6 @@ class PlanScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-
               child: WeeklyCalendar(
                 selectedDate: selectedDate,
                 statusByDate: statusByDate,
@@ -181,7 +191,6 @@ class PlanScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-
               data: (plans) {
                 if (plans.isEmpty) {
                   return _buildEmptyState(context, l10n);
@@ -216,9 +225,13 @@ class PlanScreen extends ConsumerWidget {
                     .toList();
 
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    AppSpacing.xl,
+                    AppSpacing.xl,
+                    120,
+                  ),
                   children: [
-                    // All-day plans
                     for (
                       int index = 0;
                       index < allDayPlans.length;
@@ -236,10 +249,8 @@ class PlanScreen extends ConsumerWidget {
                       ),
                       if (index != allDayPlans.length - 1 ||
                           timedPlans.isNotEmpty)
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
                     ],
-
-                    // Timed plans
                     for (int index = 0; index < timedPlans.length; index++)
                       _buildTimelineItem(
                         context,
@@ -276,14 +287,16 @@ class PlanScreen extends ConsumerWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm + AppSpacing.xs + 2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
             width: 62,
             child: Padding(
-              padding: const EdgeInsets.only(top: 14),
+              padding: const EdgeInsets.only(
+                top: AppSpacing.sm + AppSpacing.xs + 2,
+              ),
               child: FittedBox(
                 alignment: Alignment.centerLeft,
                 fit: BoxFit.scaleDown,
@@ -392,8 +405,8 @@ class PlanScreen extends ConsumerWidget {
           backgroundColor: Colors.transparent,
           elevation: 0,
           insetPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 24,
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.xl,
           ),
           child: SizedBox(
             width: 440,
@@ -436,7 +449,7 @@ class _SlidablePlanCard extends StatelessWidget {
             backgroundColor: colors.error,
             foregroundColor: colors.onError,
             icon: Icons.delete_outline_rounded,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
         ],
       ),

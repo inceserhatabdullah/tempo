@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tempo/enums/app_theme_mode.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/providers/settings_providers.dart';
+import 'package:tempo/theme/app_radius.dart';
+import 'package:tempo/theme/app_spacing.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -15,21 +17,26 @@ class SettingsScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final titleStyle = theme.textTheme.titleMedium;
 
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: Theme.of(context).colorScheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      color: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          // Sol üst kapatma ikonu
           Align(
             alignment: Alignment.centerLeft,
             child: Padding(
-              padding: const EdgeInsets.only(left: 8, top: 8),
+              padding: const EdgeInsets.only(
+                left: AppSpacing.sm,
+                top: AppSpacing.sm,
+              ),
               child: IconButton(
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: () => Navigator.of(context).pop(),
@@ -37,14 +44,17 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
-
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.sm,
+                AppSpacing.xl,
+                AppSpacing.xl,
+              ),
               children: [
                 Text(localizations.languageLabel, style: titleStyle),
-                const SizedBox(height: 8),
-
+                const SizedBox(height: AppSpacing.sm),
                 SegmentedButton<String>(
                   segments: [
                     ButtonSegment(
@@ -65,12 +75,9 @@ class SettingsScreen extends ConsumerWidget {
                     selection.first == _systemLocale ? null : selection.first,
                   ),
                 ),
-
-                const SizedBox(height: 24),
-
+                const SizedBox(height: AppSpacing.xl),
                 Text(localizations.themeLabel, style: titleStyle),
-                const SizedBox(height: 8),
-
+                const SizedBox(height: AppSpacing.sm),
                 SegmentedButton<AppThemeMode>(
                   segments: [
                     ButtonSegment(
@@ -90,9 +97,7 @@ class SettingsScreen extends ConsumerWidget {
                   onSelectionChanged: (selection) =>
                       notifier.setThemeMode(selection.first),
                 ),
-
-                const SizedBox(height: 16),
-
+                const SizedBox(height: AppSpacing.lg),
                 SwitchListTile(
                   value: settings.notificationsEnabled,
                   onChanged: (isEnabled) async {
@@ -102,7 +107,7 @@ class SettingsScreen extends ConsumerWidget {
                       isEnabled,
                     );
 
-                    if (isSaved) return;
+                    if (!context.mounted || isSaved) return;
 
                     messenger
                       ..hideCurrentSnackBar()

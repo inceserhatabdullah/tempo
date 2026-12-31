@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/plan_item.dart';
 import 'package:tempo/notifiers/plan_notifiers.dart';
+import 'package:tempo/theme/app_radius.dart';
+import 'package:tempo/theme/app_spacing.dart';
 import 'package:tempo/widgets/circular_duration_picker.dart';
 import 'package:tempo/widgets/show_app_time_picker.dart';
 import 'package:uuid/uuid.dart';
@@ -172,6 +174,7 @@ class _AddPlanSheetState extends ConsumerState<AddPlanSheet> {
   }) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final radius = isTitle ? AppRadius.lg : AppRadius.md;
 
     return TextField(
       controller: controller,
@@ -198,23 +201,23 @@ class _AddPlanSheetState extends ConsumerState<AddPlanSheet> {
         filled: true,
         fillColor: colors.surfaceContainerLow,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(isTitle ? 16 : 12),
+          borderRadius: BorderRadius.circular(radius),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(isTitle ? 16 : 12),
+          borderRadius: BorderRadius.circular(radius),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(isTitle ? 16 : 12),
+          borderRadius: BorderRadius.circular(radius),
           borderSide: BorderSide(
             color: colors.primary.withValues(alpha: 0.7),
             width: 1.2,
           ),
         ),
         contentPadding: EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: isTitle ? 16 : 11,
+          horizontal: AppSpacing.lg,
+          vertical: isTitle ? AppSpacing.lg : 11,
         ),
       ),
     );
@@ -237,7 +240,7 @@ class _AddPlanSheetState extends ConsumerState<AddPlanSheet> {
           icon: const Icon(Icons.schedule_rounded, size: 23),
         ),
         if (_startTime != null) ...[
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.md),
           Text(
             _startTime!.format(context),
             style: theme.textTheme.titleMedium?.copyWith(
@@ -299,10 +302,10 @@ class _AddPlanSheetState extends ConsumerState<AddPlanSheet> {
           icon: Icons.timelapse_rounded,
           label: l10n.planDurationLabel,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
           children: [
             for (final minutes in presets)
               _OptionChip(
@@ -347,10 +350,10 @@ class _AddPlanSheetState extends ConsumerState<AddPlanSheet> {
           icon: Icons.notifications_none_rounded,
           label: l10n.planReminderLabel,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
           children: [
             _OptionChip(
               label: l10n.planReminderOff,
@@ -406,7 +409,9 @@ class _AddPlanSheetState extends ConsumerState<AddPlanSheet> {
       margin: EdgeInsets.zero,
       elevation: 0,
       color: colors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+      ),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
         width: double.infinity,
@@ -416,7 +421,10 @@ class _AddPlanSheetState extends ConsumerState<AddPlanSheet> {
             Align(
               alignment: Alignment.centerLeft,
               child: Padding(
-                padding: const EdgeInsets.only(left: 8, top: 8),
+                padding: const EdgeInsets.only(
+                  left: AppSpacing.sm,
+                  top: AppSpacing.sm,
+                ),
                 child: IconButton(
                   onPressed: () => Navigator.of(context).pop(),
                   tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
@@ -426,7 +434,12 @@ class _AddPlanSheetState extends ConsumerState<AddPlanSheet> {
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.sm,
+                  AppSpacing.xl,
+                  AppSpacing.xl,
+                ),
                 children: [
                   _buildInput(
                     context: context,
@@ -434,7 +447,7 @@ class _AddPlanSheetState extends ConsumerState<AddPlanSheet> {
                     hint: l10n.planTitleLabel,
                     isTitle: true,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.md),
                   _buildInput(
                     context: context,
                     controller: _noteController,
@@ -456,21 +469,21 @@ class _AddPlanSheetState extends ConsumerState<AddPlanSheet> {
                       height: 1,
                       color: colors.outlineVariant.withValues(alpha: 0.5),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.md + 4),
                     _buildReminderOptions(context, l10n),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.md + 4),
                     Divider(
                       height: 1,
                       color: colors.outlineVariant.withValues(alpha: 0.5),
                     ),
                   ],
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.xl),
                   FilledButton(
                     onPressed: _isSaving ? null : _save,
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(54),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
                       ),
                     ),
                     child: _isSaving
@@ -506,14 +519,15 @@ class _OptionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Material(
       color: selected ? colors.primaryContainer : colors.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
           child: Row(
@@ -531,7 +545,7 @@ class _OptionChip extends StatelessWidget {
               ],
               Text(
                 label,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                style: theme.textTheme.labelMedium?.copyWith(
                   color: selected
                       ? colors.onPrimaryContainer
                       : colors.onSurfaceVariant,
@@ -554,14 +568,15 @@ class _SelectedValue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Material(
       color: colors.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
@@ -571,7 +586,7 @@ class _SelectedValue extends StatelessWidget {
               Expanded(
                 child: Text(
                   value,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: colors.onSurface,
                   ),
@@ -647,10 +662,17 @@ class _CircularDurationDialogState extends State<_CircularDurationDialog> {
 
     return Dialog(
       backgroundColor: colors.surface,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      insetPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+      ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xl,
+          AppSpacing.xl,
+          AppSpacing.xl,
+          20,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -742,7 +764,7 @@ class _CircularDurationDialogState extends State<_CircularDurationDialog> {
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.xl),
             Row(
               children: [
                 Expanded(
@@ -751,7 +773,7 @@ class _CircularDurationDialogState extends State<_CircularDurationDialog> {
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                     ),
                     child: Text(
@@ -759,7 +781,7 @@ class _CircularDurationDialogState extends State<_CircularDurationDialog> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: FilledButton(
                     onPressed: () {
@@ -768,7 +790,7 @@ class _CircularDurationDialogState extends State<_CircularDurationDialog> {
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                     ),
                     child: Text(l10n.durationApply),

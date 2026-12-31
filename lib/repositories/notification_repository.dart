@@ -89,7 +89,8 @@ class NotificationRepository {
         batch.update(
           _database.appNotificationsTable,
           AppNotificationsTableCompanion(readAt: Value(notification.readAt)),
-          where: (table) => table.id.equals(notification.id),
+          where: (table) =>
+              table.id.equals(notification.id) & table.dismissedAt.isNull(),
         );
       }
     });

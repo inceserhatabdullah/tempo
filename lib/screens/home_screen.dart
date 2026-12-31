@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,10 +12,10 @@ import 'package:tempo/providers/daily_reward_providers.dart' as daily;
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
 import 'package:tempo/services/streak_calculator.dart';
+import 'package:tempo/theme/app_radius.dart';
+import 'package:tempo/theme/app_spacing.dart';
 import 'package:tempo/widgets/habit_list_item.dart';
 import 'package:tempo/widgets/weekly_calendart.dart';
-
-import 'dart:async';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -113,7 +115,7 @@ class HomeScreen extends ConsumerWidget {
             fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(height: 5),
+        const SizedBox(height: AppSpacing.xs + 1),
         Text.rich(
           TextSpan(
             children: [
@@ -173,10 +175,10 @@ class HomeScreen extends ConsumerWidget {
         : l10n.dailyProgressInProgressMessage;
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpacing.xl - AppSpacing.xs),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(25),
+        borderRadius: BorderRadius.circular(AppRadius.xl + AppSpacing.xs),
         border: Border.all(
           color: colors.outlineVariant.withValues(alpha: 0.35),
         ),
@@ -203,7 +205,7 @@ class HomeScreen extends ConsumerWidget {
                         color: colors.onSurface,
                       ),
                     ),
-                    const SizedBox(height: 7),
+                    const SizedBox(height: AppSpacing.xs + 3),
                     Text(
                       description,
                       style: theme.textTheme.bodyMedium?.copyWith(
@@ -214,7 +216,7 @@ class HomeScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppSpacing.lg),
               SizedBox(
                 width: 82,
                 height: 82,
@@ -242,12 +244,12 @@ class HomeScreen extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: AppSpacing.lg + AppSpacing.xs),
           Row(
             children: [
               Expanded(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(AppRadius.full),
                   child: LinearProgressIndicator(
                     value: progress,
                     minHeight: 9,
@@ -256,7 +258,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.md),
               Text(
                 '$completedCount/$totalCount',
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -289,11 +291,11 @@ class HomeScreen extends ConsumerWidget {
             height: 47,
             decoration: BoxDecoration(
               color: backgroundColor,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
             child: Icon(icon, color: color, size: 27),
           ),
-          const SizedBox(width: 9),
+          const SizedBox(width: AppSpacing.sm + 1),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -307,7 +309,7 @@ class HomeScreen extends ConsumerWidget {
                     letterSpacing: -0.6,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.xs / 2),
                 Text(
                   label,
                   maxLines: 2,
@@ -343,7 +345,7 @@ class HomeScreen extends ConsumerWidget {
           color: colors.tertiary,
           backgroundColor: colors.tertiaryContainer,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpacing.sm),
         _buildStatItem(
           context,
           icon: Icons.trending_up_rounded,
@@ -352,7 +354,7 @@ class HomeScreen extends ConsumerWidget {
           color: colors.primary,
           backgroundColor: colors.primaryContainer,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpacing.sm),
         _buildStatItem(
           context,
           icon: Icons.workspace_premium_rounded,
@@ -381,7 +383,7 @@ class HomeScreen extends ConsumerWidget {
 
         return Padding(
           key: ValueKey(habit.id),
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
           child: IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -403,10 +405,10 @@ class HomeScreen extends ConsumerWidget {
                       Expanded(
                         child: Container(
                           width: 2,
-                          margin: const EdgeInsets.only(top: 5),
+                          margin: const EdgeInsets.only(top: AppSpacing.xs + 1),
                           decoration: BoxDecoration(
                             color: colors.outlineVariant.withValues(alpha: 0.8),
-                            borderRadius: BorderRadius.circular(5),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                         ),
                       ),
@@ -427,7 +429,7 @@ class HomeScreen extends ConsumerWidget {
                           backgroundColor: colors.error,
                           foregroundColor: colors.onError,
                           icon: Icons.delete_outline_rounded,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                       ],
                     ),
@@ -452,15 +454,18 @@ class HomeScreen extends ConsumerWidget {
     final colors = theme.colorScheme;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg + AppSpacing.xs / 2,
+        vertical: AppSpacing.lg + AppSpacing.xs / 4,
+      ),
       decoration: BoxDecoration(
         color: colors.secondaryContainer,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Row(
         children: [
           Icon(Icons.format_quote_rounded, color: colors.secondary, size: 37),
-          const SizedBox(width: 13),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -472,7 +477,7 @@ class HomeScreen extends ConsumerWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppSpacing.xs - 1),
                 Text(
                   l10n.homeMotivationDescription,
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -642,18 +647,23 @@ class HomeScreen extends ConsumerWidget {
             return CustomScrollView(
               slivers: [
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xl - AppSpacing.xs,
+                    AppSpacing.sm,
+                    AppSpacing.xl - AppSpacing.xs,
+                    120,
+                  ),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
                       _buildWelcome(context, now, l10n),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: AppSpacing.xxl - AppSpacing.sm),
                       _buildDailyProgress(
                         context,
                         l10n: l10n,
                         completedCount: completedCount,
                         totalCount: visibleHabits.length,
                       ),
-                      const SizedBox(height: 25),
+                      const SizedBox(height: AppSpacing.xxl - AppSpacing.xs),
                       _buildStatistics(
                         context,
                         l10n: l10n,
@@ -661,12 +671,17 @@ class HomeScreen extends ConsumerWidget {
                         weeklyPercentage: weeklyPercentage,
                         totalBadges: totalBadges,
                       ),
-                      const SizedBox(height: 30),
+                      const SizedBox(height: AppSpacing.xxl - AppSpacing.xs),
                       Container(
-                        padding: const EdgeInsets.fromLTRB(12, 17, 12, 15),
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.md,
+                          AppSpacing.lg + AppSpacing.xs / 4,
+                          AppSpacing.md,
+                          AppSpacing.lg - AppSpacing.xs / 4,
+                        ),
                         decoration: BoxDecoration(
                           color: Theme.of(context).colorScheme.surface,
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(AppRadius.xl),
                           border: Border.all(
                             color: Theme.of(context).colorScheme.outlineVariant
                                 .withValues(alpha: 0.35),
@@ -680,7 +695,6 @@ class HomeScreen extends ConsumerWidget {
                             ),
                           ],
                         ),
-
                         child: WeeklyCalendar(
                           selectedDate: selectedDate,
                           completedByDate: completedByDate,
@@ -695,20 +709,26 @@ class HomeScreen extends ConsumerWidget {
                           },
                         ),
                       ),
-                      const SizedBox(height: 30),
+                      const SizedBox(height: AppSpacing.xxl - AppSpacing.xs),
                       if (logsLoading)
                         const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 30),
+                          padding: EdgeInsets.symmetric(
+                            vertical: AppSpacing.xxl - AppSpacing.xs,
+                          ),
                           child: Center(child: CircularProgressIndicator()),
                         )
                       else if (logsError)
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 30),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.xxl - AppSpacing.xs,
+                          ),
                           child: Center(child: Text(l10n.errorGeneric)),
                         )
                       else if (visibleHabits.isEmpty)
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 40),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.xxl + AppSpacing.lg,
+                          ),
                           child: Center(
                             child: Text(
                               l10n.homeEmptyMessage,
@@ -729,7 +749,7 @@ class HomeScreen extends ConsumerWidget {
                           selectedDate: selectedDate,
                           ref: ref,
                         ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.lg),
                       _buildMotivationCard(context, l10n),
                     ]),
                   ),

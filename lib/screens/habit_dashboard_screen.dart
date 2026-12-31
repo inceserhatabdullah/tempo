@@ -8,6 +8,8 @@ import 'package:tempo/models/habit_dashboard.dart';
 import 'package:tempo/notifiers/habit_notifiers.dart';
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/services/habit_dashboard_calculator.dart';
+import 'package:tempo/theme/app_radius.dart';
+import 'package:tempo/theme/app_spacing.dart';
 import 'package:tempo/theme/app_theme_extension.dart';
 import 'package:tempo/widgets/calendar_day_cell.dart';
 import 'package:tempo/widgets/habit_template_title.dart';
@@ -49,8 +51,9 @@ class _HabitDashboardScreenState extends ConsumerState<HabitDashboardScreen> {
   @override
   void initState() {
     super.initState();
+
     final now = DateTime.now();
-    _selectedMonth = DateTime(now.year, now.month, 1);
+    _selectedMonth = DateTime(now.year, now.month);
   }
 
   Future<void> _pickMonth(DateTime today) async {
@@ -63,6 +66,7 @@ class _HabitDashboardScreenState extends ConsumerState<HabitDashboardScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             final colors = Theme.of(context).colorScheme;
+
             final years = List.generate(
               today.year - 2020 + 1,
               (index) => 2020 + index,
@@ -95,12 +99,12 @@ class _HabitDashboardScreenState extends ConsumerState<HabitDashboardScreen> {
                         });
                       },
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.lg),
                     GridView.count(
                       shrinkWrap: true,
                       crossAxisCount: 3,
-                      mainAxisSpacing: 8,
-                      crossAxisSpacing: 8,
+                      mainAxisSpacing: AppSpacing.sm,
+                      crossAxisSpacing: AppSpacing.sm,
                       childAspectRatio: 2,
                       children: List.generate(12, (index) {
                         final month = index + 1;
@@ -128,6 +132,9 @@ class _HabitDashboardScreenState extends ConsumerState<HabitDashboardScreen> {
                               color: isSelected
                                   ? colors.primary
                                   : colors.outlineVariant,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(AppRadius.md),
                             ),
                           ),
                           child: Text('$month'.padLeft(2, '0')),
@@ -214,7 +221,7 @@ class _HabitDashboardScreenState extends ConsumerState<HabitDashboardScreen> {
           );
 
           return Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: _ProgressCard(
               habit: currentHabit,
               dashboard: dashboard,
@@ -280,10 +287,10 @@ class _ProgressCard extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
             color: colors.surface,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppRadius.xl),
             border: Border.all(
               color: colors.outlineVariant.withValues(alpha: 0.4),
             ),
@@ -291,9 +298,13 @@ class _ProgressCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Sabit başlık alanı
               Padding(
-                padding: const EdgeInsets.fromLTRB(10, 48, 44, 16),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.sm,
+                  AppSpacing.xxl + AppSpacing.lg,
+                  AppSpacing.xxl + AppSpacing.sm,
+                  AppSpacing.lg,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -306,7 +317,7 @@ class _ProgressCard extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: AppSpacing.xs),
                     Row(
                       children: [
                         Icon(
@@ -314,7 +325,7 @@ class _ProgressCard extends StatelessWidget {
                           size: 14,
                           color: colors.onSurfaceVariant,
                         ),
-                        const SizedBox(width: 5),
+                        const SizedBox(width: AppSpacing.xs),
                         Text(
                           reminderTime.format(context),
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -326,26 +337,23 @@ class _ProgressCard extends StatelessWidget {
                   ],
                 ),
               ),
-
-              // Kaydırılabilir içerik
               Expanded(
                 child: ListView(
                   padding: EdgeInsets.zero,
                   children: [
-                    // Month selector
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 20),
+                      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
                       child: TextButton.icon(
                         onPressed: onPickMonth,
                         style: TextButton.styleFrom(
                           foregroundColor: colors.onSurface,
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 8,
+                            horizontal: AppSpacing.sm,
+                            vertical: AppSpacing.sm,
                           ),
                           backgroundColor: colors.surfaceContainerLow,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
                         ),
                         iconAlignment: IconAlignment.end,
@@ -361,8 +369,6 @@ class _ProgressCard extends StatelessWidget {
                         ),
                       ),
                     ),
-
-                    // Statistics
                     Row(
                       children: [
                         Expanded(
@@ -396,7 +402,7 @@ class _ProgressCard extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: AppSpacing.sm),
                               Text(
                                 l10n.dashboardCompletionRate,
                                 textAlign: TextAlign.center,
@@ -407,7 +413,7 @@ class _ProgressCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: AppSpacing.lg),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -429,9 +435,7 @@ class _ProgressCard extends StatelessWidget {
                         ),
                       ],
                     ),
-
-                    const SizedBox(height: 24),
-
+                    const SizedBox(height: AppSpacing.xxl),
                     _DotCalendar(
                       habit: habit,
                       completedDateKeys: dashboard.completedDateKeys,
@@ -449,22 +453,18 @@ class _ProgressCard extends StatelessWidget {
             ],
           ),
         ),
-
-        // Close button: top-left
         Positioned(
-          top: 8,
-          left: 8,
+          top: AppSpacing.sm,
+          left: AppSpacing.sm,
           child: IconButton(
             onPressed: () => Navigator.of(context).pop(),
             tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
             icon: const Icon(Icons.close_rounded),
           ),
         ),
-
-        // Edit reminder: top-right
         Positioned(
-          top: 8,
-          right: 8,
+          top: AppSpacing.sm,
+          right: AppSpacing.sm,
           child: IconButton(
             onPressed: onEditReminder,
             tooltip: l10n.habitReminderChannelName,
@@ -491,7 +491,7 @@ class _Stat extends StatelessWidget {
     final colors = theme.colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs + 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -553,10 +553,15 @@ class _DotCalendar extends StatelessWidget {
     final todayDate = DateUtils.dateOnly(today);
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(10, 14, 10, 10),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.sm,
+      ),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(
           color: colors.outlineVariant.withValues(alpha: 0.35),
         ),
@@ -586,7 +591,7 @@ class _DotCalendar extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           GridView.builder(
             shrinkWrap: true,
             padding: EdgeInsets.zero,
@@ -604,7 +609,6 @@ class _DotCalendar extends StatelessWidget {
               }
 
               final date = DateTime(start.year, start.month, dayIndex + 1);
-
               final normalizedDate = DateUtils.dateOnly(date);
 
               final isWithinHabitLifetime =
@@ -639,10 +643,11 @@ class _DotCalendar extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
           Wrap(
             alignment: WrapAlignment.center,
-            spacing: 10,
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.sm,
             children: [
               _CalendarLegendItem(
                 color: appColors.calendarCompleted,
@@ -676,7 +681,7 @@ class _CalendarLegendItem extends StatelessWidget {
           height: 10,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: AppSpacing.xs + 2),
         Text(label, style: Theme.of(context).textTheme.labelSmall),
       ],
     );

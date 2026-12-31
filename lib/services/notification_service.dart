@@ -112,7 +112,8 @@ class NotificationService {
       iOS: const DarwinNotificationDetails(),
     );
 
-    for (final (index, reminder) in reminders.indexed) {
+    for (final (index, reminder)
+        in reminders.take(_habitReminderIdLimit).indexed) {
       final (:title, :body) = textFor(reminder);
 
       await _plugin.zonedSchedule(
@@ -131,7 +132,7 @@ class NotificationService {
     final pending = await _plugin.pendingNotificationRequests();
 
     for (final request in pending) {
-      if (request.id < _habitReminderIdLimit) {
+      if (request.id >= 0 && request.id < _habitReminderIdLimit) {
         await _plugin.cancel(id: request.id);
       }
     }
@@ -177,8 +178,10 @@ class NotificationService {
     final pending = await _plugin.pendingNotificationRequests();
 
     for (final request in pending) {
-      if (request.id >= _planReminderIdStart) {
-        await _plugin.cancel(id: request.id);
+      final id = request.id;
+      if (id >= _planReminderIdStart &&
+          id < _planReminderIdStart + _maxPlanReminders) {
+        await _plugin.cancel(id: id);
       }
     }
 

@@ -9,6 +9,12 @@ import 'package:tempo/providers/database_providers.dart';
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/providers/plan_providers.dart';
 import 'package:tempo/services/due_notification_planner.dart';
+import 'package:tempo/services/notification_service.dart';
+
+/// Overridden in main() with an initialized service.
+final notificationServiceProvider = Provider<NotificationService>(
+  (ref) => throw UnimplementedError('notificationServiceProvider'),
+);
 
 final appNotificationNotifierProvider =
     NotifierProvider<AppNotificationNotifier, void>(

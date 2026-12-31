@@ -1,5 +1,5 @@
-import 'package:tempo/enums/notification_type.dart'; // Adjust to your path.
-import 'package:tempo/functions/date_key.dart'; // Adjust to your path.
+import 'package:tempo/enums/notification_type.dart';
+import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/models/habit.dart';
 import 'package:tempo/models/notification_candidate.dart';
 import 'package:tempo/models/plan_item.dart';

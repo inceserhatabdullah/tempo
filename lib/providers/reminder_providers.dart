@@ -8,6 +8,7 @@ import 'package:tempo/models/app_settings.dart';
 import 'package:tempo/models/habit_reminder.dart';
 import 'package:tempo/models/plan_reminder.dart';
 import 'package:tempo/providers/habit_providers.dart';
+import 'package:tempo/providers/notification_providers.dart';
 import 'package:tempo/providers/plan_providers.dart';
 import 'package:tempo/providers/settings_providers.dart';
 import 'package:tempo/services/habit_reminder_planner.dart';

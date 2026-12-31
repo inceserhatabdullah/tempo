@@ -29,11 +29,12 @@ class AppNotificationNotifier extends Notifier<void> {
   ) async {
     final repository = ref.read(notificationRepositoryProvider);
     final createdAt = DateTime.now();
+    const uuid = Uuid();
 
     for (final candidate in candidates) {
       await repository.insertIfAbsent(
         AppNotification(
-          id: const Uuid().v4(),
+          id: uuid.v4(),
           type: candidate.type,
           sourceId: candidate.sourceId,
           dateKey: candidate.dateKey,

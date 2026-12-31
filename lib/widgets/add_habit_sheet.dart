@@ -6,6 +6,8 @@ import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/habit.dart';
 import 'package:tempo/notifiers/habit_notifiers.dart';
 import 'package:tempo/providers/habit_providers.dart';
+import 'package:tempo/theme/app_radius.dart';
+import 'package:tempo/theme/app_spacing.dart';
 import 'package:tempo/widgets/habit_template_title.dart';
 import 'package:tempo/widgets/show_app_time_picker.dart';
 
@@ -119,12 +121,15 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
       isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       builder: (sheetContext) {
-        final theme = Theme.of(sheetContext);
-        final colors = theme.colorScheme;
-        final l10n = AppLocalizations.of(sheetContext);
+        final colors = Theme.of(sheetContext).colorScheme;
 
         return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.md,
+            AppSpacing.xl,
+            AppSpacing.xl,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -133,17 +138,10 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
                 height: 4,
                 decoration: BoxDecoration(
                   color: colors.outlineVariant,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(AppRadius.full),
                 ),
               ),
-              const SizedBox(height: 22),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  l10n.reminderTimeLabel == '' ? '' : ' ',
-                  style: theme.textTheme.titleMedium,
-                ),
-              ),
+              const SizedBox(height: AppSpacing.xl),
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -199,14 +197,19 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
       margin: EdgeInsets.zero,
       elevation: 0,
       color: colors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
           Align(
             alignment: Alignment.centerLeft,
             child: Padding(
-              padding: const EdgeInsets.only(left: 8, top: 8),
+              padding: const EdgeInsets.only(
+                left: AppSpacing.sm,
+                top: AppSpacing.sm,
+              ),
               child: IconButton(
                 onPressed: () => Navigator.of(context).pop(),
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
@@ -214,10 +217,14 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
               ),
             ),
           ),
-
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.sm,
+                AppSpacing.xl,
+                AppSpacing.xl,
+              ),
               children: [
                 if (!_isEditing || !_isTemplateHabit) ...[
                   TextField(
@@ -229,29 +236,28 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
                       filled: true,
                       fillColor: colors.surfaceContainerLow,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
                         borderSide: BorderSide.none,
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
                         borderSide: BorderSide.none,
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
                         borderSide: BorderSide(
                           color: colors.primary,
                           width: 1.2,
                         ),
                       ),
                       contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 17,
+                        horizontal: AppSpacing.lg,
+                        vertical: AppSpacing.lg,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.xl),
                 ],
-
                 if (!_isEditing) ...[
                   GridView.builder(
                     shrinkWrap: true,
@@ -277,9 +283,8 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
                       );
                     },
                   ),
-
                   if (_remainingTemplates.isNotEmpty) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
                     Center(
                       child: TextButton.icon(
                         onPressed: () => _showMoreTemplates(usedKeys),
@@ -292,12 +297,9 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
                     ),
                   ],
                 ],
-
                 if (_isEditing && _isTemplateHabit && currentTemplate != null)
                   _buildSelectedTemplate(context, currentTemplate),
-
-                const SizedBox(height: 24),
-
+                const SizedBox(height: AppSpacing.xl),
                 Row(
                   children: [
                     IconButton(
@@ -307,10 +309,13 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
                         backgroundColor: colors.surfaceContainerLow,
                         foregroundColor: colors.primary,
                         fixedSize: const Size(52, 52),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                        ),
                       ),
                       icon: const Icon(Icons.alarm_rounded, size: 25),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.md),
                     Text(
                       _reminderTime.format(context),
                       style: theme.textTheme.titleMedium?.copyWith(
@@ -319,15 +324,13 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
                     ),
                   ],
                 ),
-
-                const SizedBox(height: 28),
-
+                const SizedBox(height: AppSpacing.xxl),
                 FilledButton(
                   onPressed: _save,
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(54),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
                   ),
                   child: Text(l10n.saveButton),
@@ -347,7 +350,7 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
     return Row(
       children: [
         Icon(template.icon, color: colors.primary, size: 26),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Text(
             AppLocalizations.of(context).templateTitle(template),
@@ -372,14 +375,16 @@ class _AddHabitSheetState extends ConsumerState<AddHabitSheet> {
 
     return Material(
       color: isSelected ? colors.primaryContainer : colors.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Opacity(
           opacity: isUsed ? 0.35 : 1,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm + AppSpacing.xs / 2,
+            ),
             child: Row(
               children: [
                 Icon(

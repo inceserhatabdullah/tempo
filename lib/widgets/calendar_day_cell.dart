@@ -31,6 +31,7 @@ class CalendarDayCell extends StatelessWidget {
     final appColors = theme.extension<AppThemeExtension>()!;
 
     final effectiveStatus = isFuture ? CalendarDayStatus.none : status;
+
     final Color? borderColor;
 
     if (isFuture) {
@@ -48,11 +49,6 @@ class CalendarDayCell extends StatelessWidget {
       };
     }
 
-    final borderWidth = borderColor == null
-        ? 0.0
-        : isToday || isSelected
-        ? 2.0
-        : 2.0;
     final foregroundColor = isFuture
         ? appColors.disabledText
         : colors.onSurface;
@@ -67,7 +63,7 @@ class CalendarDayCell extends StatelessWidget {
         color: colors.surface,
         border: borderColor == null
             ? null
-            : Border.all(color: borderColor, width: borderWidth),
+            : Border.all(color: borderColor, width: 2),
       ),
       child: Text(
         '${date.day}',

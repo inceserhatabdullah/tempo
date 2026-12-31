@@ -8,6 +8,8 @@ import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/daily_reward.dart';
 import 'package:tempo/notifiers/daily_reward_notifiers.dart';
 import 'package:tempo/providers/daily_reward_providers.dart';
+import 'package:tempo/theme/app_radius.dart';
+import 'package:tempo/theme/app_spacing.dart';
 import 'package:tempo/theme/app_theme_extension.dart';
 import 'package:tempo/widgets/monthly_calendar.dart';
 
@@ -47,8 +49,13 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen> {
     final today = DateTime(now.year, now.month, now.day);
 
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      insetPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xl,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+      ),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
         width: 520,
@@ -56,7 +63,10 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.only(left: 8, top: 4),
+              padding: const EdgeInsets.only(
+                left: AppSpacing.sm,
+                top: AppSpacing.xs,
+              ),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: IconButton(
@@ -66,7 +76,6 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen> {
                 ),
               ),
             ),
-
             Expanded(
               child: rewardsAsync.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
@@ -111,14 +120,18 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen> {
                   }).toList();
 
                   return ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.md,
+                      AppSpacing.lg,
+                      AppSpacing.xl,
+                    ),
                     children: [
                       _AchievementCard(
                         completedDays: completedDays,
                         l10n: l10n,
                       ),
-                      const SizedBox(height: 20),
-
+                      const SizedBox(height: AppSpacing.xl),
                       _OverallStatistics(
                         totalCompleted: totalCompleted,
                         successRate: successRate,
@@ -126,8 +139,7 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen> {
                         completedDays: completedDays,
                         l10n: l10n,
                       ),
-                      const SizedBox(height: 24),
-
+                      const SizedBox(height: AppSpacing.xl),
                       _MonthlyProgressCalendar(
                         rewards: monthlyRewards,
                         month: _visibleMonth,
@@ -220,8 +232,7 @@ class _AchievementCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
-
+      padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         children: [
           Container(
@@ -243,7 +254,7 @@ class _AchievementCard extends StatelessWidget {
               color: badgeColor,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
           Text(
             title,
             textAlign: TextAlign.center,
@@ -251,7 +262,7 @@ class _AchievementCard extends StatelessWidget {
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             achievedIndex >= 0
                 ? l10n.dailyRewardsAchievementUnlocked(
@@ -264,7 +275,7 @@ class _AchievementCard extends StatelessWidget {
             ),
           ),
           if (hasNext) ...[
-            const SizedBox(height: 22),
+            const SizedBox(height: AppSpacing.xl),
             Row(
               children: [
                 Icon(
@@ -272,7 +283,7 @@ class _AchievementCard extends StatelessWidget {
                   color: rewardColors[nextIndex],
                   size: 26,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     _achievementTitle(l10n, nextIndex),
@@ -290,9 +301,9 @@ class _AchievementCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.sm),
             ClipRRect(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppRadius.full),
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 7,
@@ -303,7 +314,7 @@ class _AchievementCard extends StatelessWidget {
               ),
             ),
           ] else ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               l10n.dailyRewardsAllAchievementsUnlocked,
               style: theme.textTheme.bodySmall?.copyWith(
@@ -312,8 +323,7 @@ class _AchievementCard extends StatelessWidget {
               ),
             ),
           ],
-
-          const SizedBox(height: 18),
+          const SizedBox(height: AppSpacing.lg),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -322,7 +332,7 @@ class _AchievementCard extends StatelessWidget {
                 size: 17,
                 color: colors.onSurfaceVariant,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   l10n.dailyRewardsAchievementHint,
@@ -376,43 +386,37 @@ class _OverallStatistics extends StatelessWidget {
     final colors = theme.colorScheme;
     final appColors = theme.extension<AppThemeExtension>()!;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisSpacing: AppSpacing.sm,
+      mainAxisSpacing: AppSpacing.sm,
+      childAspectRatio: 1.45,
       children: [
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
-          childAspectRatio: 1.45,
-          children: [
-            _RewardStatTile(
-              icon: Icons.check_circle_outline_rounded,
-              color: appColors.calendarCompleted,
-              value: totalCompleted.toString(),
-              label: l10n.dailyRewardsCompletedHabits,
-            ),
-            _RewardStatTile(
-              icon: Icons.track_changes_rounded,
-              color: colors.primary,
-              value: '${(successRate * 100).round()}%',
-              label: l10n.dailyRewardsSuccessRate,
-            ),
-            _RewardStatTile(
-              icon: Icons.local_fire_department_rounded,
-              color: appColors.rewardBronze,
-              value: currentStreak.toString(),
-              label: l10n.dailyRewardsCurrentStreak,
-            ),
-
-            _RewardStatTile(
-              icon: Icons.calendar_month_rounded,
-              color: colors.tertiary,
-              value: completedDays.toString(),
-              label: l10n.dailyRewardsFullyCompletedDays,
-            ),
-          ],
+        _RewardStatTile(
+          icon: Icons.check_circle_outline_rounded,
+          color: appColors.calendarCompleted,
+          value: totalCompleted.toString(),
+          label: l10n.dailyRewardsCompletedHabits,
+        ),
+        _RewardStatTile(
+          icon: Icons.track_changes_rounded,
+          color: colors.primary,
+          value: '${(successRate * 100).round()}%',
+          label: l10n.dailyRewardsSuccessRate,
+        ),
+        _RewardStatTile(
+          icon: Icons.local_fire_department_rounded,
+          color: appColors.rewardBronze,
+          value: currentStreak.toString(),
+          label: l10n.dailyRewardsCurrentStreak,
+        ),
+        _RewardStatTile(
+          icon: Icons.calendar_month_rounded,
+          color: colors.tertiary,
+          value: completedDays.toString(),
+          label: l10n.dailyRewardsFullyCompletedDays,
         ),
       ],
     );
@@ -437,10 +441,10 @@ class _RewardStatTile extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -448,14 +452,14 @@ class _RewardStatTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, color: color, size: 24),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             value,
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.xs / 2),
           Text(
             label,
             maxLines: 2,
@@ -489,8 +493,7 @@ class _MonthlyProgressCalendar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppThemeExtension>()!;
+    final appColors = Theme.of(context).extension<AppThemeExtension>()!;
 
     final rewardMap = {for (final reward in rewards) reward.dateKey: reward};
 
@@ -508,7 +511,7 @@ class _MonthlyProgressCalendar extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -518,17 +521,17 @@ class _MonthlyProgressCalendar extends StatelessWidget {
               onMonthChanged: onMonthChanged,
             ),
             if (selectedDate != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               _SelectedDayProgress(
                 date: selectedDate!,
                 reward: rewardMap[dateKeyof(selectedDate!)],
                 l10n: l10n,
               ),
             ],
-            const SizedBox(height: 18),
+            const SizedBox(height: AppSpacing.lg),
             Wrap(
-              spacing: 16,
-              runSpacing: 10,
+              spacing: AppSpacing.lg,
+              runSpacing: AppSpacing.sm,
               children: [
                 _CalendarLegend(
                   color: appColors.calendarCompleted,
@@ -559,6 +562,8 @@ class _CalendarLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -567,11 +572,12 @@ class _CalendarLegend extends StatelessWidget {
           height: 8,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: AppSpacing.sm / 2),
         Text(
           label,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );
@@ -600,7 +606,7 @@ class _SelectedDayProgress extends StatelessWidget {
     final plannedCount = reward?.plannedCount ?? 0;
 
     final progress = hasPlan
-        ? (reward!.completionRate.clamp(0.0, 1.0)).toDouble()
+        ? reward!.completionRate.clamp(0.0, 1.0).toDouble()
         : 0.0;
 
     final isCompleted = hasPlan && reward!.isCompleted;
@@ -618,10 +624,10 @@ class _SelectedDayProgress extends StatelessWidget {
         : appColors.calendarPartial;
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -644,7 +650,7 @@ class _SelectedDayProgress extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           if (!hasPlan)
             Text(
               l10n.dailyRewardsNoPlanDescription,
@@ -672,9 +678,9 @@ class _SelectedDayProgress extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.sm),
             ClipRRect(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppRadius.full),
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 8,
