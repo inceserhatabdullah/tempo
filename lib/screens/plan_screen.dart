@@ -13,11 +13,19 @@ import 'package:tempo/providers/plan_providers.dart';
 import 'package:tempo/theme/app_radius.dart';
 import 'package:tempo/theme/app_spacing.dart';
 import 'package:tempo/widgets/add_plan_sheet.dart';
+import 'package:tempo/widgets/monthly_calendar.dart';
 import 'package:tempo/widgets/plan_card.dart';
 import 'package:tempo/widgets/weekly_calendart.dart';
 
-class PlanScreen extends ConsumerWidget {
+class PlanScreen extends ConsumerStatefulWidget {
   const PlanScreen({super.key});
+
+  @override
+  ConsumerState<PlanScreen> createState() => _PlanScreenState();
+}
+
+class _PlanScreenState extends ConsumerState<PlanScreen> {
+  bool _showMonthlyCalendar = false;
 
   void _showTimedUndoSnackBar({
     required BuildContext context,
@@ -96,7 +104,7 @@ class PlanScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
@@ -144,9 +152,9 @@ class PlanScreen extends ConsumerWidget {
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.sm + AppSpacing.xs,
-                AppSpacing.lg + AppSpacing.xs,
+                AppSpacing.md,
                 AppSpacing.sm + AppSpacing.xs,
-                AppSpacing.md + AppSpacing.xs - 1,
+                AppSpacing.md,
               ),
               decoration: BoxDecoration(
                 color: colors.surface,
@@ -162,17 +170,65 @@ class PlanScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-              child: WeeklyCalendar(
-                selectedDate: selectedDate,
-                statusByDate: statusByDate,
-                showWeekNavigation: true,
-                allowFutureSelection: true,
-                onDateSelected: dateNotifier.select,
-                onWeekChanged: (offset) {
-                  dateNotifier.select(
-                    selectedDate.add(Duration(days: offset * 7)),
-                  );
-                },
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      ChoiceChip(
+                        label: Text(l10n.planWeeklyView),
+                        selected: !_showMonthlyCalendar,
+                        onSelected: (_) {
+                          setState(() => _showMonthlyCalendar = false);
+                        },
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      ChoiceChip(
+                        label: Text(l10n.planMonthlyView),
+                        selected: _showMonthlyCalendar,
+                        onSelected: (_) {
+                          setState(() => _showMonthlyCalendar = true);
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  if (!_showMonthlyCalendar)
+                    WeeklyCalendar(
+                      selectedDate: selectedDate,
+                      statusByDate: statusByDate,
+                      showWeekNavigation: true,
+                      allowFutureSelection: true,
+                      onDateSelected: dateNotifier.select,
+                      onWeekChanged: (offset) {
+                        dateNotifier.select(
+                          selectedDate.add(Duration(days: offset * 7)),
+                        );
+                      },
+                    )
+                  else
+                    MonthlyCalendar(
+                      month: DateTime(selectedDate.year, selectedDate.month),
+                      selectedDate: selectedDate,
+                      statusByDate: statusByDate,
+                      onMonthChanged: (month) {
+                        final daysInMonth = DateTime(
+                          month.year,
+                          month.month + 1,
+                          0,
+                        ).day;
+
+                        final day = selectedDate.day > daysInMonth
+                            ? daysInMonth
+                            : selectedDate.day;
+
+                        dateNotifier.select(
+                          DateTime(month.year, month.month, day),
+                        );
+                      },
+                      onDateSelected: dateNotifier.select,
+                    ),
+                ],
               ),
             ),
           ),

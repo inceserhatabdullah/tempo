@@ -9,7 +9,7 @@ extension HabitTemplateIcon on HabitTemplate {
     HabitTemplate.walk => Icons.directions_walk_rounded,
     HabitTemplate.meditate => Icons.self_improvement_rounded,
     HabitTemplate.sleepEarly => Icons.bedtime_rounded,
-    HabitTemplate.studyLanguage => Icons.translate_rounded,
+    HabitTemplate.foreignLanguage => Icons.translate_rounded,
     HabitTemplate.balancedNutrition => Icons.restaurant_rounded,
     HabitTemplate.wakeUpEarly => Icons.wb_sunny_rounded,
     HabitTemplate.limitScreenTime => Icons.phonelink_erase_rounded,

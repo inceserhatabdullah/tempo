@@ -14,7 +14,7 @@
   "templateWalk": "Take a walk",
   "templateMeditate": "Meditate",
   "templateSleepEarly": "Sleep early",
-  "templateStudyLanguage": "Study a language",
+  "templateforeignLanguage": "foreign a language",
   "templateJournal": "Write a journal",
   "templateWakeUpEarly": "Wake up early",
   "templateLimitScreenTime": "Limit screen time",
@@ -22,6 +22,8 @@
   "reminderTimeLabel": "Complete by",
    "planDurationCustom": "Custom",
   "planReminderCustom": "Custom",
+  "planWeeklyView": "Weekly",
+"planMonthlyView": "Monthly",
   "durationHoursMinutes": "{hours} hr {minutes} min",
   "@durationHoursMinutes": {
     "placeholders": {

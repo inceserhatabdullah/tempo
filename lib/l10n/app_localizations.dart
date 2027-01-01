@@ -173,11 +173,11 @@ abstract class AppLocalizations {
   /// **'Sleep early'**
   String get templateSleepEarly;
 
-  /// No description provided for @templateStudyLanguage.
+  /// No description provided for @templateforeignLanguage.
   ///
   /// In en, this message translates to:
-  /// **'Study a language'**
-  String get templateStudyLanguage;
+  /// **'foreign a language'**
+  String get templateforeignLanguage;
 
   /// No description provided for @templateJournal.
   ///
@@ -220,6 +220,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Custom'**
   String get planReminderCustom;
+
+  /// No description provided for @planWeeklyView.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get planWeeklyView;
+
+  /// No description provided for @planMonthlyView.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get planMonthlyView;
 
   /// No description provided for @durationHoursMinutes.
   ///

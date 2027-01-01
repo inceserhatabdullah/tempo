@@ -1,9 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 import 'package:tempo/enums/calendar_day_status.dart';
 import 'package:tempo/functions/daily_reward_calculator.dart';
-import 'package:tempo/functions/date_key.dart';
 import 'package:tempo/l10n/app_localizations.dart';
 import 'package:tempo/models/daily_reward.dart';
 import 'package:tempo/notifiers/daily_reward_notifiers.dart';
@@ -11,7 +9,8 @@ import 'package:tempo/providers/daily_reward_providers.dart';
 import 'package:tempo/theme/app_radius.dart';
 import 'package:tempo/theme/app_spacing.dart';
 import 'package:tempo/theme/app_theme_extension.dart';
-import 'package:tempo/widgets/monthly_calendar.dart';
+import 'package:tempo/widgets/calendar_legend.dart';
+import 'package:tempo/widgets/monthly_progress_calendar.dart';
 
 class DailyRewardsScreen extends ConsumerStatefulWidget {
   const DailyRewardsScreen({super.key});
@@ -22,7 +21,6 @@ class DailyRewardsScreen extends ConsumerStatefulWidget {
 
 class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen> {
   late DateTime _visibleMonth;
-  DateTime? _selectedDate;
 
   @override
   void initState() {
@@ -143,17 +141,8 @@ class _DailyRewardsScreenState extends ConsumerState<DailyRewardsScreen> {
                       _MonthlyProgressCalendar(
                         rewards: monthlyRewards,
                         month: _visibleMonth,
-                        selectedDate: _selectedDate,
-                        onDateSelected: (date) {
-                          setState(() {
-                            _selectedDate = date;
-                          });
-                        },
                         onMonthChanged: (month) {
-                          setState(() {
-                            _visibleMonth = DateTime(month.year, month.month);
-                            _selectedDate = null;
-                          });
+                          setState(() => _visibleMonth = month);
                         },
                         l10n: l10n,
                       ),
@@ -478,24 +467,18 @@ class _MonthlyProgressCalendar extends StatelessWidget {
   const _MonthlyProgressCalendar({
     required this.rewards,
     required this.month,
-    required this.selectedDate,
-    required this.onDateSelected,
     required this.onMonthChanged,
     required this.l10n,
   });
 
   final List<DailyReward> rewards;
   final DateTime month;
-  final DateTime? selectedDate;
-  final ValueChanged<DateTime> onDateSelected;
   final ValueChanged<DateTime> onMonthChanged;
   final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
     final appColors = Theme.of(context).extension<AppThemeExtension>()!;
-
-    final rewardMap = {for (final reward in rewards) reward.dateKey: reward};
 
     final statusByDate = <String, CalendarDayStatus>{};
 
@@ -509,188 +492,24 @@ class _MonthlyProgressCalendar extends StatelessWidget {
           : CalendarDayStatus.notStarted;
     }
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            MonthlyCalendar(
-              month: month,
-              statusByDate: statusByDate,
-              onMonthChanged: onMonthChanged,
-            ),
-            if (selectedDate != null) ...[
-              const SizedBox(height: AppSpacing.lg),
-              _SelectedDayProgress(
-                date: selectedDate!,
-                reward: rewardMap[dateKeyof(selectedDate!)],
-                l10n: l10n,
-              ),
-            ],
-            const SizedBox(height: AppSpacing.lg),
-            Wrap(
-              spacing: AppSpacing.lg,
-              runSpacing: AppSpacing.sm,
-              children: [
-                _CalendarLegend(
-                  color: appColors.calendarCompleted,
-                  label: l10n.dailyProgressComplete,
-                ),
-                _CalendarLegend(
-                  color: appColors.calendarPartial,
-                  label: l10n.dailyProgressInProgress,
-                ),
-                _CalendarLegend(
-                  color: appColors.calendarPending,
-                  label: l10n.dailyProgressNotStarted,
-                ),
-              ],
-            ),
-          ],
+    return MonthlyProgressCalendar(
+      month: month,
+      statusByDate: statusByDate,
+      onMonthChanged: onMonthChanged,
+      legendItems: [
+        CalendarLegendItemData(
+          color: appColors.calendarCompleted,
+          label: l10n.dailyProgressComplete,
         ),
-      ),
-    );
-  }
-}
-
-class _CalendarLegend extends StatelessWidget {
-  const _CalendarLegend({required this.color, required this.label});
-
-  final Color color;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        CalendarLegendItemData(
+          color: appColors.calendarPartial,
+          label: l10n.dailyProgressInProgress,
         ),
-        const SizedBox(width: AppSpacing.sm / 2),
-        Text(
-          label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+        CalendarLegendItemData(
+          color: appColors.calendarPending,
+          label: l10n.dailyProgressNotStarted,
         ),
       ],
-    );
-  }
-}
-
-class _SelectedDayProgress extends StatelessWidget {
-  const _SelectedDayProgress({
-    required this.date,
-    required this.reward,
-    required this.l10n,
-  });
-
-  final DateTime date;
-  final DailyReward? reward;
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = theme.extension<AppThemeExtension>()!;
-
-    final hasPlan = reward != null && reward!.plannedCount > 0;
-
-    final completedCount = reward?.completedCount ?? 0;
-    final plannedCount = reward?.plannedCount ?? 0;
-
-    final progress = hasPlan
-        ? reward!.completionRate.clamp(0.0, 1.0).toDouble()
-        : 0.0;
-
-    final isCompleted = hasPlan && reward!.isCompleted;
-
-    final status = !hasPlan
-        ? l10n.dailyRewardsNoPlan
-        : isCompleted
-        ? l10n.dailyProgressComplete
-        : completedCount == 0
-        ? l10n.dailyProgressNotStarted
-        : l10n.dailyProgressInProgress;
-
-    final color = isCompleted
-        ? appColors.calendarCompleted
-        : appColors.calendarPartial;
-
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  DateFormat.yMMMMd(l10n.localeName).format(date),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              if (hasPlan)
-                Icon(
-                  isCompleted ? Icons.check_circle : Icons.trending_up,
-                  color: color,
-                  size: 20,
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          if (!hasPlan)
-            Text(
-              l10n.dailyRewardsNoPlanDescription,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            )
-          else ...[
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    status,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                Text(
-                  '$completedCount / $plannedCount',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.full),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 8,
-                color: color,
-                backgroundColor: color.withValues(alpha: 0.15),
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
 }

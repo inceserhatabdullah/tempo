@@ -49,7 +49,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get templateSleepEarly => 'Sleep early';
 
   @override
-  String get templateStudyLanguage => 'Study a language';
+  String get templateforeignLanguage => 'foreign a language';
 
   @override
   String get templateJournal => 'Write a journal';
@@ -71,6 +71,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planReminderCustom => 'Custom';
+
+  @override
+  String get planWeeklyView => 'Weekly';
+
+  @override
+  String get planMonthlyView => 'Monthly';
 
   @override
   String durationHoursMinutes(int hours, int minutes) {

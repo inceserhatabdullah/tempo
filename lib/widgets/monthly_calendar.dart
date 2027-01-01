@@ -13,12 +13,16 @@ class MonthlyCalendar extends StatelessWidget {
     required this.statusByDate,
     required this.onMonthChanged,
     this.style = MonthlyCalendarStyle.standard,
+    this.selectedDate,
+    this.onDateSelected,
   });
 
   final DateTime month;
   final Map<String, CalendarDayStatus> statusByDate;
   final ValueChanged<DateTime> onMonthChanged;
   final MonthlyCalendarStyle style;
+  final DateTime? selectedDate;
+  final ValueChanged<DateTime>? onDateSelected;
 
   bool get _isCompact => style == MonthlyCalendarStyle.compact;
 
@@ -134,11 +138,15 @@ class MonthlyCalendar extends StatelessWidget {
               date: date,
               status: status,
               isToday: isToday,
-              isSelected: false,
+              isSelected:
+                  selectedDate != null &&
+                  DateUtils.isSameDay(date, selectedDate),
               isFuture: isFuture,
               size: _isCompact ? 29 : 34,
               showTooltip: _isCompact,
-              onTap: null,
+              onTap: onDateSelected == null
+                  ? null
+                  : () => onDateSelected!(date),
             );
           },
         ),

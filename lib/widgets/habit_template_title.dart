@@ -10,7 +10,7 @@ extension HabitTemplateTitle on AppLocalizations {
     HabitTemplate.walk => templateWalk,
     HabitTemplate.meditate => templateMeditate,
     HabitTemplate.sleepEarly => templateSleepEarly,
-    HabitTemplate.studyLanguage => templateStudyLanguage,
+    HabitTemplate.foreignLanguage => templateforeignLanguage,
     HabitTemplate.journal => templateJournal,
     HabitTemplate.wakeUpEarly => templateWakeUpEarly,
     HabitTemplate.limitScreenTime => templateLimitScreenTime,

@@ -49,7 +49,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get templateSleepEarly => 'Erken uyu';
 
   @override
-  String get templateStudyLanguage => 'Dil çalış';
+  String get templateforeignLanguage => 'Dil çalış';
 
   @override
   String get templateJournal => 'Günlük yaz';
@@ -71,6 +71,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get planReminderCustom => 'Özel';
+
+  @override
+  String get planWeeklyView => 'Haftalık';
+
+  @override
+  String get planMonthlyView => 'Aylık';
 
   @override
   String durationHoursMinutes(int hours, int minutes) {

@@ -17,15 +17,6 @@ class DailyRewardRepository {
     );
   }
 
-  Stream<DailyReward?> watchRewardForDate(String dateKey) {
-    final query = _database.select(_database.dailyRewardsTable)
-      ..where((table) => table.dateKey.equals(dateKey));
-
-    return query.watch().map(
-      (rows) => rows.isEmpty ? null : rows.first.toModel(),
-    );
-  }
-
   Future<DailyReward?> getRewardForDate(String dateKey) async {
     final query = _database.select(_database.dailyRewardsTable)
       ..where((table) => table.dateKey.equals(dateKey));

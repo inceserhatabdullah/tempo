@@ -193,16 +193,20 @@ abstract final class HabitDashboardCalculator {
   }) {
     if (days <= 0) return [];
 
+    final normalizedToday = _dateOnly(today);
     final createdDate = _dateOnly(habit.createdAt);
     final archivedDate = habit.archivedAt == null
         ? null
         : _dateOnly(habit.archivedAt!);
 
-    final endDate = _resolveEndDate(archivedDate: archivedDate, today: today);
+    final endDate = _resolveEndDate(
+      archivedDate: archivedDate,
+      today: normalizedToday,
+    );
 
     if (createdDate.isAfter(endDate)) return [];
 
-    final historyStart = _addDays(today, -(days - 1));
+    final historyStart = _addDays(normalizedToday, -(days - 1));
 
     final result = <DailyStreakPoint>[];
     var streak = 0;
@@ -216,7 +220,7 @@ abstract final class HabitDashboardCalculator {
         final key = dateKeyof(date);
         final isCompleted = completed.contains(key);
 
-        if (date != today || isCompleted) {
+        if (date != normalizedToday || isCompleted) {
           if (isCompleted) {
             streak++;
           } else {

@@ -11,7 +11,6 @@ import 'package:tempo/notifiers/habit_notifiers.dart';
 import 'package:tempo/providers/daily_reward_providers.dart' as daily;
 import 'package:tempo/providers/habit_providers.dart';
 import 'package:tempo/providers/main_tab.providers.dart';
-import 'package:tempo/services/streak_calculator.dart';
 import 'package:tempo/theme/app_radius.dart';
 import 'package:tempo/theme/app_spacing.dart';
 import 'package:tempo/widgets/habit_list_item.dart';
@@ -19,6 +18,85 @@ import 'package:tempo/widgets/weekly_calendart.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
+
+  static DateTime _dateOnly(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
+
+  static DateTime _addDays(DateTime date, int days) =>
+      DateTime(date.year, date.month, date.day + days);
+
+  static bool _isPlannedOn(Habit habit, DateTime date) {
+    final day = _dateOnly(date);
+    final createdDay = _dateOnly(habit.createdAt);
+    final archivedDay = habit.archivedAt == null
+        ? null
+        : _dateOnly(habit.archivedAt!);
+
+    return !createdDay.isAfter(day) &&
+        (archivedDay == null || archivedDay.isAfter(day)) &&
+        habit.isActiveOn(day);
+  }
+
+  static int _calculatePerfectDayStreak({
+    required List<Habit> habits,
+    required Map<String, List<HabitLog>> logsByHabitId,
+    required DateTime today,
+  }) {
+    if (habits.isEmpty) return 0;
+
+    final normalizedToday = _dateOnly(today);
+
+    DateTime earliest = normalizedToday;
+    for (final habit in habits) {
+      final created = _dateOnly(habit.createdAt);
+      if (created.isBefore(earliest)) {
+        earliest = created;
+      }
+    }
+
+    final completedKeysByHabit = <String, Set<String>>{
+      for (final habit in habits)
+        habit.id: {
+          for (final log in (logsByHabitId[habit.id] ?? const <HabitLog>[]))
+            log.dateKey,
+        },
+    };
+
+    bool isDayPerfect(DateTime day) {
+      final planned = habits.where((h) => _isPlannedOn(h, day)).toList();
+      if (planned.isEmpty) return false;
+
+      final key = dateKeyof(day);
+      return planned.every(
+        (h) => completedKeysByHabit[h.id]?.contains(key) ?? false,
+      );
+    }
+
+    var streak = 0;
+    var cursor = normalizedToday;
+
+    // Bugün henüz tam değilse (veya hiç planlı habit yoksa) dünden başlat;
+    // ama bugünü tamamlamayı geri aldığında bugün sayılmayacağı için doğru düşer.
+    if (!isDayPerfect(cursor)) {
+      cursor = _addDays(normalizedToday, -1);
+    }
+
+    while (!cursor.isBefore(earliest)) {
+      final plannedCount = habits.where((h) => _isPlannedOn(h, cursor)).length;
+      if (plannedCount == 0) {
+        cursor = _addDays(cursor, -1);
+        continue;
+      }
+
+      if (!isDayPerfect(cursor)) {
+        break;
+      }
+
+      streak++;
+      cursor = _addDays(cursor, -1);
+    }
+
+    return streak;
+  }
 
   Future<void> _deleteHabit(
     BuildContext context,
@@ -503,9 +581,8 @@ class HomeScreen extends ConsumerWidget {
     final dateNotifier = ref.read(selectedPastHabitDateProvider.notifier);
 
     final now = DateTime.now();
-    final today = DateUtils.dateOnly(now);
-
-    final selectedDate = DateUtils.dateOnly(pastDate ?? today);
+    final today = _dateOnly(now);
+    final selectedDate = _dateOnly(pastDate ?? today);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -527,35 +604,24 @@ class HomeScreen extends ConsumerWidget {
               logsByHabitId[habit.id] = logsAsync.value ?? const <HabitLog>[];
             }
 
-            bool isPlannedOn(Habit habit, DateTime date) {
-              final day = DateUtils.dateOnly(date);
-              final createdDay = DateUtils.dateOnly(habit.createdAt);
-              final archivedDay = habit.archivedAt == null
-                  ? null
-                  : DateUtils.dateOnly(habit.archivedAt!);
-
-              return !createdDay.isAfter(day) &&
-                  (archivedDay == null || archivedDay.isAfter(day)) &&
-                  habit.isActiveOn(day);
-            }
-
             final visibleHabits = habits
-                .where((habit) => isPlannedOn(habit, selectedDate))
+                .where((habit) => _isPlannedOn(habit, selectedDate))
                 .toList();
 
-            final selectedWeekStart = selectedDate.subtract(
-              Duration(days: selectedDate.weekday - 1),
+            final selectedWeekStart = _addDays(
+              selectedDate,
+              -(selectedDate.weekday - 1),
             );
 
             final completedByDate = <String, int>{};
             final plannedByDate = <String, int>{};
 
             for (var i = 0; i < 7; i++) {
-              final date = selectedWeekStart.add(Duration(days: i));
+              final date = _addDays(selectedWeekStart, i);
               final key = dateKeyof(date);
 
               plannedByDate[key] = habits
-                  .where((habit) => isPlannedOn(habit, date))
+                  .where((habit) => _isPlannedOn(habit, date))
                   .length;
 
               completedByDate[key] = 0;
@@ -566,7 +632,6 @@ class HomeScreen extends ConsumerWidget {
 
             for (final habit in visibleHabits) {
               final logs = logsByHabitId[habit.id] ?? const <HabitLog>[];
-
               if (logs.any((log) => log.dateKey == selectedDateKey)) {
                 completedCount++;
               }
@@ -577,7 +642,8 @@ class HomeScreen extends ConsumerWidget {
 
               for (final log in logs) {
                 if (!completedByDate.containsKey(log.dateKey)) continue;
-                if (!isPlannedOn(habit, DateTime.parse(log.dateKey))) {
+                final parsedDate = DateTime.tryParse(log.dateKey);
+                if (parsedDate == null || !_isPlannedOn(habit, parsedDate)) {
                   continue;
                 }
 
@@ -591,29 +657,24 @@ class HomeScreen extends ConsumerWidget {
                 .where((reward) => reward.earnedAt != null)
                 .length;
 
-            final currentWeekStart = today.subtract(
-              Duration(days: today.weekday - 1),
-            );
+            final currentWeekStart = _addDays(today, -(today.weekday - 1));
 
             var weeklyPlanned = 0;
             var weeklyCompleted = 0;
 
             for (var i = 0; i < 7; i++) {
-              final date = currentWeekStart.add(Duration(days: i));
-
+              final date = _addDays(currentWeekStart, i);
               if (date.isAfter(today)) continue;
 
               final plannedHabits = habits.where(
-                (habit) => isPlannedOn(habit, date),
+                (habit) => _isPlannedOn(habit, date),
               );
 
               weeklyPlanned += plannedHabits.length;
 
               final key = dateKeyof(date);
-
               for (final habit in plannedHabits) {
                 final logs = logsByHabitId[habit.id] ?? const <HabitLog>[];
-
                 if (logs.any((log) => log.dateKey == key)) {
                   weeklyCompleted++;
                 }
@@ -624,25 +685,13 @@ class HomeScreen extends ConsumerWidget {
                 ? 0
                 : ((weeklyCompleted / weeklyPlanned) * 100).round();
 
-            var currentStreak = 0;
-
-            final todayHabits = habits.where(
-              (habit) => isPlannedOn(habit, today),
-            );
-
-            for (final habit in todayHabits) {
-              final logs = logsByHabitId[habit.id] ?? const <HabitLog>[];
-
-              final streak = StreakCalculator.calculate(
-                habit: habit,
-                logs: logs,
-                today: today,
-              );
-
-              if (streak.current > currentStreak) {
-                currentStreak = streak.current;
-              }
-            }
+            final currentStreak = logsLoading
+                ? 0
+                : _calculatePerfectDayStreak(
+                    habits: habits,
+                    logsByHabitId: logsByHabitId,
+                    today: today,
+                  );
 
             return CustomScrollView(
               slivers: [
@@ -702,7 +751,7 @@ class HomeScreen extends ConsumerWidget {
                           showWeekNavigation: false,
                           allowFutureSelection: false,
                           onDateSelected: (date) {
-                            final difference = date
+                            final difference = _dateOnly(date)
                                 .difference(selectedDate)
                                 .inDays;
                             dateNotifier.shiftDays(difference);

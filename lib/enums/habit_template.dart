@@ -5,9 +5,9 @@ enum HabitTemplate {
   walk,
   meditate,
   sleepEarly,
-  studyLanguage,
+  foreignLanguage,
   balancedNutrition,
   wakeUpEarly,
   limitScreenTime,
-  journal
+  journal,
 }
